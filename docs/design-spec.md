@@ -55,6 +55,20 @@
 - 暫定 RWD 採 Grid 自動換欄，最小欄寬取 19rem 與可用寬度較小者。同列卡片由描述區撐高，按鈕底部對齊。
 - Edge 驗證 1440、1280、1024px 三欄，768px 兩欄，390、320px 單欄。根字級由 16px 調至 32px 時均為單欄，本區無水平溢出。已測試 Hero 滑鼠與 Enter 跳轉、Hover、鍵盤焦點、Tab 正反向、停用連結、強制色彩、字體與圖片載入。
 
+## 首頁 Exploration Data｜探索數據
+
+- [首頁 V2 探索數據 67:154](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-154) 位於精選星球分隔線後，Y 2588，1440 × 380px。67:155 由 #202047 向下漸變至 Surface/Section，底部 67:164 為 1px Border/Subtle，接頁尾。全由 CSS 繪製，無外部素材。
+- 重用 1200px `.container` 及 `.section-title`（67:156），標題從 Y 56 開始，高 78px，無描述。下隔 26px 接 67:159，四欄各 282 × 160px，使用 24px Grid Gutter。指標元件 1:43 使用 Surface/Card、1px Border/Subtle、8px 圓角，水平內距 24px，內容垂直置中，數值與名稱間隔 8px。
+- 67:160 至 67:163 依序為發現星球 12、探索星系 8、開拓點數 3k、探索者加入 10k+。數值及後綴共用 Science Gothic Bold Display 64/80px。原稿 12 的逐字字距為 5、3.25px，8 為 0，3k 的 3 為 2.75px，10k+ 的首兩字為 5、0.5px。實作沿用 `--font-variant-numeric`，僅 1 使用比例字形匹配原稿窄字形，末字不另加尾端空白。名稱為 Noto Sans TC Regular 16/24px，字距 1px，Text/Secondary。
+- 暫定 RWD 使用 Grid 自動換欄，最小欄寬取 16rem 與可用寬度較小者。數值上限為卡片內容寬度的 29%，避免 10k+ 拆行。強制色彩使用 Canvas 及 CanvasText 邊框。Edge 六種指定寬度及 16、32px 根字級均無區內水平溢出。
+- Phase 01 使用靜態 dl，依序以 dt 和 dd 關聯名稱與數值。後續若核准動態資料或動畫，可更新 dd 並保留語意結構。
+
+### 延後處理
+
+- TASK 005 啟用星球卡片連結時，補充可區分各星球的無障礙名稱。
+- TASK 007 檢查手機導覽焦點順序及 200% 根字級下的共用布局溢出。320px 涉及頁首頁尾，另在 768px 測得頁首寬達 866px。
+- TASK 008 評估星球卡片圖片尺寸及載入效能。
+
 ## 主導覽素材
 
 - [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 `68:705`。實際素材來自 [orbital-planet 向量（Node ID 68:706）](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，匯出格式為透明 SVG，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。

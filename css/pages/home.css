@@ -335,3 +335,68 @@
   flex: 1;
   grid-template-rows: auto auto 1fr auto;
 }
+
+/* 首頁 V2 · 探索數據（67:154） */
+.exploration-data {
+  padding-block: 56px calc(60px - var(--border-width-default));
+  background: linear-gradient(#202047, var(--color-surface-section));
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.exploration-data__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--grid-gutter);
+  margin: 26px 0 0;
+}
+
+.exploration-data__stat {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 160px;
+  padding: var(--space-16) var(--space-24);
+  background-color: var(--color-surface-card);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-8);
+}
+
+.exploration-data__stat dt {
+  color: var(--color-text-secondary);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.exploration-data__stat dd {
+  margin: 0;
+  /* 放大字級時，依卡片內寬保留最長的 10k+。 */
+  font-size: min(var(--font-size-display), 29cqi);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-display);
+  font-variant-numeric: var(--font-variant-numeric);
+}
+
+/* 67:160、67:162、67:163 的局部字距 */
+.exploration-data__one {
+  /* Figma 的 1 使用窄字形，等寬數字會多出底部橫筆。 */
+  font-variant-numeric: proportional-nums;
+  letter-spacing: 5px;
+}
+
+.exploration-data__points {
+  letter-spacing: 2.75px;
+}
+
+.exploration-data__zero {
+  letter-spacing: 0.5px;
+}
+
+@media (forced-colors: active) {
+  .exploration-data,
+  .exploration-data__stat {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
