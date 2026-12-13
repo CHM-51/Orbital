@@ -1,5 +1,13 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-D-FIX 星球探索路徑
+
+- 使用者核准在 NOVA-07 預覽（21:207）觀測數據下方新增詳細頁入口。此 UX 補強超出 Figma 原稿，待後續同步設計稿。TASK 005-F 的入口確認事項已處理。
+- 依序從 planets.html 的「檔案預覽」進入 #archive-preview，再由「查看完整檔案」前往 planet-detail.html，點「開始下潛」進入 deep-dive.html。保留深潛返回詳細頁、詳細頁返回資料庫及 Ghost「返回星球索引」連至 #archive-index 的操作。
+- 新連結使用 Tech Primary、btn__icon 右上箭頭及無障礙名稱「查看完整檔案：NOVA-07」。兩個連結依 DOM 順序放入 .archive-preview__actions，使用 Flexbox 自然換行，間距 var(--space-16)，高度隨內容增加。
+- Edge 159 測試 1440、1280、1024、768px 並排，390、320px 換行。一般及強制色彩搭配 16、32px 根字級，預覽區均無水平溢出。32px 根字級下 768、320px 仍有既有全頁溢出，留待 TASK 007。
+- TASK 005-D Review 兩項 P2 留待 TASK 007。提升深潛頂列 NOVA-07 返回操作的辨識度，並檢查 sticky 頂列高度與錨點偏移，避免遮住目標內容。
+
 ## TASK 005-D｜NOVA-07 深潛探索
 
 [52:621 正式入口](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=52-621) 位於 29:100，為 29:125「開始下潛」的目的地。1440 × 900px 原型包含 52:627 專屬頂列（72px）及 52:622 捲動視窗（828px）。52:623 與 33:102 中的 46:396 都引用 [46:309 連續場景](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=46-309)，共用一份 1440 × 3180px 內容。38:177 為前版，43:270 為範例。網頁採文件自然捲動，桌面全高 3252px，無全站選單或頁尾。
@@ -35,7 +43,7 @@
 
 - Edge 159 實測 1440、1280、1024、768、390、320px，16／32px 根字級及一般／強制色彩共 24 組。未見水平溢出或前景遮擋面板，已修正 320px 放大品牌斷行。首屏及全景截圖對照原稿，三個站點捲動位置與面板位置符合桌面設計。Science Gothic、Noto Sans TC、圖片解碼、焦點、Hover、Tab 正反向、Enter、雙向跨頁、四頁主要路徑及元件展示頁回歸正常。未見 Console 或 Network 錯誤。無額外停用控制項。未做實機、讀屏及全頁逐像素比對。
 - P0、P1 各 0，P2 共 2 項。TASK 007 確認手機 HUD 與前景裁切，暫定容器不超過 72rem 時頂列隨頁面捲動、前景與文字依序分開排列。TASK 008 評估透明 PNG 多解析度與進一步無損壓縮。
-- TASK 005-C Review 延後事項另列。TASK 005-F 確認 PLANETS 頁內預覽是否補上 NOVA-07 詳細頁入口。TASK 007 檢查 NOVA-07 標題 13cqi 對字級放大的影響。TASK 008 評估棲地及生物圖片多解析度與 srcset。
+- TASK 005-C Review 延後事項另列。TASK 005-F 的 NOVA-07 預覽入口已於 TASK 005-D-FIX 補齊。TASK 007 檢查 NOVA-07 標題 13cqi 對字級放大的影響。TASK 008 評估棲地及生物圖片多解析度與 srcset。
 
 ## TASK 005-C｜NOVA-07 冰穹星詳細資料
 
@@ -53,7 +61,7 @@
 ### 數據與原型
 
 - Figma 67:119、21:218、29:132 的直徑均為 16,400 km，溫度均為 −33°C。首頁寫「32 地球時」，資料庫與詳細頁寫「32 h」。詳細頁採「平均氣溫」，前兩頁採「平均溫度」。所屬星系為黯霧星系，首頁另列氣候條件「惡劣」。保留各稿原文。四項觀測資料以 dl 呈現，採數字排版 Token，不拆分直徑逐字微調字距。
-- 首頁 NOVA-07 的「查看星球檔案」已連到詳細頁，另兩顆星球仍停用。詳細頁頁首頁尾以 aria-current="location" 標示 PLANETS 所屬分類，連回 planets.html。Figma 21:170、12:70 均未提供進入詳細頁的原型路徑，待確認。保留資料庫的 #archive-preview，未增加星系圖操作。
+- 首頁 NOVA-07 的「查看星球檔案」已連到詳細頁，另兩顆星球仍停用。詳細頁頁首頁尾以 aria-current="location" 標示 PLANETS 所屬分類，連回 planets.html。Figma 21:170、12:70 均未提供進入詳細頁的原型路徑。資料庫保留 #archive-preview 並依使用者核准新增詳細頁入口，星系圖維持原狀。
 - 29:139、29:146、29:153 分別連到 #expedition、#habitats、#field-guide。29:186 依原型回到 #orbit。29:125「開始下潛」已連至 deep-dive.html（52:621）。重用 Section Title、Badge、Tech Primary 與 Ghost。章節按鈕不顯示箭頭，保留圖示節點支援焦點框和刻線。
 - 主視覺以獨立的 .orbit__stage 放置靜態圖片。後續若核准 Three.js，可只替換此展示層，保留圖片後備、文字、數據及原生導覽。
 

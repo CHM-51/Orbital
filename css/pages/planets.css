@@ -231,6 +231,12 @@
   color: var(--color-text-accent);
 }
 
+.archive-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
 .archive-preview__facts {
   margin: 23px 0 31px;
 }
