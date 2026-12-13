@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ORBITAL｜共用元件驗收</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/components-preview.css">
+  </head>
+  <body>
+    <main class="container preview">
+      <div class="section-title">
+        <p class="section-title__label" lang="en">ORBITAL / COMPONENTS</p>
+        <h1 class="section-title__heading">共用元件驗收</h1>
+        <p class="section-title__description">開發預覽。使用滑鼠移入測試 Hover，按 Tab 或 Shift+Tab 測試 Focus。操作按鈕只供狀態測試。</p>
+      </div>
+      <div class="preview__grid">
+        <section class="preview__controls" id="controls">
+          <h2 lang="en">Explore Button</h2>
+          <a class="btn btn--explore" href="#planet">探索更多 ↗</a>
+          <h2 lang="en">Tech Button</h2>
+          <div class="preview__row">
+            <h3 lang="en">Primary</h3>
+            <button type="button" class="btn btn--tech btn--primary">檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+            <button type="button" class="btn btn--tech btn--primary" disabled>檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+          </div>
+          <div class="preview__row">
+            <h3 lang="en">Secondary</h3>
+            <button type="button" class="btn btn--tech btn--secondary">檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+            <button type="button" class="btn btn--tech btn--secondary" disabled>檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+          </div>
+          <div class="preview__row">
+            <h3 lang="en">Ghost</h3>
+            <button type="button" class="btn btn--tech btn--ghost">檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+            <button type="button" class="btn btn--tech btn--ghost" disabled>檔案預覽<span class="btn__icon" aria-hidden="true"></span></button>
+          </div>
+          <p class="preview__note">各組第一顆為 Default，可測試 Hover 與 Focus。第二顆為 Disabled。</p>
+          <h2 lang="en">Badge</h2>
+          <div class="preview__badges">
+            <span class="badge">進行中</span>
+            <span class="badge">可接取</span>
+          </div>
+        </section>
+        <section class="preview__example" id="planet">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">FEATURED PLANETS</p>
+            <h2 class="section-title__heading">探索未知星球</h2>
+            <p class="section-title__description">三個世界，三種截然不同的觀測環境。</p>
+          </div>
+          <article class="planet-card">
+            <div class="planet-card__media">
+              <img class="planet-card__image" src="assets/images/planet-nova-07.png" alt="NOVA-07 的深藍海洋與冰白雲層">
+            </div>
+            <div class="planet-card__body">
+              <div class="planet-card__heading">
+                <h3 class="planet-card__title" lang="en">NOVA-07</h3>
+                <span class="badge">冰穹星</span>
+              </div>
+              <p class="planet-card__environment">觀測環境｜冰冷海洋</p>
+              <p class="planet-card__description">深藍海洋覆蓋的冰冷世界，海床下傳來規律而微弱的訊號。</p>
+              <a class="btn btn--tech btn--ghost" href="#controls" aria-describedby="preview-target">查看星球檔案<span class="btn__icon" aria-hidden="true"></span></a>
+            </div>
+          </article>
+          <p class="preview__note" id="preview-target">展示頁連結僅返回本頁按鈕測試區。</p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

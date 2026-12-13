@@ -29,3 +29,250 @@
 .site-nav__link[aria-current="page"]::after {
   background-color: var(--color-primary-300);
 }
+
+/* Explore 1:32、Tech 21:243 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.btn:is(button:enabled, a[href]):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.btn--explore {
+  width: 216px;
+  min-height: 56px;
+  padding-inline: var(--space-24);
+  border: var(--border-width-default) solid var(--color-border-focus);
+  border-radius: var(--radius-8);
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+}
+
+/* 固定文字盒，切角與焦點框獨立繪製。 */
+.btn--tech {
+  --cut: 10px;
+  --edge: 0px;
+  --inset: 0px;
+  --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  position: relative;
+  isolation: isolate;
+  width: 184px;
+  min-height: var(--space-48);
+  padding: var(--space-8) var(--space-16);
+  gap: var(--space-8);
+}
+
+.btn--primary {
+  --face: var(--color-action-primary-bg);
+  --hover: var(--color-action-primary-bg-hover);
+  --arrow: url("../assets/icons/arrow-up-right-dark.svg");
+  color: var(--color-action-primary-fg);
+}
+
+.btn--secondary {
+  --face: var(--color-action-secondary-bg);
+  --hover: var(--color-action-secondary-bg-hover);
+  --arrow: url("../assets/icons/arrow-up-right-light.svg");
+  --edge: var(--border-width-default);
+  --stroke: var(--color-action-secondary-border);
+  color: var(--color-action-secondary-fg);
+}
+
+.btn--ghost {
+  --face: var(--color-action-ghost-bg);
+  --hover: var(--color-action-ghost-bg-hover);
+  --arrow: url("../assets/icons/arrow-up-right.svg");
+  color: var(--color-action-ghost-fg);
+}
+
+.btn--tech::before,
+.btn--tech::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--shape);
+}
+
+.btn--tech::before {
+  inset: var(--inset);
+  background: var(--stroke, transparent);
+}
+
+.btn--tech::after {
+  inset: calc(var(--inset) + var(--edge));
+  background: var(--face);
+}
+
+.btn__icon {
+  flex: 0 0 var(--space-16);
+  height: var(--space-16);
+  background: var(--arrow) center no-repeat;
+}
+
+/* 外框獨立於底板，不改變內容尺寸。 */
+.btn--tech:focus-visible:has(.btn__icon) {
+  --inset: var(--space-4);
+  outline: none;
+}
+
+.btn--tech:focus-visible .btn__icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-action-focus-ring);
+  clip-path: polygon(evenodd, 10px 0, 100% 0, 100% calc(100% - 10px),
+    calc(100% - 10px) 100%, 0 100%, 0 10px, 10px 0,
+    11px 2px, calc(100% - 2px) 2px, calc(100% - 2px) calc(100% - 11px),
+    calc(100% - 11px) calc(100% - 2px), 2px calc(100% - 2px), 2px 11px, 11px 2px);
+}
+
+.btn--tech:is(button:enabled, a[href]):not([aria-disabled="true"], :focus-visible):hover::after {
+  background: var(--hover);
+}
+
+.btn--ghost:not(:disabled, [aria-disabled="true"], :focus-visible) .btn__icon::before {
+  content: "";
+  position: absolute;
+  inset: -0.5px;
+  background: url("../assets/icons/tech-corners.svg") center / 100% 100% no-repeat;
+}
+
+.btn--tech:is(:disabled, [aria-disabled="true"]) {
+  --arrow: url("../assets/icons/arrow-up-right-muted.svg");
+  --stroke: var(--color-action-disabled-border);
+  color: var(--color-action-disabled-fg);
+  cursor: not-allowed;
+}
+
+.btn--primary:is(:disabled, [aria-disabled="true"]) {
+  --edge: var(--border-width-default);
+  --face: var(--color-action-primary-bg-disabled);
+}
+
+.btn--ghost:is(:disabled, [aria-disabled="true"]) {
+  --stroke: transparent;
+}
+
+/* 任務狀態與星球類型共用文字標籤 */
+.badge {
+  color: var(--color-text-accent);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Section Title */
+.section-title {
+  display: grid;
+  gap: var(--space-8);
+  text-align: left;
+}
+
+.section-title__label {
+  color: var(--color-text-accent);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-caption-tracking);
+}
+
+.section-title__heading {
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+}
+
+.section-title__description {
+  color: var(--color-text-secondary);
+}
+
+/* Planet / Featured card / V2 */
+.planet-card {
+  width: 100%;
+  max-width: 384px;
+  background: var(--color-surface-card);
+  border-radius: var(--radius-12);
+  position: relative;
+}
+
+.planet-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.planet-card__media {
+  position: relative;
+  border-radius: var(--radius-12) var(--radius-12) 0 0;
+  overflow: hidden;
+}
+
+.planet-card__image {
+  width: 100%;
+  aspect-ratio: 384 / 220;
+  object-fit: cover;
+}
+
+.planet-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 23.6364%;
+  background: linear-gradient(transparent, var(--color-surface-card));
+}
+
+.planet-card__body {
+  display: grid;
+  gap: var(--space-8);
+  padding: 12px var(--space-24) 18px;
+}
+
+.planet-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
+}
+
+.planet-card__title {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-card);
+}
+
+.planet-card__environment {
+  color: var(--color-text-accent);
+  font-size: var(--font-size-caption);
+  line-height: 1.714286; /* 24 / 14 */
+  font-weight: var(--font-weight-medium);
+}
+
+.planet-card__description {
+  color: var(--color-text-secondary);
+}
+
+@media (forced-colors: active) {
+  .btn--tech:focus-visible:has(.btn__icon) {
+    outline: var(--border-width-focus) solid Highlight;
+  }
+}

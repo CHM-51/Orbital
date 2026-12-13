@@ -1,0 +1,66 @@
+.preview {
+  padding-block: var(--space-48);
+}
+
+.preview__grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 384px);
+  gap: var(--space-48);
+  margin-top: var(--space-32);
+  padding-top: var(--space-32);
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.preview__controls,
+.preview__example {
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.preview__controls h2 {
+  font-size: var(--font-size-title);
+  letter-spacing: var(--letter-spacing-card);
+}
+
+.preview__controls h2:not(:first-child) {
+  margin-top: var(--space-16);
+}
+
+.preview__row,
+.preview__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.preview__row h3 {
+  width: 9rem;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+.preview__note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+/* 首頁 67:148 的描述獨立於 67:145 標題組，另留 6px。 */
+.preview__example .section-title__description {
+  margin-top: 6px;
+}
+
+@media (max-width: 64rem) {
+  .preview__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 38rem) {
+  .preview__row h3 {
+    width: 100%;
+  }
+}

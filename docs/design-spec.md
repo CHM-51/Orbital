@@ -26,6 +26,65 @@
 - 與頁首一致，全部連結預留 4px 間距及 2px 底線，僅目前頁面顯色。只有具備 `href` 的連結在 Hover 時使用 Text/Accent，停用項目維持 Text/Secondary。
 - 暫定 RWD 建議方案為 60rem 以下（含）依品牌、導覽、版權順序堆疊，導覽自然換行，不調換焦點順序。
 
+## 共用介面元件（TASK 003-C）
+
+根目錄的 [components-preview.html](../components-preview.html) 僅供開發驗收，不列入正式導覽或頁面數。TASK 008 發布前確認排除方式。直接以瀏覽器開啟即可，不依賴首頁樣式或 JS。展示頁的跳轉只在頁內示範，按鈕沒有業務操作。
+
+### 按鈕
+
+- Explore（1:32）使用 `.btn.btn--explore`，216 × 56px、水平內距 24px、圓角 8px、1px Border/Focus。文字 Noto Sans TC 700、16/24px，↗ 是原始文字。MCP 截圖的底色與文字皆為黑色，實作按節點綁定的 `--color-action-primary-bg` 和 `--color-action-primary-fg` 解析。未見獨立 Hover 或 Disabled 變體，鍵盤焦點沿用全站樣式。
+- Tech（21:243）使用 `.btn.btn--tech` 加 `.btn--primary`、`.btn--secondary` 或 `.btn--ghost`。184 × 48px，10px 切角，文字與 16px 圖示框之間為 `--space-8`。圖示透過 CSS 背景載入，保留 `.btn__icon` 以呈現方向箭頭與狀態裝飾。
+- 12 種狀態的節點與色彩見下方 Tech Button 狀態表。各組第一顆可用滑鼠測 Hover、Tab 測 Focus、Shift+Tab 反向驗證。第二顆為原生 Disabled，略過焦點且不變色。Ghost 僅 Default、Hover 顯示兩側刻線；Focus 換為完整切角外框，Disabled 無刻線。狀態色使用 `--color-action-*`，按鈕尺寸不隨狀態改變。
+- 操作用 button，導覽用 a。停用連結必須移除 href 並加上 role 與 aria-disabled。正式頁面需改用已建立的目的地。
+
+### 卡片、標籤與區塊標題
+
+- Planet Card V2（67:180）使用 `.planet-card`。最大寬度 384px，參考高度 424px，依文字自然撐高。圖像 67:181 等比裁切至 384 × 220，下緣 67:182 在最後 52px 漸變至 `--color-surface-card`。卡片使用 `--radius-12`、`--color-border-subtle`、水平內距 `--space-24`、內容間距 `--space-8`。標題 24/30px、字距 0.6px，觀測環境 14/24px Medium，描述 16/24px Text/Secondary，導覽使用 Ghost。
+- Badge 使用 `.badge`，取自星球類型 67:186 與任務卡 56:267（正式實例 56:291、56:302、56:313）。使用 Text/Accent、Caption 14/20px Regular，以「進行中」「可接取」等文字表達，不另加膠囊底色或狀態。
+- Section Title 使用 `.section-title`，參考 67:145、67:156、21:195、12:130、29:174。靠左排列，英文標籤 Science Gothic 500、14/20px、`--letter-spacing-caption-tracking`、Text/Accent。中文標題 Noto Sans TC 700、40/50px。標題與可選描述共用 8px 間距（12:130、29:174），描述 16/24px、Text/Secondary。首頁 67:148 是獨立描述，距標題 14px，差額只在展示頁示範。
+- 暫定窄螢幕策略為展示欄堆疊、按鈕換行、卡片依容器縮放。正式手機設計與星球檔案連結待確認。
+
+### HTML 用法
+
+```html
+<a class="btn btn--explore" href="#planet">探索更多 ↗</a>
+<button class="btn btn--tech btn--primary" type="button">
+  檔案預覽<span class="btn__icon" aria-hidden="true"></span>
+</button>
+<span class="badge">進行中</span>
+<div class="section-title">
+  <p class="section-title__label" lang="en">FEATURED PLANETS</p>
+  <h2 class="section-title__heading">探索未知星球</h2>
+</div>
+<article class="planet-card" id="planet">
+  <div class="planet-card__media">
+    <img class="planet-card__image" src="assets/images/planet-nova-07.png" alt="NOVA-07 的深藍海洋與冰白雲層">
+  </div>
+  <div class="planet-card__body">
+    <div class="planet-card__heading">
+      <h3 class="planet-card__title">NOVA-07</h3>
+      <span class="badge">冰穹星</span>
+    </div>
+    <p class="planet-card__environment">觀測環境｜冰冷海洋</p>
+    <p class="planet-card__description">深藍海洋覆蓋的冰冷世界，海床下傳來規律而微弱的訊號。</p>
+    <a class="btn btn--tech btn--ghost" role="link" aria-disabled="true">
+      查看星球檔案<span class="btn__icon" aria-hidden="true"></span>
+    </a>
+  </div>
+</article>
+```
+
+### Figma MCP 素材紀錄
+
+| 來源節點 | 用途 | 本機路徑 |
+| --- | --- | --- |
+| [67:181](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-181) | 星球圖像 | `assets/images/planet-nova-07.png` |
+| [21:303](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-303) | Ghost 刻線（21:311 共用） | `assets/icons/tech-corners.svg` |
+| [21:307](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-307) | Ghost 箭頭 | `assets/icons/arrow-up-right.svg` |
+| [21:249](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-249) | Primary 箭頭 | `assets/icons/arrow-up-right-dark.svg` |
+| [21:278](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-278) | Secondary 箭頭 | `assets/icons/arrow-up-right-light.svg` |
+| [21:271](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-271) | 停用箭頭 | `assets/icons/arrow-up-right-muted.svg` |
+
 ## Figma Local Variables 對照
 
 共 55 項。Primitive 保留原始色值，Semantic 依照 Figma Alias 引用前者。CSS 以 `css/variables.css` 為準。
