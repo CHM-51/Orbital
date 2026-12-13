@@ -10,7 +10,7 @@
 
 ### 正式設計與排版
 
-- [首頁 V2 主視覺 67:95](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-95) 位於 80px 頁首下方，基準尺寸 1440 × 1144px，底色 Surface/Canvas。以下 Y 值相對於 Hero 頂端。最下方 Y 1143 為 1px Border/Subtle 分隔線，原稿下一區為 67:130，本次尚未實作。
+- [首頁 V2 主視覺 67:95](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-95) 位於 80px 頁首下方，基準尺寸 1440 × 1144px，底色 Surface/Canvas。以下 Y 值相對於 Hero 頂端。最下方 Y 1143 為 1px Border/Subtle 分隔線，下方接已實作的 About ORBITAL（67:130）。
 - 文字容器最大 1200px，置中排列。67:114 於 Y 104 顯示「NOVA-07  /  冰穹星」，14/20px，字距 2.4px，英文 Science Gothic 500、中文 Noto Sans TC 400，Text/Accent。
 - 67:115 於 Y 132 顯示 THE AZURE ABYSS，Science Gothic 700、64/80px、字距 7px、Text/Primary。67:116 於 Y 216 顯示「黯霧星系的藍色深淵」，Noto Sans TC 400、16/24px、字距 2px、Text/Secondary。
 - [主行動 67:117](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-117) 位於 Y 264，184 × 48px，實例來源為 Tech Primary 21:244。重用 `.btn.btn--tech.btn--primary` 和 `.btn__icon`，依實例改用文字 ↓。原型點擊後捲至 [精選星球標題 67:145](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-145)。目前使用停用色、無 href；待標題建立並設定 `id="featured-planets"` 後，移除 role 和 aria-disabled，加入 `href="#featured-planets"`，再驗收點擊與鍵盤操作。
@@ -36,7 +36,8 @@
 
 - [首頁 V2 關於 ORBITAL 67:130](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-130) 接在 Hero 分隔線後，頁面 Y 1224。桌面 1440 × 684px，Surface/Section 背景，底部 1px Border/Subtle。以下座標相對於區塊左上角。
 - 介紹 67:134 使用 `.container`、`.section-title` 與其 label、heading、description 樣式，位置 (120, 124)，408 × 214px。About 局部間距 16px。英文標籤 Science Gothic 500、14/20px、字距 2.4px、Text/Accent，中文標題 Noto Sans TC 700、40/50px。故事 16/24px，中文 400，ORBITAL 和 2089 使用 Science Gothic 500。正文 Text/Secondary，結語 Text/Primary。
-- [軌道研究站 67:131](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-131) 原始 PNG 位於 `assets/images/exploration/orbital-research-station.png`，1280 × 960，2,036,774 bytes。圖片框 (600, 0)，840 × 496px，置中 cover。左緣 67:132 寬 288px，下緣 67:133 高 136px，以區塊背景色漸變。使用 lazy 與 async，保留原圖。此環境的 Windows 編碼器缺少 WebP 元件，未產生轉檔，待可用工具支援後再比較畫質與大小。
+- [軌道研究站 67:131](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-131) 原始 PNG 位於 `assets/images/exploration/orbital-research-station.png`，1280 × 960，2,036,774 bytes。圖片框 (600, 0)，840 × 496px，置中 cover。左緣 67:132 寬 288px，下緣 67:133 高 136px，以區塊背景色漸變。使用 lazy 與 async，保留原圖。首頁改用 `assets/images/exploration/orbital-research-station.webp`。Edge 無損編碼後為 1,661,230 bytes，減少約 18.4%，解析度不變，解碼後逐像素 RGBA 完全一致。
+- 實作驗證：介紹容器與圖片共用 Grid 區域，漸層限制在圖片框內。Edge 在 961、1024、1100、1200px 寬度下，以 16px 和 32px 根字級測試，文字欄與圖片框至少相隔約 31px，無需調整堆疊順序。
 - 理念清單 67:139 位於 (120, 492)，寬 1200px。67:140、67:141、67:142 共用 About / Principle（1:40），只有標題與文字。局部 `.value-card` 寬 384px、最小高度 108px，欄距與水平內距均 24px。Surface/Card、1px Border/Subtle、圓角 8px。標題 24/30px 粗體，說明 16/24px 一般字重，間隔 8px，整組垂直置中。
 - 暫定 RWD 建議：60rem 以下（含）依 DOM 順序堆疊介紹、圖片、理念清單，移除圖片左側漸層。卡片依可用空間與字級換列，內容可自然增高。強制色彩模式採系統文字、背景與邊框，隱藏裝飾漸層。手機正式布局待確認，320px 搭配 200% 字級的既有頁首頁尾溢出留待 TASK 007。
 
