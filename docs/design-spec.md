@@ -15,6 +15,15 @@
 
 窄螢幕上 Logo 顯示在導覽上方，DOM 仍將左側導覽排在 Logo 前。目前按 Tab 會先聚焦 HOME，再向上跳到 ORBITAL。TASK 006 實作手機選單時需協調視覺與 DOM 順序，TASK 007 以 Tab、Shift+Tab 驗收選單開合時的焦點順序。
 
+## 共用頁尾
+
+- [首頁 V2 頁尾 67:165](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-165) 為 1440 × 148px，背景 Surface/Canvas。內容置中 1200px，底線位於 Y 112，厚 1px，使用 Border/Subtle。實作採最小高度，允許內容撐高。
+- 品牌區位於 (120, 30)，192 × 32px。[軌道向量 67:168](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-168) 與頁首 68:706 相同，重用 `assets/icons/orbital-logo.svg`。圖示框 32px，間距 8px，ORBITAL 使用 Science Gothic 700、24/30px、字距 3px、Text/Primary。
+- 其餘文字均為 14/20px、字距 0。左側「ORBITAL 星際探索局」位於 Y 76，英文 Science Gothic 500、中文 Noto Sans TC 400。右側「© ORBITAL 2089」位於 (1136, 45)，寬 184px，靠右，Science Gothic 500。兩者皆為 Text/Muted。
+- 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖、星球資料庫及探索任務待建頁後啟用。
+- 其他一般頁面 12:135、21:219、29:193、56:246 共用布局，導覽為 HOME、GALAXY、PLANETS、MISSIONS。深潛原型未見同款頂層頁尾。
+- 暫定 RWD 建議方案為 60rem 以下（含）依品牌、導覽、版權順序堆疊，導覽自然換行，不調換焦點順序。
+
 ## Figma Local Variables 對照
 
 共 55 項。Primitive 保留原始色值，Semantic 依照 Figma Alias 引用前者。CSS 以 `css/variables.css` 為準。

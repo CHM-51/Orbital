@@ -77,3 +77,100 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 首頁 V2 頁尾（67:165） */
+.site-footer {
+  min-height: 148px;
+  background-color: var(--color-surface-canvas);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(192px, auto) auto minmax(184px, auto);
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-16);
+  padding-block: var(--space-24) var(--space-16);
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.site-footer__identity {
+  padding-top: 6px;
+}
+
+.site-footer__brand {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: 14px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-wordmark);
+  text-decoration: none;
+}
+
+.site-footer__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+.site-footer__identity [lang="en"],
+.site-footer__copyright,
+.site-footer__link {
+  font-weight: var(--font-weight-medium);
+}
+
+.site-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-16);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-footer__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 108px;
+  min-height: 44px;
+  font-family: var(--font-zh), system-ui, sans-serif;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.site-footer__link[aria-current="page"]::after {
+  content: "";
+  width: 36px;
+  height: var(--border-width-focus);
+  background-color: var(--color-primary-300);
+}
+
+.site-footer__copyright {
+  padding-top: 21px;
+  text-align: right;
+}
+
+/* 暫定窄螢幕方案，依 DOM 順序堆疊。 */
+@media (max-width: 60rem) {
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .site-footer__identity,
+  .site-footer__copyright {
+    padding-top: 0;
+  }
+}
