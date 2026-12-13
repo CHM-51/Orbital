@@ -16,7 +16,25 @@
     <script src="js/main.js" defer></script>
   </head>
   <body>
-    <header><!-- 預留全站頁首 --></header>
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="主導覽">
+        <!-- 尚未建立的頁面暫停用，正式上線時補上 href 並移除 aria-disabled。 -->
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html" aria-current="page">HOME</a></li>
+          <li><a class="site-nav__link" role="link" aria-disabled="true">GALAXY</a></li>
+        </ul>
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" role="link" aria-disabled="true">PLANETS</a></li>
+          <li><a class="site-nav__link" role="link" aria-disabled="true">MISSIONS</a></li>
+        </ul>
+      </nav>
+    </header>
     <main class="container">
       <h1>ORBITAL｜星際探索局</h1>
       <p>Phase 01 開發測試頁</p>

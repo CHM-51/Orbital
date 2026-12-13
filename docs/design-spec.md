@@ -6,6 +6,11 @@
 
 桌面基準 1440px，12 欄 Stretch，欄距 24px，左右各 120px，內容最大寬度 1200px。容器置中，其他尺寸不強制使用桌面欄格。全站背景 Surface/Canvas 為 #090B18，主要文字 Text/Primary 為 #F5F2FF。
 
+## 主導覽素材
+
+- [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 68:705。使用 [透明向量 68:706](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。
+- 暫定在 46rem 以下（含）將品牌移至上排，導覽分組換行。可用連結的 Hover 暫用 Text/Accent，Focus 沿用全站樣式。
+
 ## Figma Local Variables 對照
 
 共 55 項。Primitive 保留原始色值，Semantic 依照 Figma Alias 引用前者。CSS 以 `css/variables.css` 為準。

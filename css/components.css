@@ -1,1 +1,27 @@
-/* 預留全站共用元件樣式，待確認元件規格後新增。 */
+/* Navigation / Link（1:34） */
+.site-nav__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 108px;
+  min-height: 44px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-nav);
+  text-decoration: none;
+}
+
+.site-nav__link[href]:hover {
+  color: var(--color-text-accent);
+}
+
+.site-nav__link[aria-current="page"]::after {
+  content: "";
+  width: 36px;
+  height: var(--border-width-focus);
+  background-color: var(--color-primary-300);
+}

@@ -4,3 +4,76 @@
   max-width: var(--content-max-width);
   margin-inline: auto;
 }
+
+.site-header {
+  background-color: var(--color-surface-canvas);
+}
+
+.site-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 80px;
+  background: linear-gradient(var(--color-border-subtle), var(--color-border-subtle))
+    bottom / 100% var(--border-width-default) no-repeat;
+}
+
+.site-nav__list {
+  display: flex;
+  gap: var(--grid-gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__list:last-child {
+  justify-content: end;
+}
+
+.site-header__brand {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 192px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-wordmark);
+  text-decoration: none;
+}
+
+.site-header__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+/* 暫定窄螢幕布局，保留全部導覽項目，待手機稿確認。 */
+@media (max-width: 46rem) {
+  .site-nav {
+    grid-template-columns: repeat(2, 1fr);
+    padding-block: var(--space-16);
+    gap: var(--space-8);
+  }
+
+  .site-header__brand {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+  }
+
+  .site-nav__list,
+  .site-nav__list:last-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+}
+
+/* 放不下四個項目時，每組各佔一列，保留閱讀順序。 */
+@media (max-width: 30rem) {
+  .site-nav {
+    grid-template-columns: 1fr;
+  }
+}
