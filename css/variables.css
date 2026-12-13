@@ -1,15 +1,111 @@
 :root {
-  --desktop-frame: 1440px;
+  /* 01. Primitive Colors */
+  --color-neutral-950: #090B18;
+  --color-neutral-900: #101227;
+  --color-neutral-800: #151831;
+  --color-neutral-750: #1D2040;
+  --color-neutral-700: #36395A;
+  --color-neutral-050: #F5F2FF;
+  --color-neutral-200: #C4C2D9;
+  --color-neutral-400: #9C9BB8;
+  --color-primary-300: #B8A6FF;
+  --color-primary-500: #8F7CDB;
+  --color-primary-100: #E8E1FF;
+  --color-primary-700: #5B4A9E;
+  --color-primary-900: #251E42;
+  --color-feedback-success: #79E2B4;
+  --color-feedback-warning: #FFD48C;
+  --color-feedback-danger: #FFA6B7;
+  --color-feedback-info: #A6CCFF;
+
+  /* 02. Semantic Colors */
+  --color-surface-canvas: var(--color-neutral-950);
+  --color-surface-section: var(--color-neutral-900);
+  --color-surface-card: var(--color-neutral-800);
+  --color-surface-raised: var(--color-neutral-750);
+  --color-surface-tinted: var(--color-primary-900);
+  --color-text-primary: var(--color-neutral-050);
+  --color-text-secondary: var(--color-neutral-200);
+  --color-text-muted: var(--color-neutral-400);
+  --color-text-accent: var(--color-primary-300);
+  --color-border-subtle: var(--color-neutral-700);
+  --color-border-focus: var(--color-primary-300);
+  --color-action-primary-bg: var(--color-primary-300);
+  --color-action-primary-fg: var(--color-neutral-950);
+  --color-status-success: var(--color-feedback-success);
+  --color-status-warning: var(--color-feedback-warning);
+  --color-status-danger: var(--color-feedback-danger);
+  --color-status-info: var(--color-feedback-info);
+
+  /* 03. Button State Colors｜CSS 延伸，未覆寫的狀態沿用預設色，焦點共用外框色 */
+  --color-action-primary-bg-hover: var(--color-primary-100);
+  --color-action-primary-bg-disabled: var(--color-surface-raised);
+  --color-action-secondary-bg: var(--color-surface-section);
+  --color-action-secondary-fg: var(--color-text-primary);
+  --color-action-secondary-border: var(--color-border-focus);
+  --color-action-secondary-bg-hover: var(--color-surface-tinted);
+  --color-action-ghost-bg: transparent;
+  --color-action-ghost-fg: var(--color-text-accent);
+  --color-action-ghost-mark: var(--color-border-focus);
+  --color-action-ghost-bg-hover: var(--color-surface-tinted);
+  --color-action-focus-ring: var(--color-border-focus);
+  --color-action-disabled-fg: var(--color-text-muted);
+  --color-action-disabled-border: var(--color-border-subtle);
+
+  /* 04. Typography */
+  --font-size-caption: 0.875rem;
+  --line-height-caption: 1.428571;
+  --font-size-body: 1rem;
+  --line-height-body: 1.5;
+  --font-size-title: 1.5rem;
+  --line-height-title: 1.25;
+  --font-size-heading: 2.5rem;
+  --line-height-heading: 1.25;
+  --font-size-display: 4rem;
+  --line-height-display: 1.25;
+  --font-zh: "Noto Sans TC";
+  --font-en: "Science Gothic";
+  --font-variant-numeric: tabular-nums;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --letter-spacing-normal: 0;
+  --letter-spacing-card: 0.6px;
+  --letter-spacing-label: 1px;
+  --letter-spacing-nav: 1.7px;
+  --letter-spacing-body-tracking: 2px;
+  --letter-spacing-caption-tracking: 2.4px;
+  --letter-spacing-wordmark: 3px;
+  --letter-spacing-hero: 7px;
+
+  /* 05. Spacing */
+  /* 來自導覽元件間距與專案規範，非 Figma Local Variable。 */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* 06. Border Radius */
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+
+  /* 07. Border Width */
+  --border-width-default: 1px;
+  --border-width-focus: 2px;
+
+  /* 08. Layout & Grid */
+  --grid-desktop-frame: 1440px;
   --content-max-width: 1200px;
   --grid-columns: 12;
-  --space-unit: 8px;
-  --space-2: calc(2 * var(--space-unit));
-  --space-3: calc(3 * var(--space-unit));
-  --grid-gutter: var(--space-3);
-
-  --font-zh: "Noto Sans TC";
-  --font-en: "Inter";
-  --font-size-body: 16px;
-
-  /* 待 Figma 確認色彩、其他字級與圓角。 */
+  --grid-gutter: var(--space-24);
+  --grid-desktop-margin: var(--space-120);
+  /* 窄螢幕每側 16px 為暫定 RWD 建議值。 */
+  --content-inline-padding: var(--space-16);
 }

@@ -54,7 +54,11 @@
 - Desktop Margin：120px。
 - Spacing：8pt Grid，允許必要的 4px 間距。
 - 中文字體：Noto Sans TC。
-- 英文字體：Inter。
+- 英文字體：Science Gothic。
+- 正式首頁採用 V2（67:94），精選星球卡片採用 V2（67:180）。Explore 與 Tech 按鈕依各頁設計稿選用。
+- 全站背景為 #090B18，主要文字為 #F5F2FF。色彩以 Primitive 定義，Semantic 透過 var() 引用。
+- 字級使用 rem，行高使用無單位數值。間距按像素數值命名，例如 `--space-24`。
+- 55 個 Figma 變數、19 個文字樣式與 12 種 Tech 按鈕狀態對照見 `docs/design-spec.md`。陰影、完整漸層方向及 RWD 規格待確認。
 - 內文字級：16px。
 - 內文行高：1.4–1.6。
 - 標題行高：1.2–1.3。
@@ -257,7 +261,10 @@ G. 待確認事項
 - chore：環境與專案設定。
 - test：測試相關修改。
 
-Commit Message 使用簡潔的繁體中文描述。
+Commit Message 保留英文類型前綴，描述統一使用簡潔的繁體中文。
+
+- `feat: 完成首頁主視覺區塊切版`
+- `fix: 修正手機版導覽列溢出問題`
 
 ### 禁止未經授權的操作
 

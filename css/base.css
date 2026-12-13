@@ -11,14 +11,16 @@ p {
 }
 
 body {
-  font-family: var(--font-en), var(--font-zh), sans-serif;
+  background-color: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-en), var(--font-zh), system-ui, sans-serif;
   font-size: var(--font-size-body);
-  line-height: 1.5;
+  line-height: var(--line-height-body);
   overflow-wrap: anywhere;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  line-height: 1.25;
+  line-height: var(--line-height-heading);
 }
 
 img {
@@ -27,7 +29,7 @@ img {
   height: auto;
 }
 
-/* 保留瀏覽器原生的鍵盤焦點外框。 */
 :focus-visible {
-  outline-offset: 4px;
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: var(--space-4);
 }

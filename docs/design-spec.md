@@ -1,22 +1,163 @@
 # ORBITAL｜Phase 01 設計規格
 
-## 已確認
+## 已確認的設計來源
 
-依據 AGENTS.md 與 TASK 001 整理，尚未比對 Figma 節點。
+依 TASK 002-A 唯讀稽核與 TASK 002-B 核准項目整理。[首頁 V2](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-94) 使用 67:94，精選星球卡片 V2 使用 67:180（384 × 424px）。Explore（1:32）及 Tech（21:243）依各頁設計稿使用。
 
-| 項目 | 規格 |
+桌面基準 1440px，12 欄 Stretch，欄距 24px，左右各 120px，內容最大寬度 1200px。容器置中，其他尺寸不強制使用桌面欄格。全站背景 Surface/Canvas 為 #090B18，主要文字 Text/Primary 為 #F5F2FF。
+
+## Figma Local Variables 對照
+
+共 55 項。Primitive 保留原始色值，Semantic 依照 Figma Alias 引用前者。CSS 以 `css/variables.css` 為準。
+
+### 色彩與間距 · Dark｜Primitive
+
+| Figma 名稱 | 原值或別名來源 | CSS Token | CSS 值 |
+| --- | --- | --- | --- |
+| Neutral/950 | #090B18 | `--color-neutral-950` | `#090B18` |
+| Neutral/900 | #101227 | `--color-neutral-900` | `#101227` |
+| Neutral/800 | #151831 | `--color-neutral-800` | `#151831` |
+| Neutral/750 | #1D2040 | `--color-neutral-750` | `#1D2040` |
+| Neutral/700 | #36395A | `--color-neutral-700` | `#36395A` |
+| Neutral/050 | #F5F2FF | `--color-neutral-050` | `#F5F2FF` |
+| Neutral/200 | #C4C2D9 | `--color-neutral-200` | `#C4C2D9` |
+| Neutral/400 | #9C9BB8 | `--color-neutral-400` | `#9C9BB8` |
+| Primary/300 | #B8A6FF | `--color-primary-300` | `#B8A6FF` |
+| Primary/500 | #8F7CDB | `--color-primary-500` | `#8F7CDB` |
+| Primary/100 | #E8E1FF | `--color-primary-100` | `#E8E1FF` |
+| Primary/700 | #5B4A9E | `--color-primary-700` | `#5B4A9E` |
+| Primary/900 | #251E42 | `--color-primary-900` | `#251E42` |
+| Feedback/Success | #79E2B4 | `--color-feedback-success` | `#79E2B4` |
+| Feedback/Warning | #FFD48C | `--color-feedback-warning` | `#FFD48C` |
+| Feedback/Danger | #FFA6B7 | `--color-feedback-danger` | `#FFA6B7` |
+| Feedback/Info | #A6CCFF | `--color-feedback-info` | `#A6CCFF` |
+
+### 語意色彩 · Dark｜Semantic
+
+| Figma 名稱 | 原值或別名來源 | CSS Token | CSS 值 |
+| --- | --- | --- | --- |
+| Surface/Canvas | Neutral/950 | `--color-surface-canvas` | `var(--color-neutral-950)` |
+| Surface/Section | Neutral/900 | `--color-surface-section` | `var(--color-neutral-900)` |
+| Surface/Card | Neutral/800 | `--color-surface-card` | `var(--color-neutral-800)` |
+| Surface/Raised | Neutral/750 | `--color-surface-raised` | `var(--color-neutral-750)` |
+| Surface/Tinted | Primary/900 | `--color-surface-tinted` | `var(--color-primary-900)` |
+| Text/Primary | Neutral/050 | `--color-text-primary` | `var(--color-neutral-050)` |
+| Text/Secondary | Neutral/200 | `--color-text-secondary` | `var(--color-neutral-200)` |
+| Text/Muted | Neutral/400 | `--color-text-muted` | `var(--color-neutral-400)` |
+| Text/Accent | Primary/300 | `--color-text-accent` | `var(--color-primary-300)` |
+| Border/Subtle | Neutral/700 | `--color-border-subtle` | `var(--color-neutral-700)` |
+| Border/Focus | Primary/300 | `--color-border-focus` | `var(--color-primary-300)` |
+| Action/Primary/Background | Primary/300 | `--color-action-primary-bg` | `var(--color-primary-300)` |
+| Action/Primary/Foreground | Neutral/950 | `--color-action-primary-fg` | `var(--color-neutral-950)` |
+| Status/Success | Feedback/Success | `--color-status-success` | `var(--color-feedback-success)` |
+| Status/Warning | Feedback/Warning | `--color-status-warning` | `var(--color-feedback-warning)` |
+| Status/Danger | Feedback/Danger | `--color-status-danger` | `var(--color-feedback-danger)` |
+| Status/Info | Feedback/Info | `--color-status-info` | `var(--color-feedback-info)` |
+
+### 色彩與間距 · Dark｜Spacing
+
+| Figma 名稱 | 原值或別名來源 | CSS Token | CSS 值 |
+| --- | --- | --- | --- |
+| Spacing/8 | 8px | `--space-8` | `8px` |
+| Spacing/16 | 16px | `--space-16` | `16px` |
+| Spacing/24 | 24px | `--space-24` | `24px` |
+| Spacing/32 | 32px | `--space-32` | `32px` |
+| Spacing/48 | 48px | `--space-48` | `48px` |
+| Spacing/64 | 64px | `--space-64` | `64px` |
+| Spacing/96 | 96px | `--space-96` | `96px` |
+| Spacing/120 | 120px | `--space-120` | `120px` |
+
+### 字體排印 · Default
+
+| Figma 名稱 | 原值或別名來源 | CSS Token | CSS 值 |
+| --- | --- | --- | --- |
+| Size/Caption | 14px | `--font-size-caption` | `0.875rem` |
+| Line Height/Caption | 20px | `--line-height-caption` | `1.428571` |
+| Size/Body | 16px | `--font-size-body` | `1rem` |
+| Line Height/Body | 24px | `--line-height-body` | `1.5` |
+| Size/Title | 24px | `--font-size-title` | `1.5rem` |
+| Line Height/Title | 30px | `--line-height-title` | `1.25` |
+| Size/Heading | 40px | `--font-size-heading` | `2.5rem` |
+| Line Height/Heading | 50px | `--line-height-heading` | `1.25` |
+| Size/Display | 64px | `--font-size-display` | `4rem` |
+| Line Height/Display | 80px | `--line-height-display` | `1.25` |
+| Family/ZH | "Noto Sans TC" | `--font-zh` | `"Noto Sans TC"` |
+| Family/EN | "Science Gothic" | `--font-en` | `"Science Gothic"` |
+| Numeric/Figure Style | tabular-nums | `--font-variant-numeric` | `tabular-nums` |
+
+## 文字樣式
+
+以下名稱省略共同前綴 `ORBITAL / `。字級、行高、字距以設計稿 px 表示，保留原始百分比字距。CSS 以預設 16px 換算 rem，行高為原始行高除以字級，不鎖定根字級。標題依內容語意選擇，視覺層級另定。等寬數字僅供數據元件選用。
+
+| Style | 字體 | 字重 | 字級 | 行高 | 字距 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Caption/EN Tracking | Science Gothic | 500 | 14 | 20 | 2.4 |
+| Caption/EN Navigation | Science Gothic | 500 | 14 | 20 | 1.7 |
+| Caption/EN Footer | Science Gothic | 500 | 14 | 20 | 0 |
+| Caption/ZH | Noto Sans TC | 400 | 14 | 20 | 0 |
+| Caption/ZH Tracking | Noto Sans TC | 400 | 14 | 20 | 1 |
+| Caption/ZH Action | Noto Sans TC | 700 | 14 | 20 | 0 |
+| Body/ZH | Noto Sans TC | 400 | 16 | 24 | 0 |
+| Body/ZH Tracking | Noto Sans TC | 400 | 16 | 24 | 2 |
+| Body/ZH Label | Noto Sans TC | 400 | 16 | 24 | 1 |
+| Body/ZH Emphasis | Noto Sans TC | 700 | 16 | 24 | 0 |
+| Body/EN Figure | Science Gothic | 700 | 16 | 24 | 0 |
+| Title/ZH | Noto Sans TC | 700 | 24 | 30 | 0 |
+| Title/EN Card | Science Gothic | 700 | 24 | 30 | 0.6 |
+| Title/EN Wordmark | Science Gothic | 700 | 24 | 30 | 3 |
+| Heading/ZH | Noto Sans TC | 700 | 40 | 50 | 0 |
+| Display/EN Hero | Science Gothic | 700 | 64 | 80 | 7 |
+| Display/EN Figure | Science Gothic | 700 | 64 | 80 | 0 |
+| Display/ZH | Noto Sans TC | 700 | 64 | 80 | 0% |
+| Heading/EN | Science Gothic | 700 | 40 | 50 | 0% |
+
+字重 regular、medium、bold 對應 400、500、700。字距 normal、card、label、nav、body-tracking、caption-tracking、wordmark、hero 依序為 0、0.6、1、1.7、2、2.4、3、7px。這些值取自樣式，並非獨立 Local Variables。
+
+## Tech Button 狀態
+
+元件集 21:243，每個變體 184 × 48px，使用向量切角，勿套用 Explore 的一般圓角。文字為 16px 粗體。一般邊框及刻線 1px，Focus 額外使用 2px Border/Focus 外框。表中顏色均取自元件綁定。
+
+| Kind | State | Node | 背景 | 文字 | 邊框或刻線 | 焦點外框 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Primary | Default | 21:244 | #B8A6FF | #090B18 | 無 | 無 |
+| Primary | Hover | 21:251 | #E8E1FF | #090B18 | 無 | 無 |
+| Primary | Focus | 21:258 | #B8A6FF | #090B18 | 無 | #B8A6FF |
+| Primary | Disabled | 21:266 | #1D2040 | #9C9BB8 | #36395A | 無 |
+| Secondary | Default | 21:273 | #101227 | #F5F2FF | #B8A6FF | 無 |
+| Secondary | Hover | 21:280 | #251E42 | #F5F2FF | #B8A6FF | 無 |
+| Secondary | Focus | 21:287 | #101227 | #F5F2FF | #B8A6FF | #B8A6FF |
+| Secondary | Disabled | 21:295 | #101227 | #9C9BB8 | #36395A | 無 |
+| Ghost | Default | 21:302 | 透明 | #B8A6FF | 刻線 #B8A6FF | 無 |
+| Ghost | Hover | 21:309 | #251E42 | #B8A6FF | 刻線 #B8A6FF | 無 |
+| Ghost | Focus | 21:317 | 透明 | #B8A6FF | 無 | #B8A6FF |
+| Ghost | Disabled | 21:324 | 透明 | #9C9BB8 | 無 | 無 |
+
+除 Primary 預設背景與前景外，以下狀態名稱為 CSS 延伸，並非 Figma Local Variables。未改色的欄位沿用預設，Focus 使用共用外框色。Ghost 只在 Default、Hover 顯示角落刻線。Disabled 共用文字色，僅 Primary 與 Secondary 顯示停用邊框。
+
+| CSS 延伸 | 引用 |
 | --- | --- |
-| 桌面設計基準 | 1440px，內容最大寬度 1200px，於基準寬度左右各留 120px |
-| 欄格 | 12 欄，欄距 24px |
-| 間距 | 8pt 系統，必要時允許 4px |
-| 字體 | 中文 Noto Sans TC，英文 Inter |
-| 內文 | 16px，行高 1.4–1.6 |
-| 標題 | 行高 1.2–1.3 |
+| `--color-action-primary-bg-hover` | `var(--color-primary-100)` |
+| `--color-action-primary-bg-disabled` | `var(--color-surface-raised)` |
+| `--color-action-secondary-bg` | `var(--color-surface-section)` |
+| `--color-action-secondary-fg` | `var(--color-text-primary)` |
+| `--color-action-secondary-border` | `var(--color-border-focus)` |
+| `--color-action-secondary-bg-hover` | `var(--color-surface-tinted)` |
+| `--color-action-ghost-bg` | `transparent` |
+| `--color-action-ghost-fg` | `var(--color-text-accent)` |
+| `--color-action-ghost-mark` | `var(--color-border-focus)` |
+| `--color-action-ghost-bg-hover` | `var(--color-surface-tinted)` |
+| `--color-action-focus-ring` | `var(--color-border-focus)` |
+| `--color-action-disabled-fg` | `var(--color-text-muted)` |
+| `--color-action-disabled-border` | `var(--color-border-subtle)` |
 
-## 暫定實作與待確認項目
+## 元件實值與布局規範
 
-- 容器置中，建議窄螢幕左右各保留 16px。平板及手機的斷點、欄數、欄距與留白待確認。
-- 內文與標題行高暫用 1.5 與 1.25。標題字級沿用瀏覽器預設，其他字級、字重與字距待確認。
-- 優先使用本機 Inter 與 Noto Sans TC，缺少時由系統替代。字型檔與載入方式待確認。
-- 色彩、圓角、元件狀態及各區塊版面待取得 Figma 設計稿與 Variables 後確認。
+- 8pt 間距採數值命名，例如 `--space-24`。導覽 1:34 的 4px gap 符合既有例外，另設 `--space-4`。12、56、80、104px 留給個別區塊。
+- 圓角 6、8、10、12px 分別取自 12:156、1:32、33:225、1:46。一般邊框 1px 與焦點外框 2px 取自元件。以上皆為直接設定值。
+- 字體順序為 Science Gothic、Noto Sans TC、system-ui、sans-serif。尚缺 Web Font 素材、授權及字重範圍資料，依本機可用字體顯示。
+
+## 暫定與缺少資訊
+
+- 窄螢幕每側 16px 為暫定值。平板與手機的斷點、欄數、欄距、留白及字級待確認。
+- 尚缺陰影規格及完整漸層方向，16px 圓角僅確認於元件展示區，暫不建立共用變數。
 - 首頁文字僅供開發測試，SEO 描述為暫稿。
