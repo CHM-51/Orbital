@@ -1,0 +1,290 @@
+.archive {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+/* 21:354、21:435 隱藏箭頭，保留共用焦點框及 Ghost 刻線。 */
+.archive__text-button {
+  gap: 0;
+}
+
+.archive__text-button .btn__icon {
+  flex-basis: 0;
+  background: none;
+}
+
+.archive-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.archive-banner__media,
+.archive-banner__content {
+  grid-area: 1 / 1;
+}
+
+.archive-banner__media {
+  position: relative;
+  justify-self: end;
+  width: 54.30556%;
+}
+
+.archive-banner__media img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.archive-banner__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent, var(--color-surface-canvas)) bottom / 100% 88px no-repeat,
+    linear-gradient(to right, var(--color-surface-canvas), #090b1854 68%, transparent) left / 48.8491% 100% no-repeat;
+}
+
+.archive-banner__content {
+  z-index: 1;
+  padding-block: 68px 87px;
+}
+
+.archive-banner .section-title {
+  max-width: 448px;
+  gap: var(--space-16);
+  margin-bottom: 40px;
+}
+
+.archive-banner .section-title__heading {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+}
+
+.archive-banner .section-title__description span {
+  font-weight: var(--font-weight-medium);
+}
+
+.archive-index {
+  padding-block: var(--space-48) 88px;
+}
+
+.archive-index__tools,
+.archive-filters,
+.archive-search {
+  display: flex;
+  align-items: center;
+}
+
+.archive-index__tools {
+  flex-wrap: wrap;
+  gap: var(--grid-gutter);
+  margin-block: 34px var(--space-24);
+}
+
+.archive-search,
+.archive-filters button {
+  min-height: var(--space-48);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-6);
+  background-color: var(--color-surface-section);
+}
+
+.archive-search {
+  flex: 0 1 384px;
+  min-width: 0;
+  padding-inline: 17px;
+  gap: 13px;
+  container-type: inline-size;
+}
+
+.archive-search input {
+  min-width: 0;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: min(var(--font-size-body), 9cqi);
+}
+
+.archive-search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.archive-filters {
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.archive-filters button {
+  min-width: 108px;
+  padding: var(--space-4) var(--space-16);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.archive-filters [aria-pressed="true"] {
+  background-color: var(--color-surface-tinted);
+  border-color: var(--color-border-focus);
+}
+
+.archive-index__count {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.archive-index__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  justify-items: center;
+  gap: var(--grid-gutter);
+}
+
+/* 檔案卡 21:332 沿用 Planet Card 骨架，圖片、星系資訊及操作列依資料庫版本。 */
+.planet-card--archive {
+  display: flex;
+  flex-direction: column;
+}
+
+.planet-card--archive .planet-card__image {
+  aspect-ratio: 384 / 184;
+}
+
+.planet-card--archive .planet-card__media::after {
+  height: 28.26087%;
+}
+
+.planet-card--archive .planet-card__body {
+  flex: 1;
+  grid-template-rows: auto auto 1fr auto;
+  padding-bottom: var(--space-16);
+}
+
+.planet-card--archive .badge {
+  align-self: start;
+  margin-top: 2px;
+}
+
+.planet-card__origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.planet-card__origin span,
+.archive-preview__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.planet-card__action {
+  margin-top: var(--space-8);
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+  padding-top: 13px;
+}
+
+.archive-preview {
+  padding-block: calc(var(--space-64) - var(--border-width-default)) var(--space-64);
+  background-color: var(--color-surface-section);
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.archive-preview__inner {
+  display: grid;
+  grid-template-columns: 49% minmax(0, 466px);
+  gap: 6%;
+}
+
+.archive-preview__image {
+  width: 100%;
+  aspect-ratio: 588 / 432;
+  object-fit: cover;
+  border-radius: var(--radius-12);
+  outline: var(--border-width-default) solid var(--color-border-subtle);
+  outline-offset: -1px;
+}
+
+.archive-preview__content {
+  padding-top: var(--space-4);
+}
+
+.archive-preview .section-title__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.archive-preview .section-title__heading span:last-child {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.archive-preview__type {
+  color: var(--color-text-accent);
+}
+
+.archive-preview__facts {
+  margin: 23px 0 31px;
+}
+
+.archive-preview__facts div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.archive-preview__facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+/* 暫定窄版：標題與主圖分列，預覽改為單欄。 */
+@container (max-width: 60rem) {
+  .archive-banner__content {
+    grid-area: 1 / 1;
+    padding-block: var(--space-48) 0;
+  }
+
+  .archive-banner__media {
+    grid-area: 2 / 1;
+    width: 100%;
+    aspect-ratio: 782 / 424;
+  }
+
+  .archive-banner__media::after {
+    background: linear-gradient(var(--color-surface-canvas), transparent 25%, transparent 75%, var(--color-surface-canvas));
+  }
+
+  .archive-banner .section-title__heading {
+    font-size: var(--font-size-heading);
+  }
+
+  .archive-preview__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+}
+
+@media (forced-colors: active) {
+  .archive-filters [aria-pressed="true"] {
+    outline: var(--border-width-focus) solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .archive-search input::placeholder,
+  .archive-filters button {
+    color: GrayText;
+  }
+}

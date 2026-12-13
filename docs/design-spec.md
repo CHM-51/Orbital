@@ -1,5 +1,36 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-B｜PLANETS 星球資料庫
+
+[正式頁面 21:170](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-170) 對應 `planets.html` 與 `css/pages/planets.css`。桌面 1440 × 1940px，主容器寬 1200px，左右各 120px。下表為 Figma 與 Edge 實測一致的整數尺寸。
+
+| 區塊 | Node | Y／高度（px） | 布局與內容 |
+|---|---|---|---|
+| 頁首 | 21:171 | 0／80 | 共用 Header，PLANETS 為目前頁 |
+| 資料庫介紹 | 21:185 | 80／424 | 21:189 文案寬 448px，主標 64/80px。右圖 782 × 424px，21:187、21:188 為左側及底部漸層 |
+| 星球檔案 | 21:194 | 504／728 | 21:195 標題、21:198 搜尋、21:204 分類、21:205 筆數。21:206 共三張卡片，欄距 24px |
+| NOVA-07 預覽 | 21:207 | 1232／560 | 21:209 圖框 588 × 432px，21:211 資訊寬 466px，21:218 以 dl 列出直徑 16,400 km、自轉週期 32 h、平均溫度 −33°C |
+| 頁尾 | 21:219 | 1792／148 | 共用英文 Footer，PLANETS 為目前頁 |
+
+### 元件、導覽及操作
+
+- 重用 Section Title、Badge、Tech Button。資料庫採 [21:332](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-332)，與首頁 67:180 不同。透過 `.planet-card--archive` 延用共用骨架，384 × 408px，圖片 384 × 184px，底部漸層 52px。操作列距卡頂 344px，使用 Secondary。21:354 Primary 及 21:435 Ghost 保留圖示節點供刻線及焦點使用，依原稿隱藏箭頭。
+- 三頁頁首及頁尾可互相導覽，品牌返回首頁，MISSIONS 停用。原型 21:354 及 21:435 均跳至 `#archive-index`。僅 I21:369;21:343 跳至 `#archive-preview`。ELYSIA、VERAN 無點擊目的地，採停用色。首頁「查看星球檔案」及資料庫「檔案預覽」均補上個別星球名稱。TASK 005-C 再依詳細頁目的地啟用相應連結。
+- 搜尋及 21:361、21:363、21:365、21:367 的全部、冰洋、火山、岩質按鈕皆用原生 disabled。「全部」預設選取，共 3 筆檔案。TASK 006 再規劃搜尋、篩選及筆數同步，原稿沒有排序或分頁。
+
+### 素材
+
+- [21:186 橫幅](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-186) 保留 `assets/images/planets/archive-banner.png`（2,179,018 bytes），首屏優先載入 `assets/images/planets/archive-banner.webp`（1,823,360 bytes）。Edge 離線編碼前後均為 1536 × 864，解碼 RGBA 逐像素一致，減少 16.3%。
+- [21:200 搜尋圖示](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-200) 為 `assets/icons/archive-search.svg`，16.1 × 16.1，530 bytes。沿用既有 Logo、Tech 箭頭與刻線，來源見共用元件紀錄。
+- 三張圖層 21:333 與原始 PNG 的 SHA-1 相符，重用 1536 × 1024 WebP，均採延遲載入。I21:369;21:333 及預覽 21:210 使用 `assets/images/planets/planet-nova-07.webp`（2,312,882 bytes），I21:387;21:333 使用 `assets/images/planets/planet-elysia.webp`（2,276,358 bytes），I21:405;21:333 使用 `assets/images/planets/planet-veran.webp`（2,149,068 bytes）。
+
+### 整頁驗收及後續事項
+
+- Edge 159 整頁截圖與原稿目視比對，Rendered Fonts 為 Science Gothic、Noto Sans TC。三頁導覽、兩處品牌、三個原生錨點操作、Tab、Shift+Tab、Enter、Hover、Focus、4 個停用連結及 5 個停用控制項均已測。首頁、GALAXY 錨點及元件展示頁回歸正常，未發現 Console 或載入錯誤。未做實體手機、讀屏或整頁像素差異分析。
+- 1440、1280、1024、768、390、320px，根字級 16／32px，一般及強制色彩共 24 組，主內容無水平溢出。暫定以 19rem 最小欄寬自動換欄，控制項換列，容器不超過 60rem 時橫幅與預覽改單欄。
+- 本頁 P0、P1 各 0。P2 共 3 項，TASK 006／007 處理既有手機導覽焦點順序、32px 根字級時的共用布局溢出（768px 頁寬 866px，320px 頁寬 338px），TASK 007 確認本頁窄版布局及搜尋提示 9cqi 上限。星球圖片解析度優化仍留待 TASK 008。
+- TASK 005-A Review 延後事項另列。TASK 006 處理星系圖選擇星域提示、星域切換功能與選取狀態。TASK 007 確認手機版星系定位點與名稱的識別方式。
+
 ## TASK 005-A｜GALAXY 星系探索圖
 
 [正式桌面稿 12:70](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=12-70) 對應 `galaxy.html` 和 `css/pages/galaxy.css`。1440px 桌面寬度下實測總高 2372px，主要容器寬 1200px，左右各 120px。
@@ -12,7 +43,7 @@
 | 星系索引 | 12:128 | 1664／560 | 12:130 標題與描述，12:134 三欄間距 24px。12:162 的實例 12:194、12:204、12:214 各 384 × 328px，圖片 384 × 128px，下緣漸層 52px |
 | 頁尾 | 12:135 | 2224／148 | 共用 Footer，依本頁設計採英文導覽 |
 
-重用 Container、Section Title、Tech Primary 與既有色彩、字體、間距和圓角變數。索引使用專屬圖文結構，原稿沒有 Badge 或卡片操作。首頁頁首與頁尾均可進入 GALAXY，HOME 和品牌回首頁。PLANETS、MISSIONS 尚無目的地，維持停用。
+重用 Container、Section Title、Tech Primary 與既有色彩、字體、間距和圓角變數。索引使用專屬圖文結構，原稿沒有 Badge 或卡片操作。首頁頁首與頁尾均可進入 GALAXY，HOME 和品牌回首頁。PLANETS 已連至 `planets.html`，MISSIONS 維持停用。
 
 ### 航圖與素材
 
@@ -151,7 +182,7 @@ P0、P1 均為 0，無需修正程式碼。P2 按工作項目計 10 項，前 9 
 - [首頁 V2 頁尾 67:165](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-165) 為 1440 × 148px，背景 Surface/Canvas。內容置中 1200px，底線位於 Y 112，厚 1px，使用 Border/Subtle。實作採最小高度，允許內容撐高。
 - 品牌區位於 (120, 30)，192 × 32px。[軌道向量 67:168](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-168) 與頁首 68:706 相同，重用 `assets/icons/orbital-logo.svg`。圖示框 32px，間距 8px，ORBITAL 使用 Science Gothic 700、24/30px、字距 3px、Text/Primary。
 - 其餘文字均為 14/20px、字距 0。左側「ORBITAL 星際探索局」位於 Y 76，英文 Science Gothic 500、中文 Noto Sans TC 400。右側「© ORBITAL 2089」位於 (1136, 45)，寬 184px，靠右，Science Gothic 500。兩者皆為 Text/Muted。
-- 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖已連至 `galaxy.html`，星球資料庫及探索任務待建頁後啟用。
+- 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖已連至 `galaxy.html`，星球資料庫已連至 `planets.html`，探索任務待建頁後啟用。
 - Figma MCP 已核對 GALAXY（12:135）、PLANETS（21:219）、PLANET DETAIL（29:193）、MISSIONS（56:246）的英文導覽 HOME、GALAXY、PLANETS、MISSIONS。四頁均使用 Science Gothic 500、14/20px、字距 1.7px。深潛原型未見同款頂層頁尾。
 - 頁尾連結繼承全站中英文字體順序。中文導覽字距為 0，英文導覽在清單或連結標記 `lang="en"`，由 `:lang(en)` 套用導覽字距。版權文字仍使用 0 字距。
 - 與頁首一致，全部連結預留 4px 間距及 2px 底線，僅目前頁面顯色。只有具備 `href` 的連結在 Hover 時使用 Text/Accent，停用項目維持 Text/Secondary。

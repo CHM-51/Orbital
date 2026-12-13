@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>星球資料庫｜ORBITAL｜星際探索局</title>
+    <meta name="description" content="查閱 ORBITAL 已建檔的星球，從冰洋、火山到岩質地表，比較各世界的觀測紀錄。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/planets.css">
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="主導覽">
+        <!-- 尚未建立的頁面暫停用，正式上線時補上 href 並移除 aria-disabled。 -->
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="index.html">HOME</a></li>
+          <li><a class="site-nav__link" href="galaxy.html">GALAXY</a></li>
+        </ul>
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="planets.html" aria-current="page">PLANETS</a></li>
+          <li><a class="site-nav__link" role="link" aria-disabled="true">MISSIONS</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main class="archive">
+      <section class="archive-banner" aria-labelledby="archive-title">
+        <div class="archive-banner__media">
+          <img src="assets/images/planets/archive-banner.webp" width="1536" height="864"
+               fetchpriority="high" alt="">
+        </div>
+        <div class="archive-banner__content container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">PLANET ARCHIVE</p>
+            <h1 class="section-title__heading" id="archive-title">星球資料庫</h1>
+            <p class="section-title__description">查閱 <span lang="en">ORBITAL</span> 已建檔的星球，從冰洋、火山到岩質地表，比較各世界的觀測紀錄。</p>
+          </div>
+          <a class="btn btn--tech btn--primary archive__text-button" href="#archive-index">
+            瀏覽星球檔案<span class="btn__icon" aria-hidden="true"></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="archive-index container" id="archive-index" aria-labelledby="index-title">
+        <div class="section-title">
+          <p class="section-title__label" lang="en">ARCHIVE INDEX</p>
+          <h2 class="section-title__heading" id="index-title">星球檔案</h2>
+        </div>
+        <div class="archive-index__tools">
+          <label class="archive-search">
+            <img src="assets/icons/archive-search.svg" alt="">
+            <input type="search" aria-label="搜尋名稱或星球代號" placeholder="搜尋名稱或星球代號" disabled>
+          </label>
+          <div class="archive-filters" role="group" aria-label="星球類型篩選">
+            <button type="button" aria-pressed="true" disabled>全部</button>
+            <button type="button" aria-pressed="false" disabled>冰洋</button>
+            <button type="button" aria-pressed="false" disabled>火山</button>
+            <button type="button" aria-pressed="false" disabled>岩質</button>
+          </div>
+          <p class="archive-index__count">共 3 筆檔案</p>
+        </div>
+        <div class="archive-index__grid">
+            <article class="planet-card planet-card--archive">
+              <div class="planet-card__media">
+                <img class="planet-card__image" src="assets/images/planets/planet-nova-07.webp"
+                     width="1536" height="1024" loading="lazy" decoding="async"
+                     alt="NOVA-07 的深藍海洋與冰白雲層">
+              </div>
+              <div class="planet-card__body">
+                <div class="planet-card__heading">
+                  <h3 class="planet-card__title" lang="en">NOVA-07</h3>
+                  <span class="badge">冰洋</span>
+                </div>
+                <p class="planet-card__origin"><strong>冰穹星</strong><span>黯霧星系</span></p>
+                <p class="planet-card__description">被深藍海洋覆蓋的冰冷世界，海床留下持續而微弱的訊號。</p>
+                <div class="planet-card__action">
+                  <a class="btn btn--tech btn--secondary" href="#archive-preview"
+                     aria-label="檔案預覽：NOVA-07">
+                    檔案預覽<span class="btn__icon" aria-hidden="true"></span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="planet-card planet-card--archive">
+              <div class="planet-card__media">
+                <img class="planet-card__image" src="assets/images/planets/planet-elysia.webp"
+                     width="1536" height="1024" loading="lazy" decoding="async"
+                     alt="ELYSIA 的暗紫色地表與明亮的熔岩裂隙">
+              </div>
+              <div class="planet-card__body">
+                <div class="planet-card__heading">
+                  <h3 class="planet-card__title" lang="en">ELYSIA</h3>
+                  <span class="badge">火山</span>
+                </div>
+                <p class="planet-card__origin"><strong>熔炎星</strong><span>赤燼星系</span></p>
+                <p class="planet-card__description">活火山與熔岩海持續改寫地貌，裂谷深處可能藏有耐熱生命。</p>
+                <div class="planet-card__action">
+                  <a class="btn btn--tech btn--secondary" role="link" aria-disabled="true"
+                     aria-label="檔案預覽：ELYSIA">
+                    檔案預覽<span class="btn__icon" aria-hidden="true"></span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="planet-card planet-card--archive">
+              <div class="planet-card__media">
+                <img class="planet-card__image" src="assets/images/planets/planet-veran.webp"
+                     width="1536" height="1024" loading="lazy" decoding="async"
+                     alt="VERAN 的赭金色地表與大氣光暈">
+              </div>
+              <div class="planet-card__body">
+                <div class="planet-card__heading">
+                  <h3 class="planet-card__title" lang="en">VERAN</h3>
+                  <span class="badge">岩質</span>
+                </div>
+                <p class="planet-card__origin"><strong>維珊星</strong><span>琥珀星系</span></p>
+                <p class="planet-card__description">厚重的大氣籠罩砂金色高原，幾何地貌仍待進一步辨識。</p>
+                <div class="planet-card__action">
+                  <a class="btn btn--tech btn--secondary" role="link" aria-disabled="true"
+                     aria-label="檔案預覽：VERAN">
+                    檔案預覽<span class="btn__icon" aria-hidden="true"></span>
+                  </a>
+                </div>
+              </div>
+            </article>
+        </div>
+      </section>
+
+      <section class="archive-preview" id="archive-preview" aria-labelledby="preview-title">
+        <div class="archive-preview__inner container">
+          <img class="archive-preview__image" src="assets/images/planets/planet-nova-07.webp"
+               width="1536" height="1024" loading="lazy" decoding="async" alt="冰穹星的深藍海洋與白色雲層">
+          <div class="archive-preview__content">
+            <div class="section-title">
+              <p class="section-title__label" lang="en">ARCHIVE PREVIEW</p>
+              <h2 class="section-title__heading" id="preview-title">
+                <span lang="en">NOVA-07</span> <span>冰穹星</span>
+              </h2>
+              <p class="archive-preview__type">黯霧星系｜冰洋星球</p>
+              <p class="section-title__description">觀測站在冰層下偵測到週期性訊號。現有探測紀錄主要來自遠距觀測與軌道掃描。</p>
+            </div>
+            <dl class="archive-preview__facts">
+              <div><dt>直徑</dt><dd>16,400 km</dd></div>
+              <div><dt>自轉週期</dt><dd>32 h</dd></div>
+              <div><dt>平均溫度</dt><dd>−33°C</dd></div>
+            </dl>
+            <a class="btn btn--tech btn--ghost archive__text-button" href="#archive-index">
+              返回星球索引<span class="btn__icon" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <div class="site-footer__identity">
+          <a class="site-footer__brand" href="index.html" aria-label="ORBITAL 首頁">
+            <span class="site-footer__icon">
+              <img src="assets/icons/orbital-logo.svg" alt="">
+            </span>
+            ORBITAL
+          </a>
+          <p><span lang="en">ORBITAL</span> 星際探索局</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="頁尾導覽">
+          <ul class="site-footer__list" lang="en">
+            <li><a class="site-footer__link" href="index.html">HOME</a></li>
+            <li><a class="site-footer__link" href="galaxy.html">GALAXY</a></li>
+            <li><a class="site-footer__link" href="planets.html" aria-current="page">PLANETS</a></li>
+            <li><a class="site-footer__link" role="link" aria-disabled="true">MISSIONS</a></li>
+          </ul>
+        </nav>
+        <p class="site-footer__copyright">© ORBITAL 2089</p>
+      </div>
+    </footer>
+  </body>
+</html>
