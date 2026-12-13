@@ -154,7 +154,12 @@
 
 - 8pt 間距採數值命名，例如 `--space-24`。導覽 1:34 的 4px gap 符合既有例外，另設 `--space-4`。12、56、80、104px 留給個別區塊。
 - 圓角 6、8、10、12px 分別取自 12:156、1:32、33:225、1:46。一般邊框 1px 與焦點外框 2px 取自元件。以上皆為直接設定值。
-- 字體順序為 Science Gothic、Noto Sans TC、system-ui、sans-serif。尚缺 Web Font 素材、授權及字重範圍資料，依本機可用字體顯示。
+
+## 字體載入與斷行
+
+- 字體順序為 Science Gothic、Noto Sans TC、system-ui、sans-serif。`assets/fonts/` 尚無字體檔，未使用 `@font-face` 或 CDN。TASK 002-C 的本機 Edge 實測顯示，測試頁標題與內文分別使用系統的 Noto Sans TC Bold 與 Regular，未使用 Science Gothic。
+- 官方來源為 [Science Gothic](https://github.com/google/fonts/tree/main/ofl/sciencegothic)（設計字重 500、700）及 [Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc)（400、500、700）。兩者官方版本皆為 OFL 授權的可變 TTF，字重範圍 100–900。網頁優先使用可變 WOFF2，取得素材後核對實際格式、字重及隨附授權，再設定 `font-display: swap`。
+- 一般文字使用瀏覽器自然斷行。僅在個別元件出現長網址等無法自然換行的內容時，才局部設定特殊斷行。
 
 ## 暫定與缺少資訊
 
