@@ -1,5 +1,42 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-D｜NOVA-07 深潛探索
+
+[52:621 正式入口](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=52-621) 位於 29:100，為 29:125「開始下潛」的目的地。1440 × 900px 原型包含 52:627 專屬頂列（72px）及 52:622 捲動視窗（828px）。52:623 與 33:102 中的 46:396 都引用 [46:309 連續場景](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=46-309)，共用一份 1440 × 3180px 內容。38:177 為前版，43:270 為範例。網頁採文件自然捲動，桌面全高 3252px，無全站選單或頁尾。
+
+| 導覽 → 定位點 | 站點及深度 | 原生錨點 | 場景內 Y | 資訊面板 Node／Y |
+|---|---|---|---:|---|
+| 52:639 → 52:624 | 冰潮裂谷 0 m | #surface | 0 | 46:375／112 |
+| 52:641 → 52:625 | 浮光帶 280 m | #drift | 1240 | 46:380／1396 |
+| 52:643 → 52:626 | 玄煙熱泉群 1,420 m | #vents | 2320 | 46:385／2510 |
+
+- `deep-dive.html` 使用唯一 h1、各站 h2 及深度文字，沿用品牌、Container、Section Title 字體與色彩變數。桌面頂列使用 sticky 與原生錨點偏移，沒有鎖定捲動。原型只有三個站點操作，未指定離開路徑。為支援鍵盤返回，沿用頂列 NOVA-07 文字連至 planet-detail.html，品牌回 index.html，均屬網頁導覽決定。
+- `css/pages/deep-dive.css` 將 .dive__water 背景、.dive-stop__art 透明前景與 .dive-stop__hud 資訊面板分層。背景 Y 為 0、700、1140、1840、2280px，相鄰圖層重疊 200px，依 46:313、316、319、322 以 CSS 遮罩在 0、100、200px 使用 0%、46%、100% 不透明度。面板 X 120px，桌面 458 × 164px，底色 #090B18／92%。裝飾層不攔截點擊。
+- 後續若核准 GSAP ScrollTrigger，可依站點進度驅動前景與觀測艙。Three.js 可替換獨立視覺層，保留靜態圖片、文字、鍵盤導覽與減少動態效果的替代方案。本次無動畫或場景腳本。
+
+### 素材
+
+下列路徑皆相對於 `assets/images/deep-dive/`。十張原圖 SHA-1 與 Figma 一致，與詳細頁素材不同。保留同名 PNG。前五張另存 WebP，Edge 解碼 RGBA 一致，合計減少 15.9%。透明圖轉檔後像素有差異，正式頁沿用 PNG，未保留試轉檔。首屏裂谷優先載入，觀測艙正常載入，其餘延遲載入。52:628 重用 `assets/icons/orbital-logo.svg`。
+
+| 圖層 | 使用檔名 | 解析度 | PNG bytes | 使用的 WebP bytes |
+|---|---|---|---:|---:|
+| 46:311 | `ice-rift.webp` | 1536 × 1024 | 2852267 | 2378958 |
+| 46:314 | `ice-transition.webp` | 1536 × 1024 | 2481496 | 2428912 |
+| 46:317 | `subglacial-drift.webp` | 1440 × 828 | 2430374 | 1906680 |
+| 46:320 | `vent-transition.webp` | 1536 × 1024 | 2163314 | 1873922 |
+| 46:323 | `seafloor-vents.webp` | 1440 × 828 | 2215759 | 1621134 |
+| 46:325、46:326 | `sail-algae.png` | 1024 × 1536 | 2034020 | — |
+| 46:327 | `veil-ray.png` | 1536 × 1024 | 2129223 | — |
+| 46:328 | `vent-colony.png` | 1064 × 1478 | 1883946 | — |
+| 50:363 | `bell-cluster.png` | 1359 × 1157 | 1878660 | — |
+| 49:361 | `probe.png` | 1536 × 1024 | 2372715 | — |
+
+### 驗收與後續
+
+- Edge 159 實測 1440、1280、1024、768、390、320px，16／32px 根字級及一般／強制色彩共 24 組。未見水平溢出或前景遮擋面板，已修正 320px 放大品牌斷行。首屏及全景截圖對照原稿，三個站點捲動位置與面板位置符合桌面設計。Science Gothic、Noto Sans TC、圖片解碼、焦點、Hover、Tab 正反向、Enter、雙向跨頁、四頁主要路徑及元件展示頁回歸正常。未見 Console 或 Network 錯誤。無額外停用控制項。未做實機、讀屏及全頁逐像素比對。
+- P0、P1 各 0，P2 共 2 項。TASK 007 確認手機 HUD 與前景裁切，暫定容器不超過 72rem 時頂列隨頁面捲動、前景與文字依序分開排列。TASK 008 評估透明 PNG 多解析度與進一步無損壓縮。
+- TASK 005-C Review 延後事項另列。TASK 005-F 確認 PLANETS 頁內預覽是否補上 NOVA-07 詳細頁入口。TASK 007 檢查 NOVA-07 標題 13cqi 對字級放大的影響。TASK 008 評估棲地及生物圖片多解析度與 srcset。
+
 ## TASK 005-C｜NOVA-07 冰穹星詳細資料
 
 [正式頁面 29:101](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-101) 對應 `planet-detail.html`、`css/pages/planet-detail.css`。1440px 桌面實測高 3092px，主容器寬 1200px，兩側各 120px。各區位置和高度四捨五入至整數後與設計稿一致。
@@ -17,7 +54,7 @@
 
 - Figma 67:119、21:218、29:132 的直徑均為 16,400 km，溫度均為 −33°C。首頁寫「32 地球時」，資料庫與詳細頁寫「32 h」。詳細頁採「平均氣溫」，前兩頁採「平均溫度」。所屬星系為黯霧星系，首頁另列氣候條件「惡劣」。保留各稿原文。四項觀測資料以 dl 呈現，採數字排版 Token，不拆分直徑逐字微調字距。
 - 首頁 NOVA-07 的「查看星球檔案」已連到詳細頁，另兩顆星球仍停用。詳細頁頁首頁尾以 aria-current="location" 標示 PLANETS 所屬分類，連回 planets.html。Figma 21:170、12:70 均未提供進入詳細頁的原型路徑，待確認。保留資料庫的 #archive-preview，未增加星系圖操作。
-- 29:139、29:146、29:153 分別連到 #expedition、#habitats、#field-guide。29:186 依原型回到 #orbit。29:125「開始下潛」原定前往 52:621，暫停用，待 TASK 005-D。重用 Section Title、Badge、Tech Primary 與 Ghost。章節按鈕不顯示箭頭，保留圖示節點支援焦點框和刻線。
+- 29:139、29:146、29:153 分別連到 #expedition、#habitats、#field-guide。29:186 依原型回到 #orbit。29:125「開始下潛」已連至 deep-dive.html（52:621）。重用 Section Title、Badge、Tech Primary 與 Ghost。章節按鈕不顯示箭頭，保留圖示節點支援焦點框和刻線。
 - 主視覺以獨立的 .orbit__stage 放置靜態圖片。後續若核准 Three.js，可只替換此展示層，保留圖片後備、文字、數據及原生導覽。
 
 ### 素材

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NOVA-07 深潛探索｜ORBITAL｜星際探索局</title>
+    <meta name="description" content="跟隨霧橋探針，從冰穹星的冰潮裂谷深入浮光帶與玄煙熱泉群。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/deep-dive.css">
+    <script src="js/main.js" defer></script>
+  </head>
+  <body class="dive-page">
+    <header class="dive-header">
+      <div class="dive-header__inner container">
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <h1 class="dive-header__title">
+          <a class="section-title__label" href="planet-detail.html" aria-label="NOVA-07 返回星球資料"><span lang="en">NOVA-07</span></a>
+          深潛探索
+        </h1>
+        <nav class="dive-header__stations" aria-label="深潛站點">
+          <a href="#surface">冰潮裂谷</a>
+          <a href="#drift">浮光帶</a>
+          <a href="#vents">玄煙熱泉群</a>
+        </nav>
+        <p class="dive-header__hint">向下捲動下潛・向上捲動上浮</p>
+      </div>
+    </header>
+    <main class="dive">
+      <div class="dive__water">
+        <img class="dive__rift" src="assets/images/deep-dive/ice-rift.webp"
+             width="1536" height="1024" fetchpriority="high" alt="">
+        <img class="dive__ice dive__transition" src="assets/images/deep-dive/ice-transition.webp"
+             width="1536" height="1024" loading="lazy" decoding="async" alt="">
+        <img class="dive__drift" src="assets/images/deep-dive/subglacial-drift.webp"
+             width="1440" height="828" loading="lazy" decoding="async" alt="">
+        <img class="dive__abyss dive__transition" src="assets/images/deep-dive/vent-transition.webp"
+             width="1536" height="1024" loading="lazy" decoding="async" alt="">
+        <img class="dive__vents" src="assets/images/deep-dive/seafloor-vents.webp"
+             width="1440" height="828" loading="lazy" decoding="async" alt="">
+      </div>
+      <section class="dive-stop dive-stop--surface" id="surface" aria-labelledby="surface-title">
+        <div class="container">
+          <div class="dive-stop__hud">
+            <p class="dive-stop__reading">
+              <span class="section-title__label" lang="en">SURFACE ENTRY</span>
+              <span class="dive-stop__depth">0 m</span>
+            </p>
+            <h2 class="section-title__heading" id="surface-title">冰潮裂谷</h2>
+            <p class="section-title__description">霧橋沿裂谷下降。微弱的回聲從冰層下傳來。</p>
+          </div>
+        </div>
+        <img class="dive-stop__art dive-stop__probe" src="assets/images/deep-dive/probe.png"
+             width="1536" height="1024" decoding="async" alt="霧橋探針的白藍色全景觀測艙">
+      </section>
+      <section class="dive-stop dive-stop--drift" id="drift" aria-labelledby="drift-title">
+        <div class="container">
+          <div class="dive-stop__hud">
+            <p class="dive-stop__reading">
+              <span class="section-title__label" lang="en">SUBGLACIAL DRIFT</span>
+              <span class="dive-stop__depth">280 m</span>
+            </p>
+            <h2 class="section-title__heading" id="drift-title">浮光帶</h2>
+            <p class="section-title__description">稜帆藻漂過冰緣，迴光鰩循著微光穿過水流。</p>
+          </div>
+        </div>
+        <img class="dive-stop__art dive-stop__algae-far" src="assets/images/deep-dive/sail-algae.png"
+             width="1024" height="1536" loading="lazy" decoding="async" alt="">
+        <img class="dive-stop__art dive-stop__algae-near" src="assets/images/deep-dive/sail-algae.png"
+             width="1024" height="1536" loading="lazy" decoding="async" alt="冰緣下漂浮的半透明稜帆藻">
+        <img class="dive-stop__art dive-stop__ray" src="assets/images/deep-dive/veil-ray.png"
+             width="1536" height="1024" loading="lazy" decoding="async" alt="迴光鰩展開發光的雙翼">
+      </section>
+      <section class="dive-stop dive-stop--vents" id="vents" aria-labelledby="vents-title">
+        <div class="container">
+          <div class="dive-stop__hud">
+            <p class="dive-stop__reading">
+              <span class="section-title__label" lang="en">SEAFLOOR VENTS</span>
+              <span class="dive-stop__depth">1,420 m</span>
+            </p>
+            <h2 class="section-title__heading" id="vents-title">玄煙熱泉群</h2>
+            <p class="section-title__description">鐘脈群體依附在岩床上，開合節奏與回聲相近。</p>
+          </div>
+        </div>
+        <img class="dive-stop__art dive-stop__colony" src="assets/images/deep-dive/vent-colony.png"
+             width="1064" height="1478" loading="lazy" decoding="async" alt="海床岩石上的鐘脈群體">
+        <img class="dive-stop__art dive-stop__cluster" src="assets/images/deep-dive/bell-cluster.png"
+             width="1359" height="1157" loading="lazy" decoding="async" alt="">
+      </section>
+    </main>
+  </body>
+</html>

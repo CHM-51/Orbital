@@ -1,0 +1,307 @@
+.dive-page {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.dive-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-canvas);
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.dive-header__inner,
+.dive-header__title,
+.dive-header__stations {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dive-header__inner {
+  min-height: 71px;
+  gap: 18px;
+}
+
+.dive-header a {
+  text-decoration: none;
+}
+
+.dive-header__title {
+  gap: 17px;
+  padding-left: 23px;
+  border-left: var(--border-width-default) solid var(--color-border-subtle);
+  min-height: 28px;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.dive-header__stations {
+  gap: 10px;
+  margin-left: 10px;
+}
+
+.dive-header__stations a,
+.dive-header__hint,
+.dive-stop__depth {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.dive-header__stations a {
+  min-width: 112px;
+  padding: 10px 14px;
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.dive-header__hint {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+
+.dive-header a:hover,
+.dive-header a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.dive {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+/* 46:309 連續畫布。每對相鄰背景重疊 200 / 3180，遮罩中點透明度 46%。 */
+.dive__water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dive__water img {
+  position: absolute;
+  width: 100%;
+  height: calc(100% * 900 / 3180);
+  object-fit: cover;
+  top: calc(100% * var(--start) / 3180);
+}
+
+.dive__water img + img {
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 46%) 11.11111%, black 22.22222%);
+}
+
+.dive__water .dive__transition {
+  height: calc(100% * 640 / 3180);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 46%) 15.625%, black 31.25%);
+}
+
+.dive__rift { --start: 0; }
+.dive__ice { --start: 700; }
+.dive__drift { --start: 1140; }
+.dive__abyss { --start: 1840; }
+.dive__vents { --start: 2280; }
+
+/* 52:624–626 為同一元件內的定位點，各站由下一定位點決定最小高度。 */
+.dive-stop {
+  position: relative;
+  scroll-margin-top: 72px;
+  padding-top: calc(100cqi * var(--inset) / 1440);
+  min-height: calc(100cqi * var(--length) / 1440);
+}
+
+.dive-stop--surface {
+  --length: 1240;
+  --inset: 112;
+}
+
+.dive-stop--drift {
+  --length: 1080;
+  --inset: 156;
+}
+
+.dive-stop--vents {
+  --length: 860;
+  --inset: 190;
+  overflow: clip;
+}
+
+.dive-stop__hud {
+  position: relative;
+  z-index: 1;
+  max-width: 458px;
+  padding: 14px 20px 31px;
+  border-radius: var(--radius-8);
+  background: #090b18eb;
+}
+
+.dive-stop__reading {
+  display: grid;
+  grid-template-columns: minmax(0, 286px) auto;
+  margin-bottom: 7px;
+}
+
+.dive-stop__depth {
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: var(--font-variant-numeric);
+}
+
+.dive-stop__hud .section-title__description {
+  margin-top: 18px;
+}
+
+.dive-stop__art {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+  width: calc(100% * var(--w) / 1440);
+  height: calc(100% * var(--h) / var(--length));
+  left: calc(100% * var(--x) / 1440);
+  top: calc(100% * var(--y) / var(--length));
+}
+
+.dive-stop__probe {
+  --x: 672;
+  --y: 561;
+  --w: 278;
+  --h: 185;
+  object-fit: cover;
+}
+
+.dive-stop__algae-far {
+  --x: 665;
+  --y: 68;
+  --w: 138;
+  --h: 207;
+}
+
+.dive-stop__algae-near {
+  --x: 1149;
+  --y: 10;
+  --w: 186;
+  --h: 279;
+}
+
+.dive-stop__ray {
+  --x: 358;
+  --y: 541;
+  --w: 652;
+  --h: 435;
+}
+
+.dive-stop__colony {
+  --x: 905;
+  --y: 490;
+  --w: 181;
+  --h: 251;
+}
+
+.dive-stop__cluster {
+  --x: 191;
+  --y: 691;
+  --w: 219;
+  --h: 186;
+  object-fit: cover;
+}
+
+/* 窄版暫定採一般文流，讓放大的資訊面板與前景分開排版。 */
+@container (max-width: 72rem) {
+  .dive-header {
+    position: static;
+  }
+
+  .dive-header__inner {
+    justify-content: center;
+    gap: var(--space-16);
+    padding-block: var(--space-16);
+  }
+
+  .dive-header__stations {
+    justify-content: center;
+    margin: 0;
+  }
+
+  .dive-header__stations a {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .dive-header__hint {
+    margin: 0;
+    text-align: center;
+  }
+
+  .dive-stop {
+    scroll-margin-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    padding-block: var(--space-48);
+    row-gap: var(--space-32);
+  }
+
+  .dive-stop .container {
+    grid-column: 1 / -1;
+  }
+
+  .dive-stop .dive-stop__art {
+    position: static;
+    justify-self: center;
+    align-self: center;
+    width: 60%;
+    height: auto;
+    max-height: 48cqi;
+    object-fit: contain;
+  }
+
+  .dive-stop .dive-stop__probe,
+  .dive-stop .dive-stop__ray {
+    grid-column: 1 / -1;
+    width: 65%;
+  }
+
+  .dive-stop .dive-stop__algae-far {
+    width: 38%;
+  }
+}
+
+@container (max-width: 34rem) {
+  .dive-header .site-header__brand {
+    min-width: 0;
+    font-size: min(var(--font-size-title), 10cqi);
+    letter-spacing: min(var(--letter-spacing-wordmark), 0.6cqi);
+    align-items: center;
+  }
+
+  .dive-header__inner {
+    flex-direction: column;
+  }
+
+  .dive-header__title {
+    border: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .dive-stop__reading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-16);
+    justify-content: space-between;
+  }
+}
+
+@media (forced-colors: active) {
+  .dive-stop__hud {
+    background: Canvas;
+    outline: var(--border-width-default) solid CanvasText;
+  }
+
+  .dive-header a {
+    text-decoration: underline;
+  }
+}
