@@ -21,7 +21,9 @@
 - 品牌區位於 (120, 30)，192 × 32px。[軌道向量 67:168](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-168) 與頁首 68:706 相同，重用 `assets/icons/orbital-logo.svg`。圖示框 32px，間距 8px，ORBITAL 使用 Science Gothic 700、24/30px、字距 3px、Text/Primary。
 - 其餘文字均為 14/20px、字距 0。左側「ORBITAL 星際探索局」位於 Y 76，英文 Science Gothic 500、中文 Noto Sans TC 400。右側「© ORBITAL 2089」位於 (1136, 45)，寬 184px，靠右，Science Gothic 500。兩者皆為 Text/Muted。
 - 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖、星球資料庫及探索任務待建頁後啟用。
-- 其他一般頁面 12:135、21:219、29:193、56:246 共用布局，導覽為 HOME、GALAXY、PLANETS、MISSIONS。深潛原型未見同款頂層頁尾。
+- Figma MCP 已核對 GALAXY（12:135）、PLANETS（21:219）、PLANET DETAIL（29:193）、MISSIONS（56:246）的英文導覽 HOME、GALAXY、PLANETS、MISSIONS。四頁均使用 Science Gothic 500、14/20px、字距 1.7px。深潛原型未見同款頂層頁尾。
+- 頁尾連結繼承全站中英文字體順序。中文導覽字距為 0，英文導覽在清單或連結標記 `lang="en"`，由 `:lang(en)` 套用導覽字距。版權文字仍使用 0 字距。
+- 與頁首一致，全部連結預留 4px 間距及 2px 底線，僅目前頁面顯色。只有具備 `href` 的連結在 Hover 時使用 Text/Accent，停用項目維持 Text/Secondary。
 - 暫定 RWD 建議方案為 60rem 以下（含）依品牌、導覽、版權順序堆疊，導覽自然換行，不調換焦點順序。
 
 ## Figma Local Variables 對照

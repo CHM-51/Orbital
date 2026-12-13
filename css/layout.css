@@ -144,15 +144,27 @@
   gap: var(--space-4);
   min-width: 108px;
   min-height: 44px;
-  font-family: var(--font-zh), system-ui, sans-serif;
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-text-secondary);
   text-decoration: none;
 }
 
-.site-footer__link[aria-current="page"]::after {
+.site-footer__link:lang(en) {
+  letter-spacing: var(--letter-spacing-nav);
+}
+
+.site-footer__link[href]:hover {
+  color: var(--color-text-accent);
+}
+
+.site-footer__link::after {
   content: "";
   width: 36px;
   height: var(--border-width-focus);
+  background-color: transparent;
+}
+
+.site-footer__link[aria-current="page"]::after {
   background-color: var(--color-primary-300);
 }
 
