@@ -304,3 +304,34 @@
     display: none;
   }
 }
+
+/* 首頁 V2 · 精選星球（67:144） */
+.featured-planets {
+  padding-block: 80px calc(var(--space-32) - var(--border-width-default));
+  background-color: var(--color-surface-canvas);
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.featured-planets .section-title__description {
+  margin-top: 14px;
+}
+
+.featured-planets__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  justify-items: center;
+  gap: var(--grid-gutter);
+  margin-top: 28px;
+}
+
+/* 讓同列卡片的描述吸收剩餘高度，按鈕靠齊底部。 */
+.featured-planets .planet-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-planets .planet-card__body {
+  flex: 1;
+  grid-template-rows: auto auto 1fr auto;
+}

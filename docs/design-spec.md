@@ -13,7 +13,7 @@
 - [首頁 V2 主視覺 67:95](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-95) 位於 80px 頁首下方，基準尺寸 1440 × 1144px，底色 Surface/Canvas。以下 Y 值相對於 Hero 頂端。最下方 Y 1143 為 1px Border/Subtle 分隔線，下方接已實作的 About ORBITAL（67:130）。
 - 文字容器最大 1200px，置中排列。67:114 於 Y 104 顯示「NOVA-07  /  冰穹星」，14/20px，字距 2.4px，英文 Science Gothic 500、中文 Noto Sans TC 400，Text/Accent。
 - 67:115 於 Y 132 顯示 THE AZURE ABYSS，Science Gothic 700、64/80px、字距 7px、Text/Primary。67:116 於 Y 216 顯示「黯霧星系的藍色深淵」，Noto Sans TC 400、16/24px、字距 2px、Text/Secondary。
-- [主行動 67:117](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-117) 位於 Y 264，184 × 48px，實例來源為 Tech Primary 21:244。重用 `.btn.btn--tech.btn--primary` 和 `.btn__icon`，依實例改用文字 ↓。原型點擊後捲至 [精選星球標題 67:145](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-145)。目前使用停用色、無 href；待標題建立並設定 `id="featured-planets"` 後，移除 role 和 aria-disabled，加入 `href="#featured-planets"`，再驗收點擊與鍵盤操作。
+- [主行動 67:117](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-117) 位於 Y 264，184 × 48px，實例來源為 Tech Primary 21:244。重用 `.btn.btn--tech.btn--primary` 和 `.btn__icon`，依實例改用文字 ↓。原型點擊後捲至 [精選星球標題 67:145](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-145)。已啟用原生連結 `href="#featured-planets"`，目標為唯一的標題容器。
 - 觀測資料 67:119 位於 Y 1032，桌面 928 × 80px，圓角 12px、Surface/Section、1px Border/Subtle。五組 160 × 56px 的詞條以 1 × 36px 分隔線及兩側各 8px 隔開。標籤 14/20px、字距 1px，值為粗體 16/24px。數字以 Numeric/Figure Style 排版，不拆分單一數字設定逐字字距。
 
 ### 素材與圖層
@@ -27,7 +27,6 @@
 
 - 窄螢幕標題暫用 0.75vw 字距，上限為原有 7px。視窗不超過 11rem 時採 1.625rem 與一般字距，避免放大文字後拆開英文單字。僅標題在必要時允許字內斷行。
 - 強制色彩模式使用 Canvas 與 CanvasText。桌面資料以垂直實線分隔，窄螢幕改用各項底線。Edge 預設字級由 16px 放大至 32px 時，六種測試寬度的 Hero 均無水平溢出；320px 下頁首與頁尾仍使頁面寬達 338px，另待共用布局檢查。
-- 「探索精選星球」在 TASK 004-C 完成、確認目標存在後才啟用。
 
 - 暫定 RWD 建議方案：60rem 以下（含）縮小標題、允許換行並將資料依 DOM 順序自動分欄。40rem 以下（含）舞台改用原圖 3:2 比例。高度由文流決定，手機規格待確認。
 - 後續階段若批准動畫或 Three.js，可在舞台內擴充，保留靜態圖作後備，文字、資料與導覽維持 HTML。現階段沒有動態效果。
@@ -40,6 +39,21 @@
 - 實作驗證：介紹容器與圖片共用 Grid 區域，漸層限制在圖片框內。Edge 在 961、1024、1100、1200px 寬度下，以 16px 和 32px 根字級測試，文字欄與圖片框至少相隔約 31px，無需調整堆疊順序。
 - 理念清單 67:139 位於 (120, 492)，寬 1200px。67:140、67:141、67:142 共用 About / Principle（1:40），只有標題與文字。局部 `.value-card` 寬 384px、最小高度 108px，欄距與水平內距均 24px。Surface/Card、1px Border/Subtle、圓角 8px。標題 24/30px 粗體，說明 16/24px 一般字重，間隔 8px，整組垂直置中。
 - 暫定 RWD 建議：60rem 以下（含）依 DOM 順序堆疊介紹、圖片、理念清單，移除圖片左側漸層。卡片依可用空間與字級換列，內容可自然增高。強制色彩模式採系統文字、背景與邊框，隱藏裝飾漸層。手機正式布局待確認，320px 搭配 200% 字級的既有頁首頁尾溢出留待 TASK 007。
+
+## 首頁 Featured Planets｜精選星球
+
+- [首頁 V2 精選星球 67:144](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-144) 接在 About 後，1440 × 680px，Surface/Canvas，底部 1px Border/Subtle（67:153）。1200px 容器內的 Section Title（67:145）從 Y 80 開始，14px 後接描述（67:148），再隔 28px 接卡片列（67:149，Y 224）。
+- 三張 Planet Card V2（67:180）各 384 × 424px，欄距 24px，沿用 Badge、Ghost（21:302）及既有箭頭。圖片置中 cover，384 × 220px，底部 52px 漸層。原型的 67:188 實例只有切換至 Hover（21:309），沒有詳細頁網址。三個「查看星球檔案」均無 href，保留停用語意，待確認各自目的地。
+- 下表圖片來自卡片實例內的 67:181。三份原圖 SHA-1 均符合 Figma，NOVA-07 沿用展示頁原圖。Edge 離線轉檔前後均為 1536 × 1024、完全不透明，解碼 RGBA 差異為零。首頁延遲載入 WebP，保留 PNG。
+
+| 卡片與圖層 | PNG 路徑及 bytes | WebP 路徑及 bytes |
+|---|---|---|
+| [NOVA-07](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-150) · I67:150;67:181 | `assets/images/planet-nova-07.png` 2,657,971 | `assets/images/planets/planet-nova-07.webp` 2,312,882 |
+| [ELYSIA](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-151) · I67:151;67:181 | `assets/images/planets/planet-elysia.png` 2,683,958 | `assets/images/planets/planet-elysia.webp` 2,276,358 |
+| [VERAN](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-152) · I67:152;67:181 | `assets/images/planets/planet-veran.png` 2,555,777 | `assets/images/planets/planet-veran.webp` 2,149,068 |
+
+- 暫定 RWD 採 Grid 自動換欄，最小欄寬取 19rem 與可用寬度較小者。同列卡片由描述區撐高，按鈕底部對齊。
+- Edge 驗證 1440、1280、1024px 三欄，768px 兩欄，390、320px 單欄。根字級由 16px 調至 32px 時均為單欄，本區無水平溢出。已測試 Hero 滑鼠與 Enter 跳轉、Hover、鍵盤焦點、Tab 正反向、停用連結、強制色彩、字體與圖片載入。
 
 ## 主導覽素材
 
@@ -79,7 +93,7 @@
 
 - Planet Card V2（67:180）使用 `.planet-card`。最大寬度 384px，參考高度 424px，依文字自然撐高。圖像 67:181 等比裁切至 384 × 220，下緣 67:182 在最後 52px 漸變至 `--color-surface-card`。卡片使用 `--radius-12`、`--color-border-subtle`、水平內距 `--space-24`、內容間距 `--space-8`。標題 24/30px、字距 0.6px，觀測環境 14/24px Medium，描述 16/24px Text/Secondary，導覽使用 Ghost。
 - Badge 使用 `.badge`，取自星球類型 67:186 與任務卡 56:267（正式實例 56:291、56:302、56:313）。使用 Text/Accent、Caption 14/20px Regular，以「進行中」「可接取」等文字表達，不另加膠囊底色或狀態。
-- Section Title 使用 `.section-title`，參考 67:145、67:156、21:195、12:130、29:174。靠左排列，英文標籤 Science Gothic 500、14/20px、`--letter-spacing-caption-tracking`、Text/Accent。中文標題 Noto Sans TC 700、40/50px。標題與可選描述共用 8px 間距（12:130、29:174），描述 16/24px、Text/Secondary。首頁 67:148 是獨立描述，距標題 14px，差額只在展示頁示範。
+- Section Title 使用 `.section-title`，參考 67:145、67:156、21:195、12:130、29:174。靠左排列，英文標籤 Science Gothic 500、14/20px、`--letter-spacing-caption-tracking`、Text/Accent。中文標題 Noto Sans TC 700、40/50px。標題與可選描述共用 8px 間距（12:130、29:174），描述 16/24px、Text/Secondary。首頁 67:148 是獨立描述，距標題 14px，由首頁及展示頁各自設定。
 - 暫定窄螢幕策略為展示欄堆疊、按鈕換行、卡片依容器縮放。正式手機設計與星球檔案連結待確認。
 
 ### HTML 用法
