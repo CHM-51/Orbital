@@ -6,6 +6,26 @@
 
 桌面基準 1440px，12 欄 Stretch，欄距 24px，左右各 120px，內容最大寬度 1200px。容器置中，其他尺寸不強制使用桌面欄格。全站背景 Surface/Canvas 為 #090B18，主要文字 Text/Primary 為 #F5F2FF。
 
+## 首頁 Hero｜NOVA-07
+
+### 正式設計與排版
+
+- [首頁 V2 主視覺 67:95](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-95) 位於 80px 頁首下方，基準尺寸 1440 × 1144px，底色 Surface/Canvas。以下 Y 值相對於 Hero 頂端。最下方 Y 1143 為 1px Border/Subtle 分隔線，原稿下一區為 67:130，本次尚未實作。
+- 文字容器最大 1200px，置中排列。67:114 於 Y 104 顯示「NOVA-07  /  冰穹星」，14/20px，字距 2.4px，英文 Science Gothic 500、中文 Noto Sans TC 400，Text/Accent。
+- 67:115 於 Y 132 顯示 THE AZURE ABYSS，Science Gothic 700、64/80px、字距 7px、Text/Primary。67:116 於 Y 216 顯示「黯霧星系的藍色深淵」，Noto Sans TC 400、16/24px、字距 2px、Text/Secondary。
+- [主行動 67:117](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-117) 位於 Y 264，184 × 48px，實例來源為 Tech Primary 21:244。重用 `.btn.btn--tech.btn--primary` 和 `.btn__icon`，依實例改用文字 ↓。原型點擊後捲至 [精選星球標題 67:145](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-145)。目前使用停用色、無 href；待標題建立並設定 `id="featured-planets"` 後，移除 role 和 aria-disabled，加入 `href="#featured-planets"`，再驗收點擊與鍵盤操作。
+- 觀測資料 67:119 位於 Y 1032，桌面 928 × 80px，圓角 12px、Surface/Section、1px Border/Subtle。五組 160 × 56px 的詞條以 1 × 36px 分隔線及兩側各 8px 隔開。標籤 14/20px、字距 1px，值為粗體 16/24px。數字以 Numeric/Figure Style 排版，不拆分單一數字設定逐字字距。
+
+### 素材與圖層
+
+- [NOVA-07 靜態預覽圖 67:97](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-97) 由 Figma MCP 取得，原始 PNG 1536 × 1024，2,268,057 bytes，存於 `assets/images/planets/hero-nova-07.png`。星空、星球與軌道已合成，未包含文字或按鈕。圖片以高優先權載入。
+- 舞台 67:96 位於 Y 336，1440 × 672px，以 cover 置中裁切，不旋轉，圖片不透明度 100%，一般混合。上方 67:98 為 64px Canvas 至透明，下方 67:99 為 48px 透明至 Canvas。CSS 依舞台高度等比縮放漸層，裝飾層不接收點擊。
+
+### 暫定與後續
+
+- 暫定 RWD 建議方案：60rem 以下（含）縮小標題、允許換行並將資料依 DOM 順序自動分欄。40rem 以下（含）舞台改用原圖 3:2 比例。高度由文流決定，手機規格待確認。
+- 後續階段若批准動畫或 Three.js，可在舞台內擴充，保留靜態圖作後備，文字、資料與導覽維持 HTML。現階段沒有動態效果。
+
 ## 主導覽素材
 
 - [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 `68:705`。實際素材來自 [orbital-planet 向量（Node ID 68:706）](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，匯出格式為透明 SVG，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。
@@ -248,4 +268,4 @@
 
 - 窄螢幕每側 16px 為暫定值。平板與手機的斷點、欄數、欄距、留白及字級待確認。
 - 尚缺陰影規格及完整漸層方向，16px 圓角僅確認於元件展示區，暫不建立共用變數。
-- 首頁文字僅供開發測試，SEO 描述為暫稿。
+- 首頁 Hero 已採正式 V2 文案，SEO 描述為暫稿。

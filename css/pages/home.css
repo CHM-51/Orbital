@@ -1,1 +1,137 @@
-/* 預留首頁專屬樣式，待確認首頁設計稿後新增。 */
+/* 首頁 V2 · NOVA-07（67:95） */
+.hero {
+  background-color: var(--color-surface-canvas);
+  text-align: center;
+  padding-bottom: 31px;
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.hero__content {
+  display: grid;
+  justify-items: center;
+  padding-block: 104px var(--space-24);
+}
+
+.hero__eyebrow {
+  color: var(--color-text-accent);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-caption-tracking);
+}
+
+.hero__eyebrow span {
+  font-weight: var(--font-weight-medium);
+  white-space: pre-wrap;
+}
+
+.hero__title {
+  margin-block: var(--space-8) var(--space-4);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-hero);
+  text-wrap: balance;
+}
+
+.hero__description {
+  color: var(--color-text-secondary);
+  letter-spacing: var(--letter-spacing-body-tracking);
+  margin-bottom: var(--space-24);
+}
+
+/* 67:117 使用文字向下箭頭，取代共用的右上箭頭。 */
+.hero__arrow {
+  background: none;
+  line-height: 1;
+}
+
+.hero__stage {
+  position: relative;
+  aspect-ratio: 1440 / 672;
+}
+
+.hero__planet {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--color-surface-canvas), transparent) top / 100% 9.52381% no-repeat,
+    linear-gradient(transparent, var(--color-surface-canvas)) bottom / 100% 7.14286% no-repeat;
+}
+
+.hero__facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 17px;
+  max-width: 928px;
+  margin-block: var(--space-24) 0;
+  padding: 11px 29px;
+  background: var(--color-surface-section);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-12);
+}
+
+.hero__facts > div {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 56px;
+  gap: var(--space-4);
+}
+
+.hero__facts > div + div::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -9px;
+  align-self: center;
+  width: var(--border-width-default);
+  height: 36px;
+  background: var(--color-border-subtle);
+}
+
+.hero__facts dt {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-secondary);
+}
+
+.hero__facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: var(--font-variant-numeric);
+}
+
+/* 暫定窄螢幕方案：保留中央星球，資料依 DOM 順序換列。 */
+@media (max-width: 60rem) {
+  .hero__content {
+    padding-top: var(--space-64);
+  }
+
+  .hero__title {
+    font-size: clamp(2rem, 6vw, var(--font-size-display));
+  }
+
+  .hero__facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    padding: var(--space-16);
+    gap: var(--space-16);
+  }
+
+  .hero__facts > div + div::before {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero__stage {
+    aspect-ratio: 3 / 2;
+  }
+}

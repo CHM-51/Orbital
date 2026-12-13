@@ -35,9 +35,30 @@
         </ul>
       </nav>
     </header>
-    <main class="container">
-      <h1>ORBITAL｜星際探索局</h1>
-      <p>Phase 01 開發測試頁</p>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__content container">
+          <p class="hero__eyebrow"><span lang="en">NOVA-07  /  </span>冰穹星</p>
+          <h1 class="hero__title" id="hero-title" lang="en">THE AZURE ABYSS</h1>
+          <p class="hero__description">黯霧星系的藍色深淵</p>
+          <!-- 精選星球標題 67:145 完成後，改用 href="#featured-planets"。 -->
+          <a class="btn btn--tech btn--primary" role="link" aria-disabled="true">
+            探索精選星球<span class="btn__icon hero__arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <div class="hero__stage">
+          <img class="hero__planet" src="assets/images/planets/hero-nova-07.png"
+               width="1536" height="1024" fetchpriority="high"
+               alt="藍紫色的冰穹星，環繞著細長光軌，兩側可見遠方的行星">
+        </div>
+        <dl class="hero__facts container" aria-label="NOVA-07 觀測資料">
+          <div><dt>所屬星系</dt><dd>黯霧星系</dd></div>
+          <div><dt>星球直徑</dt><dd>16,400 km</dd></div>
+          <div><dt>自轉週期</dt><dd>32 地球時</dd></div>
+          <div><dt>平均溫度</dt><dd>−33°C</dd></div>
+          <div><dt>氣候條件</dt><dd>惡劣</dd></div>
+        </dl>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="site-footer__inner container">
