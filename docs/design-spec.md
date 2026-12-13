@@ -32,6 +32,14 @@
 - 暫定 RWD 建議方案：60rem 以下（含）縮小標題、允許換行並將資料依 DOM 順序自動分欄。40rem 以下（含）舞台改用原圖 3:2 比例。高度由文流決定，手機規格待確認。
 - 後續階段若批准動畫或 Three.js，可在舞台內擴充，保留靜態圖作後備，文字、資料與導覽維持 HTML。現階段沒有動態效果。
 
+## 首頁 About ORBITAL｜品牌故事
+
+- [首頁 V2 關於 ORBITAL 67:130](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-130) 接在 Hero 分隔線後，頁面 Y 1224。桌面 1440 × 684px，Surface/Section 背景，底部 1px Border/Subtle。以下座標相對於區塊左上角。
+- 介紹 67:134 使用 `.container`、`.section-title` 與其 label、heading、description 樣式，位置 (120, 124)，408 × 214px。About 局部間距 16px。英文標籤 Science Gothic 500、14/20px、字距 2.4px、Text/Accent，中文標題 Noto Sans TC 700、40/50px。故事 16/24px，中文 400，ORBITAL 和 2089 使用 Science Gothic 500。正文 Text/Secondary，結語 Text/Primary。
+- [軌道研究站 67:131](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-131) 原始 PNG 位於 `assets/images/exploration/orbital-research-station.png`，1280 × 960，2,036,774 bytes。圖片框 (600, 0)，840 × 496px，置中 cover。左緣 67:132 寬 288px，下緣 67:133 高 136px，以區塊背景色漸變。使用 lazy 與 async，保留原圖。此環境的 Windows 編碼器缺少 WebP 元件，未產生轉檔，待可用工具支援後再比較畫質與大小。
+- 理念清單 67:139 位於 (120, 492)，寬 1200px。67:140、67:141、67:142 共用 About / Principle（1:40），只有標題與文字。局部 `.value-card` 寬 384px、最小高度 108px，欄距與水平內距均 24px。Surface/Card、1px Border/Subtle、圓角 8px。標題 24/30px 粗體，說明 16/24px 一般字重，間隔 8px，整組垂直置中。
+- 暫定 RWD 建議：60rem 以下（含）依 DOM 順序堆疊介紹、圖片、理念清單，移除圖片左側漸層。卡片依可用空間與字級換列，內容可自然增高。強制色彩模式採系統文字、背景與邊框，隱藏裝飾漸層。手機正式布局待確認，320px 搭配 200% 字級的既有頁首頁尾溢出留待 TASK 007。
+
 ## 主導覽素材
 
 - [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 `68:705`。實際素材來自 [orbital-planet 向量（Node ID 68:706）](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，匯出格式為透明 SVG，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。
