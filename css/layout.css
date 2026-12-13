@@ -1,0 +1,6 @@
+.container {
+  /* 建議值，窄螢幕左右留白待確認。 */
+  width: calc(100% - 2 * var(--space-2));
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}

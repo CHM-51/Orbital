@@ -1,0 +1,15 @@
+:root {
+  --desktop-frame: 1440px;
+  --content-max-width: 1200px;
+  --grid-columns: 12;
+  --space-unit: 8px;
+  --space-2: calc(2 * var(--space-unit));
+  --space-3: calc(3 * var(--space-unit));
+  --grid-gutter: var(--space-3);
+
+  --font-zh: "Noto Sans TC";
+  --font-en: "Inter";
+  --font-size-body: 16px;
+
+  /* 待 Figma 確認色彩、其他字級與圓角。 */
+}
