@@ -1,5 +1,50 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-E｜MISSIONS & ARCHIVE（2026-12-13）
+
+[正式 Frame 56:95 與下列素材來源](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=56-95) 對應 `missions.html`、`css/pages/missions.css`。桌面 1440 × 3072，Container 1200，左右各 120，卡片欄距 24。下表為 Figma 與 Edge 量測一致的區塊位置與高度，單位 px。
+
+| Node | y / 高度 | 內容 |
+| --- | --- | --- |
+| 56:96 | 0 / 80 | 共用主導覽 |
+| 56:110 | 80 / 380 | 星雲 860 × 380，56:112 閱讀漸層。56:116、56:123 依原型連至 #board、#profile |
+| 56:131 | 460 / 746 | 56:291、302、313 三張 384 × 400 調查卡，56:135 每日任務瀏覽任一星球檔案 0 / 1、+100 XP |
+| 56:140 | 1206 / 475 | 56:143 探索員檔案 1200 × 140。56:324、328、332、336、340 各 224 × 90 |
+| 56:155 | 1681 / 414 | 56:344、351、358 各 384 × 208，已解鎖 1 / 3 |
+| 56:223 | 2095 / 344 | 56:226 冰穹星、56:231 稜帆藻，兩欄各 588 × 144 |
+| 56:236 | 2439 / 485 | 56:239 完成紀錄 752 × 277，56:241「冰緣下的回聲」筆記 424 × 277 |
+| 56:246 | 2924 / 148 | 共用英文頁尾 |
+
+- 調查卡使用 article、160px 封面、星球代號、Badge 文字狀態、標題、說明、進度、XP 與獎勵。NOVA-07 追查冰下回聲進行中 2/3、+300 XP、深淵回聲徽章。ELYSIA 丈量熔流邊界可接取 0/2、+240 XP、熔流觀測資料。VERAN 比對高原遺構可接取 0/3、+260 XP、高原調查資料。原稿無難度或任務按鈕。
+- EXPLORER #007 為 LV.03 星域調查員，完成 3 項，580 / 1,000 XP，距 LV.04 差 420 XP。56:152–154 使用具名稱的原生 progress 顯示本級 80 / 500 XP（16%），另列文字。見習觀測員、軌道巡查員、星域調查員、深空領航員、星際開拓者依序為 0、200、500、1,000、1,800 XP，以 aria-current="step" 標示目前等級。
+- 徽章圖片空 alt，狀態、名稱、條件、紀錄獨立。初次接觸於 2091.02.12 解鎖，深淵回聲進行中 2/3，三境行者未解鎖 0/3。56:365、371、377 使用 ol 和 time 依序列出浮光帶光譜掃描、黯霧航線校正、初次星球觀測。
+- 重用 Section Title、Tech Primary / Ghost，依實例隱藏右上箭頭，保留文字向下箭頭與 Ghost 刻線。首頁、GALAXY、PLANETS、詳細頁及本頁的頁首與頁尾均啟用 MISSIONS，本頁兩處 aria-current="page"。此紀錄取代先前各階段的停用說明。深潛維持專屬頂列。
+
+### 素材
+
+下表路徑相對於專案根目錄，大小為 bytes。五張重用點陣圖已比對 Figma imageHash 與本機 PNG 的 SHA-1。首屏橫幅高優先，徽章及收藏延遲載入。
+
+| Node | 格式與尺寸 | 大小 | 路徑 |
+| --- | --- | ---: | --- |
+| 56:111 | PNG 1792 × 768 | 2166879 | assets/images/missions/nebula.png |
+| I56:291;56:264 | WebP 1280 × 960 | 1763230 | assets/images/planets/frost-rift.webp |
+| I56:302;56:264 | WebP 1536 × 1024 | 2276358 | assets/images/planets/planet-elysia.webp |
+| I56:313;56:264 | WebP 1536 × 1024 | 2149068 | assets/images/planets/planet-veran.webp |
+| 56:159 | SVG 96 × 96 | 3472 | assets/icons/achievements/first-contact.svg |
+| 56:176 | SVG 96 × 96 | 4551 | assets/icons/achievements/abyss-echo.svg |
+| 56:198 | SVG 96 × 96 | 5305 | assets/icons/achievements/three-worlds.svg |
+| 56:227 | WebP 1536 × 1024 | 2312882 | assets/images/planets/planet-nova-07.webp |
+| 56:232 | 透明 PNG 1024 × 1536 | 2034020 | assets/images/deep-dive/sail-algae.png |
+
+56:101、248 重用 assets/icons/orbital-logo.svg，56:123 沿用 assets/icons/tech-corners.svg，詳見共用元件紀錄。
+
+### 驗收及後續
+
+- Edge 以本機 HTML 進行整頁截圖目視比對與 DOM 量測。Rendered Fonts 確認 Science Gothic、Noto Sans TC。1440、1280、1024、768、390、320px 各測 16 / 32px 根字級及一般 / forced-colors，共 24 組主內容無水平溢出。暫定採容器查詢與 Grid 自動換欄，小尺寸改直排，強制色彩恢復原生進度條。
+- 五頁共 50 個導覽及品牌連結、兩個原型錨點、Tab、Shift+Tab、Enter、Hover、Focus 及 PLANETS → NOVA-07 預覽 → 詳細頁 → DEEP DIVE 通過。本頁無停用控制項。六頁及元件展示頁載入、標題及圖片抽查正常，未見執行例外或請求失敗。未做逐像素差異、讀屏或實機測試。
+- P0、P1 各 0。P2 兩項追蹤，TASK 007 處理既有共用布局在 200% 根字級下的水平溢出（768px 實寬 866、320px 實寬 338），TASK 008 評估橫幅無損 WebP（本次禁用 Canvas，保留原始 PNG）。手機布局待確認。
+- TASK 006 再處理任務判定、獎勵、經驗值、等級、解鎖、探索紀錄及 Local Storage。此次僅靜態展示。
+
 ## TASK 005-D-FIX 星球探索路徑
 
 - 使用者核准在 NOVA-07 預覽（21:207）觀測數據下方新增詳細頁入口。此 UX 補強超出 Figma 原稿，待後續同步設計稿。TASK 005-F 的入口確認事項已處理。

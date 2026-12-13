@@ -1,0 +1,358 @@
+.missions {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  font-family: var(--font-zh), system-ui, sans-serif;
+  color: var(--color-text-secondary);
+}
+
+.missions [lang="en"], .missions strong, .profile__emblem {
+  font-family: var(--font-en), var(--font-zh), sans-serif;
+}
+
+.missions :is(h1,h2,h3,b), .mission-card__progress {
+  color: var(--color-text-primary);
+}
+
+.missions h3, .profile__emblem b {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.missions strong {
+  color: var(--color-text-accent);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.missions :is(.board__subtitle,.mission-card__reward,.profile__summary,.profile__ranks,
+  .achievements__count,.achievement__record,.collection__item,.history__records) {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.missions__section {
+  padding-top: var(--space-48);
+}
+
+.board, .achievements, .history {
+  background: var(--color-surface-section);
+}
+
+.missions__panel {
+  background: var(--color-surface-card);
+  border-radius: var(--radius-12);
+  outline: var(--border-width-default) solid var(--color-border-subtle);
+  outline-offset: -1px;
+}
+
+.missions__cards, .collection__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr));
+  gap: var(--grid-gutter);
+}
+
+/* Banner */
+.missions-hero {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  position: relative;
+}
+
+.missions-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--border-width-default);
+  background: var(--color-border-subtle);
+}
+
+.missions-hero__media, .missions-hero__content { grid-area: 1 / 1; }
+
+.missions-hero__media {
+  position: relative;
+  justify-self: end;
+  width: 59.7222%;
+}
+
+.missions-hero__media img, .missions-hero__media::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.missions-hero__media::after {
+  content: "";
+  background: linear-gradient(to right,var(--color-surface-canvas),#090b1880 40%,#090b180f);
+}
+
+.missions-hero__content {
+  z-index: 1;
+  padding-block: 58px 78px;
+}
+
+.missions-hero h1 { font-size: clamp(2rem,5vw,4rem); }
+.missions-hero__content > p { margin-top: 20px; }
+
+.missions-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  margin-top: 44px;
+}
+
+.missions-hero .btn { gap: 0; }
+.missions-hero .btn__icon { flex-basis: 0; background: none; }
+
+/* Mission Board */
+.board { padding-bottom: 50px; }
+.board__subtitle { margin-block: 6px 14px; }
+
+.mission-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-24) 20px;
+}
+
+.mission-card__cover {
+  margin: 0 -24px 7px;
+  position: relative;
+}
+
+.mission-card__cover img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: var(--radius-12) var(--radius-12) 0 0;
+}
+
+.mission-card__cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  background: linear-gradient(transparent,var(--color-surface-card));
+}
+
+.mission-card__meta, .mission-card__progress, .profile__values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-8);
+}
+
+.profile__values { align-items: baseline; }
+.mission-card__progress { align-items: center; }
+.mission-card__meta .section-title__label { flex-basis: 200px; }
+
+.mission-card h3, .profile__identity h3 { margin-block: 10px 12px; }
+.mission-card__description { min-height: calc(3em + 15px); flex: 1; }
+
+.mission-card__progress {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 23px;
+  font-weight: var(--font-weight-bold);
+}
+
+.mission-card__progress strong { margin-left: auto; flex-basis: 9em; }
+.mission-card__reward { margin-top: 10px; }
+
+.daily {
+  margin-top: var(--space-32);
+  padding: 20px var(--space-24) 25px;
+  display: grid;
+  align-items: center;
+  gap: var(--space-16);
+  grid-template-columns: 705fr 239fr 176fr;
+}
+
+.missions .daily h3 {
+  margin-top: 9px;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* Progress */
+.profile { padding-bottom: 67px; }
+.profile__summary {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 482fr 624fr;
+  gap: var(--space-24);
+  padding: var(--space-24) 46px 12px var(--space-24);
+}
+
+.profile__identity, .profile__emblem {
+  display: flex;
+  gap: var(--space-24);
+  flex-wrap: wrap;
+}
+
+.profile__emblem {
+  align-self: start;
+  width: 88px;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--color-surface-tinted);
+}
+
+.profile__emblem b { align-self: end; letter-spacing: var(--letter-spacing-card); }
+.profile__values b {
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-heading);
+  flex-basis: 404px;
+}
+
+.profile progress {
+  display: block;
+  width: 100%;
+  height: var(--space-8);
+  margin-block: var(--space-16) 10px;
+  border: 0;
+  appearance: none;
+  background: var(--color-surface-raised);
+  accent-color: var(--color-text-accent);
+}
+
+.profile progress::-webkit-progress-bar { background: var(--color-surface-raised); }
+.profile progress::-webkit-progress-value { background: var(--color-text-accent); }
+.profile progress::-moz-progress-bar { background: var(--color-text-accent); }
+
+.profile__ranks, .history__records {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+
+.profile__ranks {
+  margin: 30px 0 0;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  gap: 20px;
+}
+
+.profile__ranks li {
+  display: grid;
+  padding: 10px var(--space-16) 9px;
+  border-radius: var(--radius-8);
+}
+
+.profile__ranks b, .history__records b {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.profile__ranks b { margin-block: 4px 3px; }
+.profile__ranks [aria-current] {
+  background: var(--color-surface-tinted);
+  outline-color: var(--color-border-focus);
+}
+
+/* Achievements */
+.achievements, .collection { padding-bottom: 54px; }
+.achievements .container {
+  display: grid;
+  grid-template-columns: 1fr minmax(0,10rem);
+  align-items: end;
+  row-gap: 26px;
+}
+
+.achievements__count { margin-bottom: 18px; }
+.achievements .missions__cards { grid-column: 1 / -1; }
+.achievement {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  column-gap: var(--space-24);
+  padding: var(--space-24) var(--space-24) 18px;
+}
+
+.achievement img { margin-top: 5px; }
+.achievement h3 { margin-block: 13px 12px; }
+.achievement__record {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 18px;
+  margin-top: 4px;
+  align-self: end;
+}
+
+/* Collection and history */
+.collection__items { margin-top: 20px; }
+.collection__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-24);
+  padding-right: var(--space-24);
+}
+
+.collection__item img {
+  width: 180px;
+  height: 144px;
+  object-fit: cover;
+  border-radius: var(--radius-12) 0 0 var(--radius-12);
+}
+
+.collection__item:last-child img {
+  object-fit: contain;
+  padding: 10px 30px 10px 24px;
+}
+
+.collection__item h3 { margin-block: 9px 13px; }
+.history { padding-bottom: 58px; }
+
+.history__items {
+  margin-top: var(--space-24);
+  display: grid;
+  gap: var(--grid-gutter);
+  grid-template-columns: 752fr 424fr;
+}
+
+.history__items article { padding: 22px var(--space-24) 40px; }
+.history__records { margin: 20px 0 0; }
+.history__records li {
+  display: grid;
+  grid-template-columns: 136fr 296fr 162fr 110fr;
+  align-items: center;
+  min-height: 55px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.profile__ranks [lang], .history__records time, .history__note .badge { font-weight: var(--font-weight-medium); }
+.history__records time { font-family: var(--font-en), sans-serif; }
+.history__note h3 { margin-block: 14px; }
+.history__note p:last-child { margin-top: 17px; max-width: 370px; }
+
+@container (max-width: 68rem) {
+  .profile__summary, .history__items { grid-template-columns: 1fr; }
+  .missions-hero__media { opacity: .55; }
+}
+
+@container (max-width: 48rem) {
+  .daily, .achievements .container { grid-template-columns: 1fr; }
+  .achievements__count { margin: 0; }
+  .history__records li {
+    grid-template-columns: repeat(2,1fr);
+    gap: var(--space-8);
+    padding-block: var(--space-16);
+  }
+  .missions .section-title__heading, .profile__values b { font-size: 2rem; }
+  .profile__summary { padding: var(--space-24); }
+  .collection__item { padding: var(--space-24); }
+  .collection__item img { border-radius: var(--radius-8); }
+}
+
+@container (max-width: 24rem) {
+  .mission-card__meta .section-title__label { flex-basis: auto; }
+  .achievement, .history__records li { grid-template-columns: 1fr; }
+  .achievement { row-gap: var(--space-16); }
+  .mission-card__progress strong { margin-left: 0; }
+}
+
+@media (forced-colors: active) {
+  .profile progress { appearance: auto; }
+  .profile__ranks [aria-current] { outline: 3px double Highlight; }
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>任務與探索檔案｜ORBITAL｜星際探索局</title>
+    <meta name="description" content="接下新的調查，並回顧已完成的航程與收藏。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/missions.css">
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="主導覽">
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="index.html">HOME</a></li>
+          <li><a class="site-nav__link" href="galaxy.html">GALAXY</a></li>
+        </ul>
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="planets.html">PLANETS</a></li>
+          <li><a class="site-nav__link" href="missions.html" aria-current="page">MISSIONS</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main class="missions">
+      <section class="missions-hero" aria-labelledby="missions-title">
+        <div class="missions-hero__media">
+          <img src="assets/images/missions/nebula.png" alt="" fetchpriority="high">
+        </div>
+        <div class="missions-hero__content container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">MISSIONS / ARCHIVE</p>
+            <h1 class="section-title__heading" id="missions-title">任務與探索檔案</h1>
+          </div>
+          <p>接下新的調查，並回顧已完成的航程與收藏。</p>
+          <div class="missions-hero__actions">
+            <a class="btn btn--tech btn--primary" href="#board">查看探索任務 ↓<span class="btn__icon" aria-hidden="true"></span></a>
+            <a class="btn btn--tech btn--ghost" href="#profile">個人探索紀錄 ↓<span class="btn__icon" aria-hidden="true"></span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="missions__section board" id="board" aria-labelledby="board-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">MISSION BOARD</p>
+            <h2 class="section-title__heading" id="board-title">探索任務</h2>
+          </div>
+          <p class="board__subtitle">指定星球調查</p>
+          <div class="missions__cards">
+            <article class="mission-card missions__panel">
+              <div class="mission-card__cover">
+                <img src="assets/images/planets/frost-rift.webp" alt="">
+              </div>
+              <div class="mission-card__meta">
+                <p class="section-title__label" lang="en">NOVA-07</p>
+                <p class="badge">進行中</p>
+              </div>
+              <h3>追查冰下回聲</h3>
+              <p class="mission-card__description">完成冰潮裂谷、浮光帶與熱泉群三站的聲紋採樣。</p>
+              <p class="mission-card__progress">進度 &nbsp;2 / 3 <strong lang="en">+300 XP</strong></p>
+              <p class="mission-card__reward">獎勵｜深淵回聲徽章</p>
+            </article>
+            <article class="mission-card missions__panel">
+              <div class="mission-card__cover">
+                <img src="assets/images/planets/planet-elysia.webp" alt="">
+              </div>
+              <div class="mission-card__meta">
+                <p class="section-title__label" lang="en">ELYSIA</p>
+                <p class="badge">可接取</p>
+              </div>
+              <h3>丈量熔流邊界</h3>
+              <p class="mission-card__description">標記兩處活躍熔流，並比較其地表溫度。</p>
+              <p class="mission-card__progress">進度 &nbsp;0 / 2 <strong lang="en">+240 XP</strong></p>
+              <p class="mission-card__reward">獎勵｜熔流觀測資料</p>
+            </article>
+            <article class="mission-card missions__panel">
+              <div class="mission-card__cover">
+                <img src="assets/images/planets/planet-veran.webp" alt="">
+              </div>
+              <div class="mission-card__meta">
+                <p class="section-title__label" lang="en">VERAN</p>
+                <p class="badge">可接取</p>
+              </div>
+              <h3>比對高原遺構</h3>
+              <p class="mission-card__description">取樣三處幾何地貌，確認排列是否重複。</p>
+              <p class="mission-card__progress">進度 &nbsp;0 / 3 <strong lang="en">+260 XP</strong></p>
+              <p class="mission-card__reward">獎勵｜高原調查資料</p>
+            </article>
+          </div>
+          <article class="daily missions__panel">
+            <div>
+              <p class="section-title__label" lang="en">DAILY MISSION</p>
+              <h3>瀏覽任一星球檔案</h3>
+            </div>
+            <p>今日進度 &nbsp;0 / 1</p>
+            <strong lang="en">+100 XP</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="missions__section profile" id="profile" aria-labelledby="profile-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">PROGRESS SYSTEM / EXPLORER PROFILE</p>
+            <h2 class="section-title__heading" id="profile-title">個人探索進度</h2>
+          </div>
+          <div class="profile__summary missions__panel">
+            <div class="profile__identity">
+              <div class="profile__emblem" aria-hidden="true">
+                <span class="section-title__label">EX</span>
+                <b>007</b>
+              </div>
+              <div>
+                <p class="section-title__label" lang="en">EXPLORER #007</p>
+                <h3>星域調查員</h3>
+                <p>LV.03｜已完成 3 項任務</p>
+              </div>
+            </div>
+            <div class="profile__experience">
+              <div class="profile__values">
+                <b lang="en">580 / 1,000 XP</b>
+                <p>距離 LV.04 還差 420 XP</p>
+              </div>
+              <progress value="80" max="500" aria-label="本級經驗值">16%</progress>
+              <p>本級進度 &nbsp;80 / 500 XP</p>
+            </div>
+          </div>
+          <ol class="profile__ranks" aria-label="探索員等級">
+            <li class="missions__panel">
+              <span class="section-title__label" lang="en">LV.01</span>
+              <b>見習觀測員</b>
+              <span lang="en">0 XP</span>
+            </li>
+            <li class="missions__panel">
+              <span class="section-title__label" lang="en">LV.02</span>
+              <b>軌道巡查員</b>
+              <span lang="en">200 XP</span>
+            </li>
+            <li class="missions__panel" aria-current="step">
+              <span class="section-title__label" lang="en">LV.03</span>
+              <b>星域調查員</b>
+              <span lang="en">500 XP</span>
+            </li>
+            <li class="missions__panel">
+              <span class="section-title__label" lang="en">LV.04</span>
+              <b>深空領航員</b>
+              <span lang="en">1,000 XP</span>
+            </li>
+            <li class="missions__panel">
+              <span class="section-title__label" lang="en">LV.05</span>
+              <b>星際開拓者</b>
+              <span lang="en">1,800 XP</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="missions__section achievements" id="achievements" aria-labelledby="achievements-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">ACHIEVEMENTS</p>
+            <h2 class="section-title__heading" id="achievements-title">成就徽章</h2>
+          </div>
+          <p class="achievements__count">1 / 3 已解鎖</p>
+          <div class="missions__cards">
+            <article class="achievement missions__panel">
+              <img src="assets/icons/achievements/first-contact.svg" alt="" width="96" height="96" loading="lazy">
+              <div>
+                <p class="badge">已解鎖</p>
+                <h3>初次接觸</h3>
+                <p>提交第一筆星球觀測。</p>
+              </div>
+              <p class="achievement__record">完成於 <time datetime="2091-02-12">2091.02.12</time></p>
+            </article>
+            <article class="achievement missions__panel">
+              <img src="assets/icons/achievements/abyss-echo.svg" alt="" width="96" height="96" loading="lazy">
+              <div>
+                <p class="badge">進行中</p>
+                <h3>深淵回聲</h3>
+                <p>完成 NOVA‑07 三站聲紋採樣。</p>
+              </div>
+              <p class="achievement__record">解鎖進度 &nbsp;2 / 3</p>
+            </article>
+            <article class="achievement missions__panel">
+              <img src="assets/icons/achievements/three-worlds.svg" alt="" width="96" height="96" loading="lazy">
+              <div>
+                <p class="badge">未解鎖</p>
+                <h3>三境行者</h3>
+                <p>完成三顆指定星球的調查任務。</p>
+              </div>
+              <p class="achievement__record">解鎖進度 &nbsp;0 / 3</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="missions__section collection" id="collection" aria-labelledby="collection-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">MY COLLECTION</p>
+            <h2 class="section-title__heading" id="collection-title">我的收藏</h2>
+          </div>
+          <div class="collection__items">
+            <article class="collection__item missions__panel">
+              <img src="assets/images/planets/planet-nova-07.webp" alt="" loading="lazy">
+              <div>
+                <p class="section-title__label" lang="en">NOVA-07</p>
+                <h3>冰穹星</h3>
+                <p>已探索 · 冰洋星球</p>
+              </div>
+            </article>
+            <article class="collection__item missions__panel">
+              <img src="assets/images/deep-dive/sail-algae.png" alt="" loading="lazy">
+              <div>
+                <p class="section-title__label" lang="en">FIELD GUIDE</p>
+                <h3>稜帆藻</h3>
+                <p>已收藏 · 浮光帶目視紀錄</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="missions__section history" id="history" aria-labelledby="history-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">EXPLORATION HISTORY</p>
+            <h2 class="section-title__heading" id="history-title">探索歷史</h2>
+          </div>
+          <div class="history__items">
+            <article class="missions__panel">
+              <h3>任務完成紀錄</h3>
+              <ol class="history__records">
+                <li>
+                  <time datetime="2091-02-16">2091.02.16</time>
+                  <b>浮光帶光譜掃描</b>
+                  <span>NOVA-07</span>
+                  <strong lang="en">+200 XP</strong>
+                </li>
+                <li>
+                  <time datetime="2091-02-14">2091.02.14</time>
+                  <b>黯霧航線校正</b>
+                  <span>黯霧星系</span>
+                  <strong lang="en">+180 XP</strong>
+                </li>
+                <li>
+                  <time datetime="2091-02-12">2091.02.12</time>
+                  <b>初次星球觀測</b>
+                  <span>NOVA-07</span>
+                  <strong lang="en">+200 XP</strong>
+                </li>
+              </ol>
+            </article>
+            <article class="history__note missions__panel">
+              <p class="section-title__label" lang="en">FIELD NOTES</p>
+              <h3>冰緣下的回聲</h3>
+              <p class="badge" lang="en"><time datetime="2091-02-16">2091.02.16</time> &nbsp;/ &nbsp;NOVA-07</p>
+              <p>浮光帶的回聲比冰面清楚。下次沿岩壁靠近熱泉群，比對聲紋是否與鐘脈群體同步。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <div class="site-footer__identity">
+          <a class="site-footer__brand" href="index.html" aria-label="ORBITAL 首頁">
+            <span class="site-footer__icon">
+              <img src="assets/icons/orbital-logo.svg" alt="">
+            </span>
+            ORBITAL
+          </a>
+          <p><span lang="en">ORBITAL</span> 星際探索局</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="頁尾導覽">
+          <ul class="site-footer__list" lang="en">
+            <li><a class="site-footer__link" href="index.html">HOME</a></li>
+            <li><a class="site-footer__link" href="galaxy.html">GALAXY</a></li>
+            <li><a class="site-footer__link" href="planets.html">PLANETS</a></li>
+            <li><a class="site-footer__link" href="missions.html" aria-current="page">MISSIONS</a></li>
+          </ul>
+        </nav>
+        <p class="site-footer__copyright">© ORBITAL 2089</p>
+      </div>
+    </footer>
+  </body>
+</html>
