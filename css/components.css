@@ -272,7 +272,36 @@
 }
 
 @media (forced-colors: active) {
+  /* 不依賴背景圖或切角辨識按鈕與焦點。 */
+  .btn {
+    color: ButtonText;
+    background-color: ButtonFace;
+    border: var(--border-width-default) solid ButtonText;
+  }
+
+  a.btn[href] {
+    color: LinkText;
+    border-color: LinkText;
+  }
+
+  .btn--tech::before,
+  .btn--tech::after,
+  .btn__icon {
+    display: none;
+  }
+
+  .btn--tech:is(button:enabled, a[href]):not([aria-disabled="true"]):hover {
+    text-decoration: underline;
+  }
+
+  .btn--tech:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border: var(--border-width-default) dashed GrayText;
+  }
+
+  .btn:focus-visible,
   .btn--tech:focus-visible:has(.btn__icon) {
     outline: var(--border-width-focus) solid Highlight;
+    outline-offset: var(--space-4);
   }
 }

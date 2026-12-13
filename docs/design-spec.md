@@ -35,7 +35,10 @@
 - Explore（1:32）使用 `.btn.btn--explore`，216 × 56px、水平內距 24px、圓角 8px、1px Border/Focus。文字 Noto Sans TC 700、16/24px，↗ 是原始文字。MCP 截圖的底色與文字皆為黑色，實作按節點綁定的 `--color-action-primary-bg` 和 `--color-action-primary-fg` 解析。未見獨立 Hover 或 Disabled 變體，鍵盤焦點沿用全站樣式。
 - Tech（21:243）使用 `.btn.btn--tech` 加 `.btn--primary`、`.btn--secondary` 或 `.btn--ghost`。184 × 48px，10px 切角，文字與 16px 圖示框之間為 `--space-8`。圖示透過 CSS 背景載入，保留 `.btn__icon` 以呈現方向箭頭與狀態裝飾。
 - 12 種狀態的節點與色彩見下方 Tech Button 狀態表。各組第一顆可用滑鼠測 Hover、Tab 測 Focus、Shift+Tab 反向驗證。第二顆為原生 Disabled，略過焦點且不變色。Ghost 僅 Default、Hover 顯示兩側刻線；Focus 換為完整切角外框，Disabled 無刻線。狀態色使用 `--color-action-*`，按鈕尺寸不隨狀態改變。
-- 操作用 button，導覽用 a。停用連結必須移除 href 並加上 role 與 aria-disabled。正式頁面需改用已建立的目的地。
+- Explore 目前僅支援有有效目的地的探索連結與全站鍵盤焦點。未取得 Figma 規格前，不提供專屬 Hover 或 Disabled 外觀。
+- Tech 必須包含 `<span class="btn__icon" aria-hidden="true"></span>`。省略時會失去箭頭及其間距、Ghost 角落刻線與切角焦點框，文字位置也會改變。此時仍有全站焦點外框。
+- 操作用 `<button type="button">`，停用時加上 `disabled`。導覽用 a。停用的 Tech 連結必須移除 `href`，加上 `role="link" aria-disabled="true"`，不加 tabindex 或跳轉事件。僅設定 aria-disabled 無法阻止跳轉。
+- 強制色彩模式（`forced-colors: active`）保留系統配色，隱藏裝飾箭頭與切角底板，以實線框標示可用按鈕、虛線框與 GrayText 標示停用。可用 Tech 移入時加底線，鍵盤焦點採 2px Highlight 外框並外移 4px。HTML 仍須保留圖示結構。
 
 ### 卡片、標籤與區塊標題
 
