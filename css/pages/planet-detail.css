@@ -1,0 +1,402 @@
+/* PLANETS 是目前所屬分類，連結本身仍指向資料庫。 */
+.site-nav__link[aria-current="location"]::after,
+.site-footer__link[aria-current="location"]::after {
+  background-color: var(--color-primary-300);
+}
+
+.planet-detail {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+/* 29:116 軌道視圖 */
+.orbit {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 33px;
+}
+
+.orbit__stage {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 61.66667%;
+  height: 620px;
+  pointer-events: none;
+}
+
+.orbit__stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orbit__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent, var(--color-surface-canvas)) bottom / 100% 164px no-repeat,
+    linear-gradient(to right, var(--color-surface-canvas), #090b1880 55%, transparent) left / 38.85135% 100% no-repeat;
+}
+
+.orbit__content {
+  padding-block: 104px 88px;
+}
+
+.orbit .section-title,
+.orbit h1 {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.orbit .section-title {
+  margin-bottom: var(--space-64);
+}
+
+/* 414px 是文案欄寬，標題需保留末字字距的排版空間。 */
+.orbit .section-title__description {
+  max-width: 414px;
+}
+
+.orbit h1 {
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-heading);
+}
+
+.orbit h1 span:lang(en) {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-hero);
+}
+
+.planet-detail .orbit__arrow {
+  background: none;
+  line-height: 1;
+}
+
+.orbit__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 23px;
+  padding-block: 18px 22px;
+  background-color: var(--color-surface-section);
+  outline: var(--border-width-default) solid var(--color-border-subtle);
+  outline-offset: -1px;
+  border-radius: var(--radius-12);
+}
+
+.orbit__facts div {
+  position: relative;
+  padding-inline: var(--space-24);
+}
+
+.orbit__facts div + div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-4);
+  height: var(--space-48);
+  border-left: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.orbit__facts dt,
+.orbit__nav p,
+.probe-feed figcaption,
+.field-card__zone {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-text-secondary);
+}
+
+.orbit__facts dd,
+.field-card h3 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.orbit__facts dd {
+  margin: 2px 0 0;
+}
+
+.orbit__facts div:not(:first-child) dd {
+  letter-spacing: var(--letter-spacing-card);
+  font-variant-numeric: var(--font-variant-numeric);
+}
+
+.orbit__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--grid-gutter);
+  align-items: center;
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+  padding-top: 21px;
+}
+
+.orbit__nav p {
+  color: var(--color-text-muted);
+}
+
+.orbit__nav .btn {
+  gap: 0;
+}
+
+.orbit__nav .btn__icon {
+  flex-basis: 0;
+  background: none;
+}
+
+/* 29:160 調查紀錄 */
+.expedition,
+.habitats,
+.field-guide {
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.expedition,
+.field-guide {
+  background-color: var(--color-surface-section);
+}
+
+.expedition {
+  padding-block: calc(var(--space-64) - var(--border-width-default)) var(--space-64);
+}
+
+.expedition__inner {
+  display: grid;
+  grid-template-columns: 37.5% minmax(0, 1fr);
+  column-gap: 4.5%;
+  row-gap: var(--space-32);
+  align-items: start;
+}
+
+.expedition__intro {
+  margin-top: 18px;
+  color: var(--color-text-secondary);
+}
+
+.expedition__log {
+  display: grid;
+  gap: 28px;
+  margin: 50px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+}
+
+.expedition__log li {
+  min-height: 80px;
+  padding-bottom: 3px;
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.expedition__log h3 {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-accent);
+  margin-bottom: var(--space-4);
+}
+
+.probe-feed,
+.field-card {
+  margin: 0;
+  position: relative;
+  border-radius: var(--radius-12);
+  background-color: var(--color-surface-card);
+}
+
+.probe-feed::after,
+.field-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  pointer-events: none;
+}
+
+.probe-feed {
+  display: grid;
+}
+
+.probe-feed img,
+.probe-feed figcaption {
+  grid-area: 1 / 1;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.probe-feed img {
+  aspect-ratio: 696 / 552;
+  object-fit: cover;
+}
+
+.probe-feed figcaption {
+  align-self: end;
+  display: grid;
+  gap: 14px;
+  padding: 50px var(--space-24) 28px;
+  background: linear-gradient(transparent, var(--color-surface-canvas));
+}
+
+.probe-feed span {
+  white-space: pre-wrap;
+}
+
+/* 29:172 棲地剖面與 29:179 生物圖鑑 */
+.habitats,
+.field-guide {
+  padding-top: calc(60px - var(--border-width-default));
+}
+
+.habitats {
+  padding-bottom: 50px;
+}
+
+.field-guide {
+  padding-bottom: 44px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--grid-gutter);
+  margin-top: 40px;
+}
+
+.field-card {
+  min-height: 368px;
+}
+
+.field-guide .field-card {
+  min-height: 448px;
+}
+
+.field-card__media {
+  position: relative;
+}
+
+.field-card__media img {
+  width: 100%;
+  aspect-ratio: 384 / 184;
+  object-fit: cover;
+  border-radius: var(--radius-12) var(--radius-12) 0 0;
+}
+
+.field-guide .field-card__media img {
+  aspect-ratio: 384 / 236;
+}
+
+.field-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 54px;
+  background: linear-gradient(transparent, var(--color-surface-card));
+}
+
+.field-guide .field-card__media::after {
+  height: 60px;
+}
+
+.field-card__body {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-24) var(--space-16);
+}
+
+.field-card__zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+}
+
+.field-card__zone span:lang(en) {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-accent);
+}
+
+.field-card__description {
+  color: var(--color-text-secondary);
+}
+
+.field-guide .btn {
+  margin-top: 38px;
+}
+
+/* 暫定窄版，將主圖移至文字下方，避免遮住放大的文字。 */
+@container (max-width: 72rem) {
+  .orbit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orbit__content {
+    grid-row: 1;
+    padding-block: var(--space-48) 0;
+  }
+
+  .orbit__stage {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 888 / 620;
+  }
+
+  .orbit__stage::after {
+    background: linear-gradient(var(--color-surface-canvas), transparent 20%, transparent 75%, var(--color-surface-canvas));
+  }
+
+  .orbit .section-title {
+    margin-bottom: var(--space-32);
+  }
+
+  .orbit .section-title__description {
+    max-width: 100%;
+  }
+
+  .orbit h1 span:lang(en) {
+    font-size: min(var(--font-size-display), 13cqi);
+    letter-spacing: 1cqi;
+  }
+
+  .orbit__facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    row-gap: var(--space-24);
+  }
+
+  .orbit__facts div + div::before {
+    content: none;
+  }
+
+  .expedition__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 45rem) {
+  .orbit__nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .probe-feed figcaption {
+    grid-area: auto;
+    padding: var(--space-24);
+    background: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .orbit__stage::after,
+  .field-card__media::after {
+    display: none;
+  }
+
+  .probe-feed figcaption {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

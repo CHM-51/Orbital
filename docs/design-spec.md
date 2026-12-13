@@ -1,5 +1,46 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-C｜NOVA-07 冰穹星詳細資料
+
+[正式頁面 29:101](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-101) 對應 `planet-detail.html`、`css/pages/planet-detail.css`。1440px 桌面實測高 3092px，主容器寬 1200px，兩側各 120px。各區位置和高度四捨五入至整數後與設計稿一致。
+
+| 區塊 | Node | Y／高度（px） | 內容與布局 |
+|---|---|---|---|
+| 頁首 | 29:102 | 0／80 | 共用 Header，PLANETS 為所屬分類 |
+| 星球主視覺 | 29:116 | 80／768 | 29:120 星球名稱與介紹，29:117 右側 888 × 620px 圖框，29:118、29:119 漸層，29:132 四欄觀測值，29:137 探索路線 |
+| 調查紀錄 | 29:160 | 848／680 | 29:162 標題、29:166 三筆紀錄，左欄寬 450px，29:167 探針畫面 696 × 552px |
+| 棲地剖面 | 29:172 | 1528／628 | 29:174 標題、29:178 三張 384 × 368px 卡片，圖片高 184px |
+| 生物圖鑑 | 29:179 | 2156／788 | 29:181 標題、29:185 三張 384 × 448px 卡片，圖片高 236px，29:186 返回軌道視圖 |
+| 頁尾 | 29:193 | 2944／148 | 共用英文 Footer |
+
+### 數據與原型
+
+- Figma 67:119、21:218、29:132 的直徑均為 16,400 km，溫度均為 −33°C。首頁寫「32 地球時」，資料庫與詳細頁寫「32 h」。詳細頁採「平均氣溫」，前兩頁採「平均溫度」。所屬星系為黯霧星系，首頁另列氣候條件「惡劣」。保留各稿原文。四項觀測資料以 dl 呈現，採數字排版 Token，不拆分直徑逐字微調字距。
+- 首頁 NOVA-07 的「查看星球檔案」已連到詳細頁，另兩顆星球仍停用。詳細頁頁首頁尾以 aria-current="location" 標示 PLANETS 所屬分類，連回 planets.html。Figma 21:170、12:70 均未提供進入詳細頁的原型路徑，待確認。保留資料庫的 #archive-preview，未增加星系圖操作。
+- 29:139、29:146、29:153 分別連到 #expedition、#habitats、#field-guide。29:186 依原型回到 #orbit。29:125「開始下潛」原定前往 52:621，暫停用，待 TASK 005-D。重用 Section Title、Badge、Tech Primary 與 Ghost。章節按鈕不顯示箭頭，保留圖示節點支援焦點框和刻線。
+- 主視覺以獨立的 .orbit__stage 放置靜態圖片。後續若核准 Three.js，可只替換此展示層，保留圖片後備、文字、數據及原生導覽。
+
+### 素材
+
+29:117 與首頁卡片 67:181 圖片雜湊相同，重用 `assets/images/planets/planet-nova-07.webp`（1536 × 1024，2,312,882 bytes），高優先權載入。原圖 `assets/images/planet-nova-07.png` 為 2,657,971 bytes。Logo 與 Tech 刻線沿用共用素材。
+
+以下六組檔案皆位於 `assets/images/planets/`，各保留同名 .png 與 .webp，解析度均為 1280 × 960。PNG 的 SHA-1 符合 Figma，Edge 離線編碼後逐像素 RGBA 相同。正式頁面延遲載入 WebP，合計減少 16.7%。
+
+| Figma 圖層 | 檔名（不含副檔名） | PNG bytes | WebP bytes |
+|---|---|---:|---:|
+| [29:168、I29:258;29:218](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-168) | `frost-rift` | 2115185 | 1763230 |
+| [I29:267;29:218](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-267) | `subglacial-light` | 2354805 | 2056934 |
+| [I29:276;29:218](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-276) | `hydrothermal-vents` | 2110205 | 1694052 |
+| [I29:285;29:227](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-285) | `prism-sail-algae` | 1801417 | 1624614 |
+| [I29:293;29:227](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-293) | `echo-veil-ray` | 1509796 | 1214388 |
+| [I29:301;29:227](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=29-301) | `bellpulse-colony` | 1954761 | 1517670 |
+
+### 驗收及待辦
+
+- Edge 159 實測 1440、1280、1024、768、390、320px，根字級 16／32px，搭配一般與強制色彩共 24 組。修正桌面代號斷行後主內容無水平溢出。Rendered Fonts 確認 Science Gothic 和 Noto Sans TC。首頁入口、四個錨點、PLANETS 預覽與返回、GALAXY 索引、Tab 正反向、Enter、Hover、Focus、停用操作及共用元件展示頁回歸正常。未見腳本或資源錯誤。以畫面及 DOM 量測核對，未做整頁像素差異、實機或讀屏測試。
+- P0、P1 尚餘 0。P2 共 4 項。TASK 006／007 延續手機導覽焦點順序及放大字級共用布局溢出（768px 頁寬 866px、320px 頁寬 338px）。TASK 007 確認本頁窄版布局與數值換行，以及調查紀錄首段的中英混排斷行差異。暫定容器不超過 72rem 時主圖與介紹分列，調查紀錄改單欄，觀測值自動換欄。45rem 以下含臨界值時圖說置於圖下。卡片依可用寬度換列，內容可撐高。
+- TASK 005-B Review 延後事項：TASK 006 補齊搜尋與篩選控制項的完整互動狀態。TASK 007 確認 PLANETS Banner 在 1920px、2560px 的超寬布局。
+
 ## TASK 005-B｜PLANETS 星球資料庫
 
 [正式頁面 21:170](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-170) 對應 `planets.html` 與 `css/pages/planets.css`。桌面 1440 × 1940px，主容器寬 1200px，左右各 120px。下表為 Figma 與 Edge 實測一致的整數尺寸。
@@ -15,7 +56,7 @@
 ### 元件、導覽及操作
 
 - 重用 Section Title、Badge、Tech Button。資料庫採 [21:332](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=21-332)，與首頁 67:180 不同。透過 `.planet-card--archive` 延用共用骨架，384 × 408px，圖片 384 × 184px，底部漸層 52px。操作列距卡頂 344px，使用 Secondary。21:354 Primary 及 21:435 Ghost 保留圖示節點供刻線及焦點使用，依原稿隱藏箭頭。
-- 三頁頁首及頁尾可互相導覽，品牌返回首頁，MISSIONS 停用。原型 21:354 及 21:435 均跳至 `#archive-index`。僅 I21:369;21:343 跳至 `#archive-preview`。ELYSIA、VERAN 無點擊目的地，採停用色。首頁「查看星球檔案」及資料庫「檔案預覽」均補上個別星球名稱。TASK 005-C 再依詳細頁目的地啟用相應連結。
+- 三頁頁首及頁尾可互相導覽，品牌返回首頁，MISSIONS 停用。原型 21:354 及 21:435 均跳至 `#archive-index`。僅 I21:369;21:343 跳至 `#archive-preview`。ELYSIA、VERAN 無點擊目的地，採停用色。首頁「查看星球檔案」及資料庫「檔案預覽」均補上個別星球名稱。TASK 005-C 已啟用首頁 NOVA-07 詳細頁入口。
 - 搜尋及 21:361、21:363、21:365、21:367 的全部、冰洋、火山、岩質按鈕皆用原生 disabled。「全部」預設選取，共 3 筆檔案。TASK 006 再規劃搜尋、篩選及筆數同步，原稿沒有排序或分頁。
 
 ### 素材
@@ -142,7 +183,7 @@ P0、P1 均為 0，無需修正程式碼。P2 按工作項目計 10 項，前 9 
 ## 首頁 Featured Planets｜精選星球
 
 - [首頁 V2 精選星球 67:144](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-144) 接在 About 後，1440 × 680px，Surface/Canvas，底部 1px Border/Subtle（67:153）。1200px 容器內的 Section Title（67:145）從 Y 80 開始，14px 後接描述（67:148），再隔 28px 接卡片列（67:149，Y 224）。
-- 三張 Planet Card V2（67:180）各 384 × 424px，欄距 24px，沿用 Badge、Ghost（21:302）及既有箭頭。圖片置中 cover，384 × 220px，底部 52px 漸層。原型的 67:188 實例只有切換至 Hover（21:309），沒有詳細頁網址。三個「查看星球檔案」均無 href，保留停用語意，待確認各自目的地。
+- 三張 Planet Card V2（67:180）各 384 × 424px，欄距 24px，沿用 Badge、Ghost（21:302）及既有箭頭。圖片置中 cover，384 × 220px，底部 52px 漸層。原型的 67:188 實例只有切換至 Hover（21:309），沒有詳細頁網址。TASK 005-C 已依需求將 NOVA-07 連至 planet-detail.html，ELYSIA 與 VERAN 仍停用。
 - 下表圖片來自卡片實例內的 67:181。三份原圖 SHA-1 均符合 Figma，NOVA-07 沿用展示頁原圖。Edge 離線轉檔前後均為 1536 × 1024、完全不透明，解碼 RGBA 差異為零。首頁延遲載入 WebP，保留 PNG。
 
 | 卡片與圖層 | PNG 路徑及 bytes | WebP 路徑及 bytes |

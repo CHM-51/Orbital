@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NOVA-07 冰穹星｜ORBITAL｜星際探索局</title>
+    <meta name="description" content="在黯霧星系的冰層下，每隔一段時間就傳來同一道回聲。跟隨探針「霧橋」，從裂谷一路下潛到沒有日光的海床。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/planet-detail.css">
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="主導覽">
+        <!-- 尚未建立的頁面暫停用，正式上線時補上 href 並移除 aria-disabled。 -->
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="index.html">HOME</a></li>
+          <li><a class="site-nav__link" href="galaxy.html">GALAXY</a></li>
+        </ul>
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="planets.html" aria-current="location">PLANETS</a></li>
+          <li><a class="site-nav__link" role="link" aria-disabled="true">MISSIONS</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main class="planet-detail">
+      <section class="orbit" id="orbit" aria-labelledby="planet-title">
+        <div class="orbit__content container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">ORBITAL / PLANET DETAIL</p>
+            <h1 id="planet-title"><span lang="en">NOVA-07</span> <span>冰穹星・藍色深淵</span></h1>
+            <p class="section-title__description">在黯霧星系的冰層下，每隔一段時間就傳來同一道回聲。跟隨探針「霧橋」，從裂谷一路下潛到沒有日光的海床。</p>
+          </div>
+          <a class="btn btn--tech btn--primary" role="link" aria-disabled="true">
+            開始下潛<span class="btn__icon orbit__arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <div class="orbit__stage">
+          <img src="assets/images/planets/planet-nova-07.webp" width="1536" height="1024"
+               fetchpriority="high" alt="冰穹星的深藍海洋與冰白雲層">
+        </div>
+        <div class="container">
+          <dl class="orbit__facts">
+            <div><dt>所屬星系</dt><dd>黯霧星系</dd></div>
+            <div><dt>星球直徑</dt><dd>16,400 km</dd></div>
+            <div><dt>自轉週期</dt><dd>32 h</dd></div>
+            <div><dt>平均氣溫</dt><dd>−33°C</dd></div>
+          </dl>
+          <nav class="orbit__nav" aria-labelledby="route-title">
+            <p id="route-title">探索路線</p>
+            <a class="btn btn--tech btn--ghost" href="#expedition">
+              調查紀錄<span class="btn__icon" aria-hidden="true"></span>
+            </a>
+            <a class="btn btn--tech btn--ghost" href="#habitats">
+              棲地剖面<span class="btn__icon" aria-hidden="true"></span>
+            </a>
+            <a class="btn btn--tech btn--ghost" href="#field-guide">
+              生物圖鑑<span class="btn__icon" aria-hidden="true"></span>
+            </a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="expedition" id="expedition" aria-labelledby="expedition-title">
+        <div class="expedition__inner container">
+          <div>
+            <div class="section-title">
+              <p class="section-title__label" lang="en">EXPEDITION LOG</p>
+              <h2 class="section-title__heading" id="expedition-title">冰下的回聲</h2>
+            </div>
+            <p class="expedition__intro">西元 2091 年，<span lang="en">ORBITAL</span> 將「霧橋」派往 <span lang="en">NOVA-07</span>，追查一串被誤認為舊信標的規律聲紋。</p>
+            <ol class="expedition__log">
+              <li>
+                <h3>軌道巡測</h3>
+                <p>例行掃描在冰原西緣捕捉到重複脈衝，平均每 96 秒出現一次。</p>
+              </li>
+              <li>
+                <h3>穿越冰潮裂谷</h3>
+                <p>探針「霧橋」穿過冰縫。訊號變強，鏡頭首次拍到隨水流移動的稜帆藻。</p>
+              </li>
+              <li>
+                <h3>熱泉復勘</h3>
+                <p>鐘脈群體的開合與脈衝時間接近。調查員留下定位器，等待下一次冰潮比對。</p>
+              </li>
+            </ol>
+          </div>
+          <figure class="probe-feed">
+            <img src="assets/images/planets/frost-rift.webp" width="1280" height="960"
+                 loading="lazy" decoding="async" alt="霧橋探針沿著冰原中央的巨大裂谷向下探索">
+            <figcaption>
+              <span class="section-title__label" lang="en">PROBE FEED  /  FROST RIFT</span>
+              霧橋探針穿過第一道冰縫
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="habitats" id="habitats" aria-labelledby="habitats-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">HABITAT TRANSECT</p>
+            <h2 class="section-title__heading" id="habitats-title">從冰蓋到熱泉</h2>
+            <p class="section-title__description">由淺至深，<span lang="en">NOVA-07</span> 的生物依靠不同的能量來源。</p>
+          </div>
+          <div class="field-grid">
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/frost-rift.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="冰原裂隙向下延伸至深藍海水">
+              </div>
+              <div class="field-card__body">
+                <p class="field-card__zone"><span lang="en">SURFACE</span> <span>冰面與裂隙</span></p>
+                <h3>冰潮裂谷</h3>
+                <p class="field-card__description">週期性冰潮讓裂隙短暫張開。裂隙下方的薄冰透入微光，形成向下潛入的第一個觀測點。</p>
+              </div>
+            </article>
+
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/subglacial-light.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="冰層下的藍色光帶穿過水域">
+              </div>
+              <div class="field-card__body">
+                <p class="field-card__zone"><span lang="en">SUBGLACIAL</span> <span>冰下 150–420 m</span></p>
+                <h3>浮光帶</h3>
+                <p class="field-card__description">淡藍光穿過破碎冰層，在高鹽水流中形成光帶。稜帆藻沿洋流聚集，為小型生物提供庇護。</p>
+              </div>
+            </article>
+
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/hydrothermal-vents.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="海床上的煙囪群與礦流">
+              </div>
+              <div class="field-card__body">
+                <p class="field-card__zone"><span lang="en">SEAFLOOR</span> <span>海床 1,100–1,600 m</span></p>
+                <h3>玄煙熱泉群</h3>
+                <p class="field-card__description">玄武岩煙囪釋出溫熱礦流。在沒有日光的海床，鐘脈群體依賴共生微生物取得養分。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="field-guide" id="field-guide" aria-labelledby="field-guide-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">FIELD GUIDE</p>
+            <h2 class="section-title__heading" id="field-guide-title">藍色深淵的生物</h2>
+            <p class="section-title__description">從稜帆藻的漂浮群落到熱泉旁的鐘脈，三筆觀測勾勒出冰下生態。</p>
+          </div>
+          <div class="field-grid">
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/prism-sail-algae.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="稜帆藻半透明的藍綠扇葉">
+              </div>
+              <div class="field-card__body">
+                <p class="section-title__label" lang="en">PRISM SAIL ALGAE</p>
+                <h3>稜帆藻</h3>
+                <p class="badge">棲地｜浮光帶</p>
+                <p class="field-card__description">半透明的扇葉攔截穿過冰層的微光，也讓漂流微粒沉積在葉縫。多片扇葉交疊時，會形成小型生物的漂浮棲地。</p>
+              </div>
+            </article>
+
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/echo-veil-ray.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="迴光鰩展開帶有光點的雙翼">
+              </div>
+              <div class="field-card__body">
+                <p class="section-title__label" lang="en">ECHO VEIL RAY</p>
+                <h3>迴光鰩</h3>
+                <p class="badge">棲地｜浮光帶至海床上緣</p>
+                <p class="field-card__description">翼緣的光點依序閃爍，讓同伴在混濁海水中維持距離。牠沿稜帆藻群巡游，捕食附著在藻葉上的微小動物。</p>
+              </div>
+            </article>
+
+            <article class="field-card">
+              <div class="field-card__media">
+                <img src="assets/images/planets/bellpulse-colony.webp" width="1280" height="960"
+                     loading="lazy" decoding="async" alt="成簇的鐘形礦管透出紫色微光">
+              </div>
+              <div class="field-card__body">
+                <p class="section-title__label" lang="en">BELLPULSE COLONY</p>
+                <h3>鐘脈群體</h3>
+                <p class="badge">棲地｜玄煙熱泉群</p>
+                <p class="field-card__description">鐘形礦管內住著成簇個體。群體輪流開合，聲紋接近探針記錄的週期性訊號，仍待復勘確認。</p>
+              </div>
+            </article>
+          </div>
+          <a class="btn btn--tech btn--ghost" href="#orbit">
+            返回軌道視圖<span class="btn__icon orbit__arrow" aria-hidden="true">↑</span>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <div class="site-footer__identity">
+          <a class="site-footer__brand" href="index.html" aria-label="ORBITAL 首頁">
+            <span class="site-footer__icon">
+              <img src="assets/icons/orbital-logo.svg" alt="">
+            </span>
+            ORBITAL
+          </a>
+          <p><span lang="en">ORBITAL</span> 星際探索局</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="頁尾導覽">
+          <ul class="site-footer__list" lang="en">
+            <li><a class="site-footer__link" href="index.html">HOME</a></li>
+            <li><a class="site-footer__link" href="galaxy.html">GALAXY</a></li>
+            <li><a class="site-footer__link" href="planets.html" aria-current="location">PLANETS</a></li>
+            <li><a class="site-footer__link" role="link" aria-disabled="true">MISSIONS</a></li>
+          </ul>
+        </nav>
+        <p class="site-footer__copyright">© ORBITAL 2089</p>
+      </div>
+    </footer>
+  </body>
+</html>
