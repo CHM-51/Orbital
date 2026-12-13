@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>星系探索｜ORBITAL｜星際探索局</title>
+    <meta name="description" content="探索黯霧、赤燼與琥珀星系，比較各星系的觀測環境與代表星球。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Science+Gothic:slnt,wdth,wght,CTRS@0,100,500,0;0,100,700,0&amp;display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages/galaxy.css">
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="主導覽">
+        <!-- 尚未建立的頁面暫停用，正式上線時補上 href 並移除 aria-disabled。 -->
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" href="index.html">HOME</a></li>
+          <li><a class="site-nav__link" href="galaxy.html" aria-current="page">GALAXY</a></li>
+        </ul>
+        <a class="site-header__brand" href="index.html" aria-label="ORBITAL 首頁">
+          <span class="site-header__icon">
+            <img src="assets/icons/orbital-logo.svg" alt="">
+          </span>
+          ORBITAL
+        </a>
+        <ul class="site-nav__list" lang="en">
+          <li><a class="site-nav__link" role="link" aria-disabled="true">PLANETS</a></li>
+          <li><a class="site-nav__link" role="link" aria-disabled="true">MISSIONS</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main class="galaxy">
+      <section class="atlas" aria-labelledby="atlas-title">
+        <div class="atlas__intro section-title container">
+          <p class="section-title__label" lang="en">GALAXY ATLAS</p>
+          <h1 class="section-title__heading" id="atlas-title">星系探索</h1>
+          <p class="section-title__description">選擇星域，查看星系詳情。</p>
+        </div>
+        <div class="atlas__map">
+          <img class="atlas__image" src="assets/images/galaxy/galaxy-atlas.webp"
+               width="1585" height="992" fetchpriority="high" alt="螺旋星系航圖，上方為紫色黯霧星域，右側為金色琥珀星域，下方為紅色赤燼星域">
+          <ul class="atlas__regions">
+            <li class="atlas__region atlas__region--umbra">
+              <img src="assets/icons/umbra-marker.svg" width="36" height="36" alt="">
+              <span>黯霧星系</span>
+              <span lang="en">NOVA-07</span>
+            </li>
+            <li class="atlas__region atlas__region--amber">
+              <img src="assets/icons/amber-marker.svg" width="36" height="36" alt="">
+              <span>琥珀星系</span>
+              <span lang="en">VERAN</span>
+            </li>
+            <li class="atlas__region atlas__region--cinder">
+              <img src="assets/icons/cinder-marker.svg" width="36" height="36" alt="">
+              <span>赤燼星系</span>
+              <span lang="en">ELYSIA</span>
+            </li>
+          </ul>
+        </div>
+        <p class="atlas__legend container">目前選取</p>
+      </section>
+
+      <section class="system-details" aria-labelledby="details-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">SYSTEM DETAILS</p>
+            <h2 class="section-title__heading" id="details-title">星系詳情</h2>
+          </div>
+          <article class="system-panel">
+            <div class="system-panel__media">
+              <img src="assets/images/planets/planet-nova-07.webp" alt="冰穹星 NOVA-07 的藍色海洋與白色雲層"
+                   width="1536" height="1024" loading="lazy" decoding="async">
+            </div>
+            <div class="system-panel__body">
+              <div class="section-title">
+                <p class="section-title__label" lang="en">UMBRA SYSTEM</p>
+                <h3 class="section-title__heading">黯霧星系</h3>
+                <p class="section-title__description">冰質天體聚集在星塵外緣。<br>探測器曾在冰穹星的深海下捕捉到週期訊號。</p>
+              </div>
+              <dl class="system-panel__facts">
+                <div class="system-fact">
+                  <dt>代表星球</dt>
+                  <dd lang="en">NOVA-07</dd>
+                </div>
+                <div class="system-fact">
+                  <dt>觀測類型</dt>
+                  <dd>寒帶觀測區</dd>
+                </div>
+              </dl>
+              <a class="btn btn--tech btn--primary" href="#system-index">
+                查看星系索引<span class="btn__icon system-panel__arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="system-index" id="system-index" aria-labelledby="index-title">
+        <div class="container">
+          <div class="section-title">
+            <p class="section-title__label" lang="en">SYSTEM INDEX</p>
+            <h2 class="section-title__heading" id="index-title">星系索引</h2>
+            <p class="section-title__description">比較各星系的觀測環境與代表星球。</p>
+          </div>
+          <div class="system-index__grid">
+            <article class="system-card">
+              <div class="system-card__media">
+                <img src="assets/images/planets/planet-nova-07.webp" alt=""
+                     width="1536" height="1024" loading="lazy" decoding="async">
+              </div>
+              <div class="system-card__body section-title">
+                <p class="section-title__label" lang="en">UMBRA SYSTEM</p>
+                <h3>黯霧星系</h3>
+                <p class="section-title__description">冰質天體聚集在星塵外緣。探測器曾在冰穹星的深海下捕捉到週期訊號。</p>
+              </div>
+              <dl class="system-fact">
+                <dt>代表星球</dt>
+                <dd lang="en">NOVA-07</dd>
+              </dl>
+            </article>
+
+            <article class="system-card">
+              <div class="system-card__media">
+                <img src="assets/images/planets/planet-elysia.webp" alt=""
+                     width="1536" height="1024" loading="lazy" decoding="async">
+              </div>
+              <div class="system-card__body section-title">
+                <p class="section-title__label" lang="en">CINDER SYSTEM</p>
+                <h3>赤燼星系</h3>
+                <p class="section-title__description">年輕恆星照亮富含火山活動的行星帶。熔岩與噴發物持續改寫地表。</p>
+              </div>
+              <dl class="system-fact">
+                <dt>代表星球</dt>
+                <dd lang="en">ELYSIA</dd>
+              </dl>
+            </article>
+
+            <article class="system-card">
+              <div class="system-card__media">
+                <img src="assets/images/planets/planet-veran.webp" alt=""
+                     width="1536" height="1024" loading="lazy" decoding="async">
+              </div>
+              <div class="system-card__body section-title">
+                <p class="section-title__label" lang="en">AMBER SYSTEM</p>
+                <h3>琥珀星系</h3>
+                <p class="section-title__description">含礦物微粒的塵埃帶泛出暖金光。維珊星高原的幾何地貌仍待辨識。</p>
+              </div>
+              <dl class="system-fact">
+                <dt>代表星球</dt>
+                <dd lang="en">VERAN</dd>
+              </dl>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <div class="site-footer__identity">
+          <a class="site-footer__brand" href="index.html" aria-label="ORBITAL 首頁">
+            <span class="site-footer__icon">
+              <img src="assets/icons/orbital-logo.svg" alt="">
+            </span>
+            ORBITAL
+          </a>
+          <p><span lang="en">ORBITAL</span> 星際探索局</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="頁尾導覽">
+          <ul class="site-footer__list" lang="en">
+            <li><a class="site-footer__link" href="index.html">HOME</a></li>
+            <li><a class="site-footer__link" href="galaxy.html" aria-current="page">GALAXY</a></li>
+            <li><a class="site-footer__link" role="link" aria-disabled="true">PLANETS</a></li>
+            <li><a class="site-footer__link" role="link" aria-disabled="true">MISSIONS</a></li>
+          </ul>
+        </nav>
+        <p class="site-footer__copyright">© ORBITAL 2089</p>
+      </div>
+    </footer>
+  </body>
+</html>

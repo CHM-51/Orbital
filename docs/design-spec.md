@@ -1,5 +1,39 @@
 # ORBITAL｜Phase 01 設計規格
 
+## TASK 005-A｜GALAXY 星系探索圖
+
+[正式桌面稿 12:70](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=12-70) 對應 `galaxy.html` 和 `css/pages/galaxy.css`。1440px 桌面寬度下實測總高 2372px，主要容器寬 1200px，左右各 120px。
+
+| 區塊 | Node | Y／高度（px） | 設計與實作 |
+|---|---|---|---|
+| 頁首 | 12:71 | 0／80 | 共用 Header，GALAXY 為目前頁 |
+| 星系航圖 | 12:91 | 80／944 | 12:86 標題距頂 64px，h1 為 64/80px。100:181 左側漸層寬 660px，100:182 為目前選取圖例 |
+| 星系詳情 | 12:85 | 1024／640 | 18:140、18:141 標題距頂 48px。12:116 雙欄 1200 × 432px，左圖 600 × 432px，下緣漸層 100px。右欄 504px，12:190 代表星球與 12:124、12:125 觀測類型使用定義清單 |
+| 星系索引 | 12:128 | 1664／560 | 12:130 標題與描述，12:134 三欄間距 24px。12:162 的實例 12:194、12:204、12:214 各 384 × 328px，圖片 384 × 128px，下緣漸層 52px |
+| 頁尾 | 12:135 | 2224／148 | 共用 Footer，依本頁設計採英文導覽 |
+
+重用 Container、Section Title、Tech Primary 與既有色彩、字體、間距和圓角變數。索引使用專屬圖文結構，原稿沒有 Badge 或卡片操作。首頁頁首與頁尾均可進入 GALAXY，HOME 和品牌回首頁。PLANETS、MISSIONS 尚無目的地，維持停用。
+
+### 航圖與素材
+
+航圖採用置中 cover 的固定比例圖框。文字及圖例為 HTML，區域中心由原稿座標換算百分比，圖層與文字分離。三枚 SVG 各 36 × 36px，包含 10px 圓點與光暈。
+
+| Figma 來源 | 本機素材 |
+|---|---|
+| [航圖 12:96](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=12-96) | `assets/images/galaxy/galaxy-atlas.png` 原圖 2,515,984 bytes，`assets/images/galaxy/galaxy-atlas.webp` 2,163,878 bytes。Edge 離線編碼後均為 1585 × 992，解碼 RGBA 完全一致，首屏高優先權 |
+| [黯霧 100:170](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=100-170) | `assets/icons/umbra-marker.svg`，中心 (797, 298) |
+| [琥珀 100:175](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=100-175) | `assets/icons/amber-marker.svg`，中心 (1253, 493) |
+| [赤燼 100:180](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=100-180) | `assets/icons/cinder-marker.svg`，中心 (779, 781) |
+| 12:117、I12:194;12:163、I12:204;12:163、I12:214;12:163 | 重用首頁精選星球的 `assets/images/planets/planet-nova-07.webp`、`planet-elysia.webp`、`planet-veran.webp`，延遲載入。12:77 及頁尾沿用 `assets/icons/orbital-logo.svg` |
+
+Figma 原型僅有 12:126 點擊捲至 12:128，採原生 `#system-index`。星域為靜態標記，預設顯示黯霧星系。後續若核准切換星域，需補齊其他詳情及鍵盤操作規格。
+
+### 驗收與暫定方案
+
+- Edge 159 完整頁面截圖與 Figma 目視比對，五段尺寸符合，Rendered Fonts 確認 Science Gothic 與 Noto Sans TC。頁首頁尾雙向跳轉、品牌返回、滑鼠、Tab、Shift+Tab、Enter、Hover、Focus、四個停用連結、首頁 Hero 錨點及元件展示頁回歸正常。未見網路或腳本錯誤。
+- 1440、1280、1024、768、390、320px × 根字級 16／32px × 一般／強制色彩，共 24 組。主內容無水平溢出，定位點比例一致。未做實體手機、讀屏軟體或逐像素整頁比對。
+- P0、P1 各 0。P2 共三項。前兩項沿用 TASK 006／007 的手機導覽焦點順序及放大字級共用布局溢出（768px 頁寬 866px、320px 頁寬 338px）。第三項留待 TASK 007 確認本頁暫定布局，容器不超過 60rem 時標題與圖例移出航圖、詳情改單欄，42rem 以下含臨界值將名稱改列圖下，圖上保留定位點。索引按可用空間換欄。
+
 ## TASK 004-E｜首頁整合驗收（2026-12-13）
 
 基準為 `feature/homepage` 的 `bf20818`，TASK 004-A 至 004-D 均已完成。以 Edge 159 無頭模式開啟本機首頁，與 [Figma 首頁 V2](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-94) 完整截圖及圖層尺寸比對。1440px 寬、根字級 16px 時總高 3116px。
@@ -117,7 +151,7 @@ P0、P1 均為 0，無需修正程式碼。P2 按工作項目計 10 項，前 9 
 - [首頁 V2 頁尾 67:165](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-165) 為 1440 × 148px，背景 Surface/Canvas。內容置中 1200px，底線位於 Y 112，厚 1px，使用 Border/Subtle。實作採最小高度，允許內容撐高。
 - 品牌區位於 (120, 30)，192 × 32px。[軌道向量 67:168](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=67-168) 與頁首 68:706 相同，重用 `assets/icons/orbital-logo.svg`。圖示框 32px，間距 8px，ORBITAL 使用 Science Gothic 700、24/30px、字距 3px、Text/Primary。
 - 其餘文字均為 14/20px、字距 0。左側「ORBITAL 星際探索局」位於 Y 76，英文 Science Gothic 500、中文 Noto Sans TC 400。右側「© ORBITAL 2089」位於 (1136, 45)，寬 184px，靠右，Science Gothic 500。兩者皆為 Text/Muted。
-- 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖、星球資料庫及探索任務待建頁後啟用。
+- 導覽位於 (484, 24)，每項 108 × 44px，間距 16px，Noto Sans TC 500，Text/Secondary。首頁下方間隔 4px 顯示 36 × 2px 的 Primary/300 底線。品牌與首頁可返回首頁，星系圖已連至 `galaxy.html`，星球資料庫及探索任務待建頁後啟用。
 - Figma MCP 已核對 GALAXY（12:135）、PLANETS（21:219）、PLANET DETAIL（29:193）、MISSIONS（56:246）的英文導覽 HOME、GALAXY、PLANETS、MISSIONS。四頁均使用 Science Gothic 500、14/20px、字距 1.7px。深潛原型未見同款頂層頁尾。
 - 頁尾連結繼承全站中英文字體順序。中文導覽字距為 0，英文導覽在清單或連結標記 `lang="en"`，由 `:lang(en)` 套用導覽字距。版權文字仍使用 0 字距。
 - 與頁首一致，全部連結預留 4px 間距及 2px 底線，僅目前頁面顯色。只有具備 `href` 的連結在 Hover 時使用 Text/Accent，停用項目維持 Text/Secondary。

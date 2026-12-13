@@ -1,0 +1,325 @@
+.galaxy {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+/* 航圖 12:91。標題、圖例與圖像共用一格，定位基準為 1440 × 944。 */
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+
+.atlas__intro,
+.atlas__map,
+.atlas__legend {
+  grid-area: 1 / 1;
+}
+
+.atlas__intro {
+  align-self: start;
+  z-index: 1;
+  padding-top: var(--space-64);
+}
+
+.atlas__intro .section-title__heading {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+}
+
+.atlas__intro .section-title__description {
+  margin-top: var(--space-4);
+}
+
+.atlas__map {
+  position: relative;
+}
+
+.atlas__image {
+  width: 100%;
+  aspect-ratio: 1440 / 944;
+  object-fit: cover;
+}
+
+.atlas__map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #090b18f0, #090b18c2 48%, transparent) left / 45.8333% 100% no-repeat;
+}
+
+.atlas__regions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.atlas__region {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(100% - var(--y) * 1%);
+  transform: translateX(-50%);
+  padding-bottom: var(--offset);
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+  text-shadow: 0 1px 8px #080914e6;
+}
+
+.atlas__region span:first-of-type,
+.system-card h3 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.atlas__region img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+}
+
+.atlas__region--umbra {
+  --x: 55.34722%;
+  --y: 31.5678;
+  --offset: 31px;
+}
+
+.atlas__region--amber {
+  --x: 87.01389%;
+  --y: 52.22458;
+  --offset: 27px;
+}
+
+.atlas__region--cinder {
+  --x: 54.09722%;
+  --y: 82.73305;
+  --offset: 29px;
+}
+
+.atlas__legend {
+  z-index: 1;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-64);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.atlas__legend::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: var(--color-text-accent);
+}
+
+.system-details,
+.system-index {
+  background-color: var(--color-surface-section);
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+  padding-block: calc(var(--space-48) - var(--border-width-default)) var(--space-48);
+}
+
+.system-details {
+  padding-bottom: 56px;
+}
+
+.system-panel,
+.system-card {
+  position: relative;
+  background-color: var(--color-surface-card);
+  border-radius: var(--radius-12);
+}
+
+.system-panel::after,
+.system-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.system-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 26px;
+}
+
+.system-panel__media,
+.system-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-12) 0 0 var(--radius-12);
+}
+
+.system-panel__media img,
+.system-card__media img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.system-panel__media::after,
+.system-card__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 100px;
+  background: linear-gradient(transparent, var(--color-surface-card));
+}
+
+.system-panel__body {
+  padding: 44px var(--space-48);
+}
+
+.system-panel__facts {
+  margin: 42px 0 var(--space-32);
+}
+
+.system-fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.system-fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.system-fact dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.system-panel__facts .system-fact {
+  min-height: 44px;
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.system-panel__arrow {
+  background: none;
+  line-height: 1;
+}
+
+.system-index__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--grid-gutter);
+  margin-top: 26px;
+}
+
+.system-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.system-card__media {
+  aspect-ratio: 3;
+  border-radius: var(--radius-12) var(--radius-12) 0 0;
+}
+
+.system-card__media::after {
+  height: 52px;
+}
+
+.system-card__body {
+  flex: 1;
+  align-content: start;
+  padding: var(--space-8) var(--space-24) 18px;
+}
+
+.system-card .system-fact {
+  margin: 0 var(--space-24);
+  padding-block: 17px 18px;
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+/* 暫定窄版：讓標題離開星域，避免放大字級時覆蓋標記。 */
+@container (max-width: 60rem) {
+  .atlas__intro,
+  .atlas__map,
+  .atlas__legend {
+    grid-area: auto;
+  }
+
+  .atlas__intro {
+    padding-block: var(--space-32) var(--space-16);
+  }
+
+  .atlas__intro .section-title__heading {
+    font-size: var(--font-size-heading);
+  }
+
+  .atlas__map::before {
+    display: none;
+  }
+
+  .atlas__legend {
+    margin-block: var(--space-16) var(--space-32);
+  }
+
+  .system-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .system-panel__media {
+    aspect-ratio: 600 / 432;
+    border-radius: var(--radius-12) var(--radius-12) 0 0;
+  }
+
+  .system-panel__body {
+    padding: var(--space-24);
+  }
+}
+
+/* 圖上保留定位點，名稱移至圖下，座標仍以航圖寬度換算。 */
+@container (max-width: 42rem) {
+  .atlas__regions {
+    display: grid;
+    gap: var(--space-16);
+    padding: var(--space-16);
+  }
+
+  .atlas__region {
+    position: static;
+    transform: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    text-shadow: none;
+  }
+
+  .atlas__region img {
+    left: var(--x);
+    top: calc(var(--y) * 1cqw * 944 / 1440);
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (forced-colors: active) {
+  .atlas__region span,
+  .atlas__intro {
+    background-color: Canvas;
+    color: CanvasText;
+    text-shadow: none;
+  }
+
+  .atlas__legend::before {
+    background-color: Highlight;
+  }
+}
