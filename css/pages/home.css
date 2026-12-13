@@ -25,6 +25,9 @@
 }
 
 .hero__title {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   margin-block: var(--space-8) var(--space-4);
   font-size: var(--font-size-display);
   font-weight: var(--font-weight-bold);
@@ -117,6 +120,7 @@
 
   .hero__title {
     font-size: clamp(2rem, 6vw, var(--font-size-display));
+    letter-spacing: min(0.75vw, var(--letter-spacing-hero));
   }
 
   .hero__facts {
@@ -133,5 +137,36 @@
 @media (max-width: 40rem) {
   .hero__stage {
     aspect-ratio: 3 / 2;
+  }
+}
+
+/* 極窄或放大文字時，優先讓 AZURE 和 ABYSS 各自完整換行。 */
+@media (max-width: 11rem) {
+  .hero__title {
+    font-size: 1.625rem;
+    letter-spacing: var(--letter-spacing-normal);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero__facts {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .hero__facts dt,
+  .hero__facts dd {
+    color: CanvasText;
+  }
+
+  .hero__facts > div + div::before {
+    background: none;
+    border-inline-start: var(--border-width-default) solid CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (max-width: 60rem) {
+  .hero__facts > div {
+    border-bottom: var(--border-width-default) solid CanvasText;
   }
 }
