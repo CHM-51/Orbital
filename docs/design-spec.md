@@ -8,8 +8,12 @@
 
 ## 主導覽素材
 
-- [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 68:705。使用 [透明向量 68:706](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。
+- [首頁 V2 主導覽 68:700](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-700) 的軌道標誌框為 `68:705`。實際素材來自 [orbital-planet 向量（Node ID 68:706）](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=68-706)，匯出格式為透明 SVG，本機路徑為 `assets/icons/orbital-logo.svg`，置中於 32 × 32px 圖示框。
 - 暫定在 46rem 以下（含）將品牌移至上排，導覽分組換行。可用連結的 Hover 暫用 Text/Accent，Focus 沿用全站樣式。
+
+### TASK 006／007 待處理：手機版焦點順序
+
+窄螢幕上 Logo 顯示在導覽上方，DOM 仍將左側導覽排在 Logo 前。目前按 Tab 會先聚焦 HOME，再向上跳到 ORBITAL。TASK 006 實作手機選單時需協調視覺與 DOM 順序，TASK 007 以 Tab、Shift+Tab 驗收選單開合時的焦點順序。
 
 ## Figma Local Variables 對照
 

@@ -19,9 +19,13 @@
   color: var(--color-text-accent);
 }
 
-.site-nav__link[aria-current="page"]::after {
+.site-nav__link::after {
   content: "";
   width: 36px;
   height: var(--border-width-focus);
+  background-color: transparent;
+}
+
+.site-nav__link[aria-current="page"]::after {
   background-color: var(--color-primary-300);
 }
