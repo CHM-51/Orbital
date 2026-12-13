@@ -137,7 +137,7 @@
 
 圖示集中於 assets/icons/。
 
-字體素材集中於 assets/fonts/。
+本機字體素材集中於 assets/fonts/。TASK 002-D 已批准全站透過 Google Fonts CDN 載入 Science Gothic（500、700）與 Noto Sans TC（400、500、700），使用 preconnect 與 display=swap，沿用既有字體變數及後備字體，無須下載本機字體。
 
 使用小寫英文及連字號命名，例如：
 

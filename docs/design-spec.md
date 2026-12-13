@@ -157,8 +157,9 @@
 
 ## 字體載入與斷行
 
-- 字體順序為 Science Gothic、Noto Sans TC、system-ui、sans-serif。`assets/fonts/` 尚無字體檔，未使用 `@font-face` 或 CDN。TASK 002-C 的本機 Edge 實測顯示，測試頁標題與內文分別使用系統的 Noto Sans TC Bold 與 Regular，未使用 Science Gothic。
-- 官方來源為 [Science Gothic](https://github.com/google/fonts/tree/main/ofl/sciencegothic)（設計字重 500、700）及 [Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc)（400、500、700）。兩者官方版本皆為 OFL 授權的可變 TTF，字重範圍 100–900。網頁優先使用可變 WOFF2，取得素材後核對實際格式、字重及隨附授權，再設定 `font-display: swap`。
+- TASK 002-D 已批准 Google Fonts CDN。各頁依首頁在本機 CSS 前預連線至 `fonts.googleapis.com` 與 `fonts.gstatic.com`（後者使用 `crossorigin`），透過 CSS2 API 載入並設定 `display=swap`。不需本機字體檔。
+- [Science Gothic](https://github.com/google/fonts/tree/main/ofl/sciencegothic) 依 Figma 英文樣式指定 `wght` 500、700，固定 `slnt` 0、`wdth` 100、`CTRS` 0。[Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc) 載入 400、500、700。兩者均採 OFL 授權。
+- 保留字體順序 Science Gothic、Noto Sans TC、system-ui、sans-serif。載入期間或 CDN 無法連線時依本機可用字體顯示。透過瀏覽器 Rendered Fonts 檢查各語系實際使用的字體。
 - 一般文字使用瀏覽器自然斷行。僅在個別元件出現長網址等無法自然換行的內容時，才局部設定特殊斷行。
 
 ## 暫定與缺少資訊
