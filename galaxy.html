@@ -51,24 +51,30 @@
           <img class="atlas__image" src="assets/images/galaxy/galaxy-atlas.webp"
                width="1585" height="992" fetchpriority="high" alt="螺旋星系航圖，上方為紫色黯霧星域，右側為金色琥珀星域，下方為紅色赤燼星域">
           <ul class="atlas__regions">
-            <li class="atlas__region atlas__region--umbra">
-              <img src="assets/icons/umbra-marker.svg" width="36" height="36" alt="">
-              <span>黯霧星系</span>
-              <span lang="en">NOVA-07</span>
+            <li>
+              <button type="button" class="atlas__region atlas__region--umbra" data-system-id="umbra" aria-pressed="true" disabled>
+                <img src="assets/icons/umbra-marker.svg" width="36" height="36" alt="">
+                <span>黯霧星系</span>
+                <span lang="en">NOVA-07</span>
+              </button>
             </li>
-            <li class="atlas__region atlas__region--amber">
-              <img src="assets/icons/amber-marker.svg" width="36" height="36" alt="">
-              <span>琥珀星系</span>
-              <span lang="en">VERAN</span>
+            <li>
+              <button type="button" class="atlas__region atlas__region--amber" data-system-id="amber" aria-pressed="false" disabled>
+                <img src="assets/icons/amber-marker.svg" width="36" height="36" alt="">
+                <span>琥珀星系</span>
+                <span lang="en">VERAN</span>
+              </button>
             </li>
-            <li class="atlas__region atlas__region--cinder">
-              <img src="assets/icons/cinder-marker.svg" width="36" height="36" alt="">
-              <span>赤燼星系</span>
-              <span lang="en">ELYSIA</span>
+            <li>
+              <button type="button" class="atlas__region atlas__region--cinder" data-system-id="cinder" aria-pressed="false" disabled>
+                <img src="assets/icons/cinder-marker.svg" width="36" height="36" alt="">
+                <span>赤燼星系</span>
+                <span lang="en">ELYSIA</span>
+              </button>
             </li>
           </ul>
         </div>
-        <p class="atlas__legend container">目前選取</p>
+        <p class="atlas__legend container" role="status">目前選取 <span>黯霧星系</span></p>
       </section>
 
       <section class="system-details" aria-labelledby="details-title">
@@ -79,7 +85,7 @@
           </div>
           <article class="system-panel">
             <div class="system-panel__media">
-              <img src="assets/images/planets/planet-nova-07.webp" alt="冰穹星 NOVA-07 的藍色海洋與白色雲層"
+              <img src="assets/images/planets/planet-nova-07.webp" alt="NOVA-07 的深藍海洋與冰白雲層"
                    width="1536" height="1024" loading="lazy" decoding="async">
             </div>
             <div class="system-panel__body">
@@ -91,16 +97,27 @@
               <dl class="system-panel__facts">
                 <div class="system-fact">
                   <dt>代表星球</dt>
-                  <dd lang="en">NOVA-07</dd>
+                  <dd data-system-code lang="en">NOVA-07</dd>
                 </div>
                 <div class="system-fact">
-                  <dt>觀測類型</dt>
-                  <dd>寒帶觀測區</dd>
+                  <dt>觀測環境</dt>
+                  <dd data-system-environment>冰冷海洋</dd>
                 </div>
               </dl>
-              <a class="btn btn--tech btn--primary" href="#system-index">
-                查看星系索引<span class="btn__icon system-panel__arrow" aria-hidden="true">↓</span>
-              </a>
+              <div class="system-panel__actions">
+                <a class="btn btn--tech btn--primary" href="planet-detail.html">
+                  <span data-primary-label>查看星球詳情</span><span class="btn__icon" aria-hidden="true"></span>
+                </a>
+                <a class="btn btn--tech btn--secondary" href="planets.html?planet=nova-07#archive-index">
+                  星球資料庫<span class="btn__icon" aria-hidden="true"></span>
+                </a>
+              </div>
+              <div class="system-panel__actions">
+                <a class="btn btn--tech btn--ghost" href="#system-index">
+                  查看星系索引<span class="btn__icon" aria-hidden="true"></span>
+                </a>
+                <p class="system-panel__availability">完整星球檔案已開放</p>
+              </div>
             </div>
           </article>
         </div>

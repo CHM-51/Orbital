@@ -61,13 +61,13 @@
 
 006-C 已實作。js/data/planets.js 匯出 planets（id、code、nameZh、systemId、type、image、alt、detailHref），js/data/systems.js 匯出 systems（id、nameEn、nameZh、description、planetId、environment）。兩者皆為純資料陣列，006-D 可用 systemId 和 planetId 對應詳情、代表星球與預篩目的地。只有 NOVA-07 有詳細頁，其餘 detailHref 為 null。
 
-初始化及重載時 URLSearchParams 讀取 planet，精確匹配小寫 ID nova-07、elysia、veran 時填入正式代號，類型為全部，結果一筆。未指定、空值或無效時顯示全部。保留 #archive-index 原生定位。使用者輸入後改用一般搜尋。修改類型或輸入非空文字不新增歷史，也不改原參數。清空輸入或按清除時以 replaceState 移除 planet，其他參數與 hash 保留。原生返回快取沿用該頁狀態，重新建立文件則依網址初始化。
+初始化及重載時 URLSearchParams 讀取 planet，精確匹配小寫 ID nova-07、elysia、veran 時填入正式代號，類型為全部，結果一筆。未指定、空值或無效時顯示全部。保留 #archive-index 原生定位。使用者輸入後改用一般搜尋。修改類型或輸入含非空白字元的文字不新增歷史，也不改原參數。006-D 修正後，清空輸入、僅輸入空白或按清除時以 replaceState 移除 planet，其他參數與 hash 保留。若寫入失敗，保留當下篩選結果並警告，重載仍依原網址。原生返回快取沿用該頁狀態，重新建立文件則依網址初始化。
 
 啟用既有搜尋與單選類型按鈕。input 即時更新查詢，首尾去空白、英文轉同一大小寫後，對代號、中文名、所屬星系中英文名稱任一欄做子字串比對。空字串匹配全部。結果須同時符合類型，全部不限制類型。以單一選取值更新 aria-pressed，隱藏不符卡片並同步可見筆數與禮貌播報。零筆顯示空結果及清除操作。清除同時恢復空查詢與全部，焦點回搜尋框。無有效網址參數時重新載入回三筆。#archive-preview 不參與計數或隱藏，保留 NOVA-07 完整檔案、返回索引及下潛路徑。
 
 ### D｜星系圖
 
-006-D 採 [GALAXY V2 完整頁 139:278](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-278) 與[三種詳情總覽 139:153](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-153)。統一使用「觀測環境」，選取時一併更新可用目的地。保留 #system-index，依賴 006-C 預篩。以下為核准規格，006-B 未實作。
+006-D 已實作 [GALAXY V2 完整頁 139:278](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-278) 與[三種詳情總覽 139:153](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-153)。main.js 動態載入 modules/galaxy.js。initGalaxy 依 data-system-id 查 systems.id，再用 planetId 查 planets.id，反查 systemId 一致後才啟用。detailHref 有值時顯示詳情主連結與資料庫次連結，否則主連結直達 006-C 預篩，次連結隱藏。觀測環境、開放提示與操作同步，保留 #system-index。
 
 |詳情狀態|觀測環境|目的地|
 |---|---|---|
@@ -141,6 +141,8 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 |C2|三個有效網址各一筆，重載保留預篩。空值、未知、無參數重載回三筆。清除保留其他參數與錨點，返回及前進後欄位、選取、筆數與卡片一致。|
 |C3|鍵盤操作類型、重選與清除。只有一項 pressed，隱藏卡片不可聚焦。中文組字不中斷，特殊符號按字面搜尋。模組失敗仍可瀏覽靜態卡片。|
 |D1|初始 UMBRA，以滑鼠及鍵盤輪選 CINDER、AMBER、UMBRA。每次唯一選中且文圖與代表星球一致。重選及未知 ID 不破壞前次畫面。|
+|D2|三態核對上表網址、環境、開放提示與索引。無詳細頁時 Tab 跳過次連結。狀態僅由圖例播報，選取不捲動至詳情。停用 JS 或匯入失敗時仍有 UMBRA 原生連結與全部索引卡。|
+|D3|各星球資料庫入口僅顯示對應一筆。全部類型下純空白恢復三筆，清除保留 ref 與 hash。模擬 replaceState 失敗時仍可操作，重載依未更新的網址預篩。|
 |E1a|三點各自點擊與鍵盤開啟，確認四態、44px 命中範圍、資訊正確、背景不可操作。不同捲動高度分別 Esc 及按鈕關閉，核對焦點與 scrollY。重開已觀測點不新增紀錄。窄版及放大時 HUD、透明圖與裝飾不擋點。|
 |E1b／F|只觀測不收藏，加入後跨頁核對 #collection，重載仍在。取消後回深潛仍已觀測且可再收藏，XP 不變。|
 |E2a|每次從空狀態直接進深潛，跑三站全部六種排列。每次 0→1→2→3，提示和本站按鈕一致，關閉不跳位。第二站重載後續做、連點末站、完成後重訪均只有一筆 300 XP。|

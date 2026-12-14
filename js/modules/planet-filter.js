@@ -61,13 +61,17 @@ export function initPlanetFilter() {
     const url = new URL(location.href);
     if (!url.searchParams.has("planet")) return;
     url.searchParams.delete("planet");
-    history.replaceState(history.state, "", url);
+    try {
+      history.replaceState(history.state, "", url);
+    } catch (error) {
+      console.warn("網址未更新，重新載入時可能再次套用預篩。", error);
+    }
   }
 
   search.addEventListener("input", () => {
     preset = null;
     render();
-    if (!search.value) removePresetParam();
+    if (!search.value.trim()) removePresetParam();
   });
   for (const button of buttons) {
     button.addEventListener("click", () => {

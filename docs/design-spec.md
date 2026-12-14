@@ -583,3 +583,24 @@ CSS 與 matchMedia 沿用 (max-width: 46rem)，預設 16px 時含 736px。手機
 23 組搜尋與類型案例通過。另測 Tab、Shift+Tab、Enter、Space、重複初始化、隱藏卡片焦點、清除回焦與模擬中文組字。三個有效 ID、空值、未知值、原生錨點、修改與重載、清除保留 ref 及 hash 通過。返回快取還原 amber 與 VERAN，前進可回詳細頁。六頁載入、五頁手機選單展開、預覽與返回索引、完整檔案及深潛入口正常。正常流程未見新增執行或請求錯誤。停用 JS 及模擬模組缺少匯出皆保留靜態卡片。
 
 未驗證實體中文輸入法、讀屏播報、實機觸控或跨瀏覽器。正式 RWD、搜尋字級 9cqi 上限與既有頁尾放大溢出仍留 TASK 007。
+
+## TASK 006-D｜GALAXY 星系切換與跨頁入口（2026-12-14）
+
+基準 5922528。透過 Figma MCP 唯讀核對 [V2 完整頁 139:278](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-278) 與[三態總覽 139:153](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=139-153)。V1 紀錄保留。139:296 航圖與 139:159、139:205、139:244 星球的 Figma imageHash 分別符合本機 galaxy-atlas、planet-nova-07、planet-elysia、planet-veran 原 PNG 的 SHA-1。網頁沿用既有 WebP、定位 SVG 與 Tech 圖示，無新下載。
+
+139:361 詳情區桌面高 704px，頂端留白 48px，面板起點 152px，底部 56px。面板 1200 × 496px，圖片欄 600px，保留漸層。右欄摘要至少兩行，兩列操作間距 20px，列內間距 16px。Tech 按鈕 184 × 48px，允許換行增高。三態第二列均為 Ghost「查看星系索引」至 #system-index 及開放提示。三張索引卡不變。
+
+|狀態|觀測環境|第一列操作|提示|
+|---|---|---|---|
+|139:154 UMBRA|冰冷海洋|查看星球詳情 → planet-detail.html，星球資料庫 → planets.html?planet=nova-07#archive-index|完整星球檔案已開放|
+|139:200 CINDER|熔岩裂谷|查看星球檔案 → planets.html?planet=elysia#archive-index|完整詳細頁尚未開放|
+|139:239 AMBER|金色高原|查看星球檔案 → planets.html?planet=veran#archive-index|完整詳細頁尚未開放|
+
+main.js 僅於 .galaxy 載入 galaxy.js。三個 button 的 data-system-id 為 umbra、amber、cinder，核對 DOM 及資料成功後解除 disabled，以 data-galaxy-ready 避免重複初始化。data-system-code、data-system-environment、data-primary-label 分別標記代號、環境和主按鈕文字。選取後更新 aria-pressed、圖示框線及名稱底線，僅圖例 role="status" 播報目前星系。焦點留在觸發點，不跳至詳情。圖示 36px 加四邊 4px 命中範圍，窄版圖下名稱同屬該按鈕。
+
+### 驗收與修正
+
+- 無頭 Chrome 158，本機 http://127.0.0.1:18763。1440、1280、1024、768、390、320px × 根字級 16／32px × 三態 × 一般／forced-colors，共 72 組。初測 1024、1280 標題容器攔截黯霧點，調整對齊並讓指標穿透非互動覆層。另補回底部 8px。回測按鈕與圖示各九點命中、標題與圖例邊界、主內容及面板寬度，未見遮擋或水平溢出。1440／16 三態面板均為 1200 × 496，區塊高 704。
+- 滑鼠雙向輪選、重選、無效 ID、重複初始化、Hover、Tab、Shift+Tab、Enter、Space、可見焦點、隱藏 Secondary 跳過、圖文與 alt、圖片解碼、狀態及目的地通過。A–F 實測可達詳細頁與深潛、三種單筆預篩、完整檔案、三態索引及清除。返回快取保留 CINDER，前進回 ELYSIA，重載航圖回 UMBRA。
+- 006-C P2 實測 planets.html?planet=elysia&ref=galaxy#archive-index 輸入純空白後剩 ?ref=galaxy#archive-index，全部類型下三筆，重載仍三筆。模擬 replaceState 拋錯時可繼續搜尋、篩選與清除，顯示警告於 Console，網址仍含 planet，重載再次顯示 ELYSIA 一筆。
+- 六頁載入、五頁手機導覽展開、PLANETS 搜尋與篩選正常。停用 JS 或模擬模組缺少匯出時保留預設詳情、三個原生目的地與三卡，模組失敗時手機導覽仍可用。正常流程未見新增執行例外或請求失敗。未做實機觸控、讀屏、跨瀏覽器、逐像素比對、複製網址或開新分頁測試。TASK 007 續驗窄版定位辨識與放大排版。
