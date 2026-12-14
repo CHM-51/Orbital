@@ -1,6 +1,7 @@
 import { species } from "../data/species.js";
 import { stations, iceEcho } from "../data/missions.js";
-import { dispatch, getSnapshot, subscribe } from "../core/exploration.js";
+import { getSession } from "../core/exploration-session.js";
+import { bindStorageStatus, canWrite } from "./storage-status.js";
 
 export function initDeepDive() {
   const page = document.querySelector(".dive-page");
@@ -43,6 +44,7 @@ export function initDeepDive() {
     english: dialog.querySelector("[data-name-en]"),
     habitat: dialog.querySelector("[data-habitat]"),
     description: dialog.querySelector("[data-description]"),
+    observation: dialog.querySelector("[data-observation]"),
     image: dialog.querySelector("img"),
     favoriteLabel: favorite?.querySelector("span"),
   };
@@ -62,16 +64,30 @@ export function initDeepDive() {
 
   let active = null;
   let sampling = null;
+  let samplePending = false;
+  const session = getSession();
+  bindStorageStatus(page.querySelector("[data-storage]"), session);
+  bindStorageStatus(dialog.querySelector("[data-storage]"), session, async () => {
+    if (typeof active?.retrySelected === "boolean") await setFavorite(active.retrySelected);
+    else await observe();
+  });
 
-  function renderSamples({ sampledStationIds }) {
+  function renderSamples(snapshot, status) {
+    const sampledStationIds = snapshot?.sampledStationIds ?? [];
+    progress.hidden = !snapshot;
     progress.max = iceEcho.stationIds.length;
     progress.value = sampledStationIds.length;
-    progressLabel.textContent = `聲紋採樣進度　${progress.value} / ${progress.max}`;
+    progressLabel.textContent = snapshot ? `聲紋採樣進度　${progress.value} / ${progress.max}` : "採樣進度尚未載入";
+    if (sampling && !sampledStationIds.includes(sampling.id)) prompt.close();
     for (const control of controls) {
       const done = sampledStationIds.includes(control.station.id);
-      control.button.disabled = done;
+      if ((done || !canWrite(status)) && document.activeElement === control.button) {
+        control.heading.focus({ preventScroll: true });
+      }
+      control.button.disabled = done || !canWrite(status);
+      control.feedback.textContent = "";
       control.label.textContent = done ? "已完成採樣" : "採集聲紋";
-      control.status.textContent = done ? "已採樣" : "尚未採樣";
+      control.status.textContent = !snapshot ? "尚未載入" : done ? "已採樣" : "尚未採樣";
       control.status.toggleAttribute("data-complete", done);
     }
   }
@@ -83,13 +99,16 @@ export function initDeepDive() {
     sampling = null;
   }
 
-  function sample({ station, heading, feedback }) {
-    if (active || sampling || dialog.open || prompt.open) return;
+  async function sample({ station, heading, feedback }) {
+    if (active || sampling || samplePending || dialog.open || prompt.open) return;
+    samplePending = true;
     const scrollY = window.scrollY;
-    const result = dispatch({ type: "sampleStation", stationId: station.id });
+    const result = await session.dispatch({ type: "sampleStation", stationId: station.id });
+    samplePending = false;
+    if (result.status === "storage-error") feedback.textContent = "本次操作尚未儲存，請重試。";
     if (result.status !== "updated") return;
 
-    sampling = { heading, scrollY };
+    sampling = { heading, scrollY, id: station.id };
     const { sampledStationIds, rewards } = result.snapshot;
     const reward = rewards[result.newRewardIds[0]];
     const complete = Boolean(reward);
@@ -120,24 +139,33 @@ export function initDeepDive() {
     }
   }
 
-  function render(snapshot) {
-    renderSamples(snapshot);
+  function render(snapshot, status) {
+    renderSamples(snapshot, status);
     for (const [id, { button, item }] of targets) {
-      const observed = snapshot.observedSpeciesIds.includes(id);
+      const observed = snapshot?.observedSpeciesIds.includes(id) ?? false;
       button.toggleAttribute("data-observed", observed);
       button.setAttribute("aria-label", `觀測${item.nameZh}${observed ? "，已觀測" : ""}`);
     }
     if (!active) return;
-    const selected = snapshot.favoriteSpeciesIds.includes(active.item.id);
+    if (status === "reset" || status === "missing") delete active.retrySelected;
+    fields.observation.textContent = snapshot?.observedSpeciesIds.includes(active.item.id) ? "已辨識" : "尚未記錄";
+    const selected = snapshot?.favoriteSpeciesIds.includes(active.item.id) ?? false;
+    if (!canWrite(status) && document.activeElement === favorite) closeButtons[1].focus();
+    favorite.disabled = !canWrite(status);
     favorite.setAttribute("aria-pressed", String(selected));
     favorite.classList.toggle("btn--primary", !selected);
     favorite.classList.toggle("btn--ghost", selected);
-    fields.favoriteLabel.textContent = selected ? "已收藏・取消" : "加入收藏";
+    fields.favoriteLabel.textContent = !snapshot ? "收藏尚未載入" : selected ? "已收藏・取消" : "加入收藏";
   }
 
-  function openSpecies(button) {
+  async function observe() {
+    if (!active || !dialog.open) return;
+    await session.dispatch({ type: "observeSpecies", speciesId: active.item.id });
+  }
+
+  async function openSpecies(button) {
     const target = targets.get(button.dataset.speciesId);
-    if (target?.button !== button || dialog.open || active || sampling || prompt.open) return;
+    if (target?.button !== button || dialog.open || active || sampling || samplePending || prompt.open) return;
     const { item } = target;
     const scrollY = window.scrollY;
     fields.name.textContent = item.nameZh;
@@ -155,9 +183,8 @@ export function initDeepDive() {
     if (!dialog.open) return;
     active = { ...target, scrollY };
     dialog.scrollTop = 0;
-    dispatch({ type: "observeSpecies", speciesId: item.id });
-    // 重開已觀測生物時不會產生新事件，仍要同步該生物的收藏狀態。
-    render(getSnapshot());
+    render(session.getSnapshot(), storageStatus);
+    await observe();
   }
 
   for (const control of controls) {
@@ -168,13 +195,19 @@ export function initDeepDive() {
   for (const button of hotspots) {
     button.addEventListener("click", () => openSpecies(button));
   }
-  favorite.addEventListener("click", () => {
-    if (!active || !dialog.open) return;
-    dispatch({
-      type: "setFavorite",
-      speciesId: active.item.id,
-      selected: favorite.getAttribute("aria-pressed") !== "true",
+  async function setFavorite(selected) {
+    if (!active || !dialog.open || active.pending) return;
+    const target = active;
+    target.pending = true;
+    const result = await session.dispatch({
+      type: "setFavorite", speciesId: target.item.id, selected,
     });
+    target.pending = false;
+    target.retrySelected = result.status === "storage-error" ? selected : undefined;
+  }
+
+  favorite.addEventListener("click", async () => {
+    await setFavorite(favorite.getAttribute("aria-pressed") !== "true");
   });
   for (const button of closeButtons) {
     button.addEventListener("click", () => dialog.close());
@@ -191,8 +224,11 @@ export function initDeepDive() {
     page.style.setProperty("--dive-offset", `${header.offsetHeight}px`);
   });
   observer.observe(header);
-  subscribe(render);
-  render(getSnapshot());
+  let storageStatus;
+  session.subscribe((snapshot, status) => {
+    storageStatus = status;
+    render(snapshot, status);
+  });
   page.setAttribute("data-dive-ready", "");
   for (const button of hotspots) button.disabled = false;
 }

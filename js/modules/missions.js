@@ -1,6 +1,9 @@
 import { missions, iceEcho, dailyFile, rewardKey } from "../data/missions.js";
 import { planets } from "../data/planets.js";
-import { getSnapshot, subscribe, localDate } from "../core/exploration.js";
+import { species } from "../data/species.js";
+import { getSession } from "../core/exploration-session.js";
+import { bindStorageStatus, canWrite } from "./storage-status.js";
+import { localDate } from "../core/exploration.js";
 import { deriveProgress, levels } from "../core/progress.js";
 
 const formatXp = (value) => value.toLocaleString("en-US");
@@ -66,6 +69,95 @@ function historyRow(record) {
   return row;
 }
 
+function setupCollection(page, session) {
+  const list = page.querySelector(".collection__items");
+  const empty = page.querySelector(".collection__empty");
+  const template = page.querySelector("#collection-card");
+  const notice = page.querySelector("[data-collection-result]");
+  const pending = new Set();
+
+  function card(id) {
+    const item = species.find((entry) => entry.id === id);
+    const node = template.content.firstElementChild.cloneNode(true);
+    const image = node.querySelector("img");
+    image.src = item.image;
+    image.alt = item.alt;
+    node.querySelector(".section-title__label").textContent = item.nameEn;
+    node.querySelector("h3").textContent = item.nameZh;
+    node.querySelector(".collection__habitat").textContent = `NOVA-07 · ${item.habitat}`;
+    const button = node.querySelector("button");
+    button.dataset.remove = id;
+    button.setAttribute("aria-label", `取消收藏${item.nameZh}`);
+    button.addEventListener("click", async () => {
+      if (pending.has(id)) return;
+      pending.add(id);
+      const result = await session.dispatch({ type: "setFavorite", speciesId: id, selected: false });
+      pending.delete(id);
+      if (result.status === "storage-error") notice.textContent = "本次操作尚未儲存，請重試。";
+    });
+    return node;
+  }
+
+  session.subscribe((snapshot, status) => {
+    if (!snapshot) return;
+    const ids = snapshot.favoriteSpeciesIds;
+    const buttons = [...list.querySelectorAll("button")];
+    const index = buttons.indexOf(document.activeElement);
+    const focused = buttons[index]?.dataset.remove;
+    empty.hidden = ids.length !== 0;
+    notice.textContent = "";
+    if (ids.length !== buttons.length || ids.some((id, i) => id !== buttons[i].dataset.remove)) {
+      list.replaceChildren(...ids.map(card));
+    }
+    const current = [...list.querySelectorAll("button")];
+    for (const button of current) button.disabled = !canWrite(status);
+    if (focused && document.activeElement !== buttons[index]) {
+      const next = current.find((button) => button.dataset.remove === focused)
+        ?? current[Math.min(index, current.length - 1)] ?? empty.querySelector("a");
+      if (next.disabled) page.querySelector("[data-storage] p").focus();
+      else next.focus();
+    }
+  });
+}
+
+function setupReset(page, session) {
+  const trigger = page.querySelector("[data-reset]");
+  const dialog = page.querySelector(".reset-dialog");
+  const cancel = dialog.querySelector("[data-cancel]");
+  const confirm = dialog.querySelector("[data-confirm]");
+  const error = dialog.querySelector("[role=status]");
+  const notice = page.querySelector("[data-reset-result]");
+  if (!dialog.showModal) return;
+  trigger.hidden = false;
+  trigger.addEventListener("click", () => {
+    error.textContent = "";
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  cancel.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (trigger.disabled) page.querySelector("[data-storage] p").focus();
+    else trigger.focus({ preventScroll: true });
+  });
+  dialog.addEventListener("cancel", (event) => {
+    if (confirm.disabled) event.preventDefault();
+  });
+  confirm.addEventListener("click", async () => {
+    confirm.disabled = cancel.disabled = true;
+    const result = await session.reset();
+    confirm.disabled = cancel.disabled = false;
+    if (result.status === "updated") dialog.close();
+    else {
+      error.textContent = "未執行重置，請確認儲存狀態後重試。";
+      cancel.focus();
+    }
+  });
+  session.subscribe((snapshot, status) => {
+    trigger.disabled = status === "no-locks" || status === "unavailable";
+    notice.textContent = status === "reset" ? "探索紀錄已重置。" : "";
+  });
+}
+
 export function initMissions() {
   const page = document.querySelector(".missions");
   if (!page || page.hasAttribute("data-missions-ready")) return;
@@ -95,11 +187,26 @@ export function initMissions() {
     badge: card.querySelector(".badge"),
     record: card.querySelector(".achievement__record"),
   }));
-  const ids = Object.keys(deriveProgress(getSnapshot()).achievements);
+  const ids = ["first-contact", "deep-echo", "three-worlds"];
   if (!counter || cards.length !== ids.length || cards.some((card) => !card.badge || !card.record)) return;
   if (!ids.every((id) => cards.some((card) => card.id === id))) return;
 
+  const session = getSession();
+  bindStorageStatus(page.querySelector("[data-storage]"), session);
+  setupReset(page, session);
+  setupCollection(page, session);
+
   function render(snapshot) {
+    if (!snapshot) {
+      for (const field of [badge, count, daily, fields.title, fields.summary, fields.total,
+        fields.next, fields.current, counter, empty, ...cards.flatMap((card) => [card.badge, card.record])]) {
+        field.textContent = "尚未載入";
+      }
+      fields.bar.hidden = true;
+      for (const rank of ranks) rank.removeAttribute("aria-current");
+      return;
+    }
+    fields.bar.hidden = false;
     const { sampledStationIds, rewards } = snapshot;
     const progress = deriveProgress(snapshot);
     renderProfile(fields, ranks, progress);
@@ -110,13 +217,11 @@ export function initMissions() {
     count.textContent = `進度　${done} / ${total}`;
     const visited = Object.hasOwn(rewards, rewardKey(dailyFile, localDate()));
     daily.textContent = `今日進度　${visited ? 1 : 0} / 1`;
-    const records = Object.values(rewards).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+    const records = Object.values(rewards).sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
     empty.hidden = records.length > 0;
     list.replaceChildren(...records.map(historyRow));
   }
 
-  subscribe(render);
-  window.addEventListener("pageshow", () => render(getSnapshot()));
-  render(getSnapshot());
+  session.subscribe(render);
   page.setAttribute("data-missions-ready", "");
 }

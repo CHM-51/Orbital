@@ -39,6 +39,7 @@
         </div>
       </div>
     </header>
+    <div class="container" data-storage></div>
     <main class="dive">
       <div class="dive__water">
         <img class="dive__rift" src="assets/images/deep-dive/ice-rift.webp"
@@ -137,7 +138,7 @@
       <p id="sample-summary"></p>
       <strong class="sample-dialog__xp" lang="en" hidden></strong>
       <p id="sample-unlock" hidden></p>
-      <p class="sample-dialog__notice" hidden>獎勵僅記於本頁，重新載入會清空，尚未同步至探索紀錄。</p>
+      <p class="sample-dialog__notice" hidden>探索紀錄已儲存於此瀏覽器。</p>
       <div class="sample-dialog__actions">
         <button type="button" class="btn btn--tech btn--primary" autofocus>繼續探索<span class="btn__icon" aria-hidden="true"></span></button>
         <a class="btn btn--tech btn--ghost" href="missions.html#history" hidden>查看探索紀錄<span class="btn__icon" aria-hidden="true"></span></a>
@@ -158,8 +159,9 @@
         <div class="species-dialog__info">
           <p class="section-title__label" lang="en" data-name-en></p>
           <h2 class="section-title__heading" id="species-name"></h2>
-          <p>星球｜<span lang="en">NOVA-07</span><br>棲地｜<span data-habitat></span><br>觀測狀態｜已辨識</p>
+          <p>星球｜<span lang="en">NOVA-07</span><br>棲地｜<span data-habitat></span><br>觀測狀態｜<span data-observation>尚未記錄</span></p>
           <p class="section-title__description" data-description></p>
+          <div data-storage></div>
           <div class="species-dialog__actions">
             <button type="button" class="btn btn--tech btn--primary" data-favorite aria-pressed="false">
               <span>加入收藏</span><span class="btn__icon" aria-hidden="true"></span>

@@ -10,6 +10,13 @@
 }
 
 /* 29:116 軌道視圖 */
+.orbit [data-storage] {
+  margin-top: var(--space-16);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+.orbit [data-storage] [hidden] { display: none; }
+
 .orbit {
   position: relative;
   isolation: isolate;

@@ -31,7 +31,7 @@
 |006-E1|modules/deep-dive.js、data/species.js、core/exploration.js|已完成三個定位點、dialog、收藏操作、HUD 與記憶體中的觀測及收藏集合。|
 |006-E2|core/exploration.js、data/missions.js、modules/missions.js|統一狀態轉移、站點、任務與獎勵。deep-dive 送採樣事件，main 在正式詳細頁送造訪事件，missions 顯示任務與歷史。|
 |006-E3|core/progress.js、modules/missions.js|純函式推導 XP、等級、進度與成就，回填 #profile、#achievements 及完成提示。|
-|006-F|core/storage.js、modules/missions.js|接入版本化保存、復原、同步、重置及 #collection。重跑跨文件與跨日驗收。|
+|006-F|core/storage.js、core/exploration-session.js、modules/storage-status.js、modules/missions.js|已接入版本化保存、復原、同步、重置與 #collection。|
 
 入口組裝資料、狀態及儲存介面並傳給頁面。頁面只送出意圖與讀取快照，不互相匯入。核心可讀靜態資料，不引用 DOM 或頁面模組。storage 只做讀寫與驗證，不發獎。資料檔靠 ID 關聯，不互相初始化。E2／E3 先以記憶體和測試快照驗證規則，跨頁及重載保證到 F 才完整。
 
@@ -81,9 +81,9 @@
 
 006-E1 已實作。main.js 僅於 .dive-page 動態匯入 deep-dive.js。initDeepDive 驗證三個唯一 ID、站點、圖檔、視窗欄位、兩個關閉操作、收藏與進度元件後啟用。data-dive-ready 防止重複綁定。species.js 匯出 species 陣列，欄位為 id、nameZh、nameEn、planetId、stationId、habitat、description、image、alt。stationId 用於現場定位，habitat 顯示完整棲地。實際使用 sail-algae.png、veil-ray.png、vent-colony.png，居住範圍及文案與詳細頁圖鑑一致。
 
-core/exploration.js 僅管理兩個私有 Set。getSnapshot() 回傳凍結物件與唯讀陣列 observedSpeciesIds、favoriteSpeciesIds。dispatch(action) 接受 type 為 observeSpecies 或 setFavorite 的物件，兩者均帶 speciesId，後者另帶布林 selected。非法 ID、非布林收藏值與重複操作不更新。subscribe(listener) 回傳取消訂閱函式，僅在資料變動後通知。重開視窗時另讀快照。E1 不回傳任務結果、不寫入本機儲存，重新載入即清空。
+E1 最初使用兩個記憶體集合。正式版透過第 6 節的 session 送 observeSpecies 和 setFavorite，兩者帶 speciesId，後者另帶布林 selected。重開視窗時讀取快照，重載保留成功保存的兩個集合。
 
-E1 的停用採樣與固定 0/3 已由 E2 接替。006-E3 再推導 XP、等級與成就。006-F 才接入持久化與 MISSIONS 收藏。未來若核准動畫，移動 .dive-species 整個容器，維持圖像、名稱與按鈕同步。動畫及捲動均不可觸發觀測。
+E1 的停用採樣與固定 0/3 已由 E2 接替。006-E3 再推導 XP、等級與成就。006-F 已接入持久化與 MISSIONS 收藏。未來若核准動畫，移動 .dive-species 整個容器，維持圖像、名稱與按鈕同步。動畫及捲動均不可觸發觀測。
 
 每個生物透明圖與按鈕共用定位容器，縮放及換欄時一同移動。每種一個可操作點，遠近裝飾不重複建點。非操作圖層不攔截指標，HUD 留在頂列，捲動定位與鍵盤聚焦預留實際頂列高度。可雙向自然捲動，三站錨點始終有效。
 
@@ -95,7 +95,7 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 
 ### E2｜採樣與每日事件
 
-已實作於 js/data/missions.js、js/core/exploration.js、js/modules/deep-dive.js、js/modules/missions.js 與 js/main.js。以下為 E2 實際介面，取代 E1 兩個 Set 的內部實作。第 6 節的持久化仍是 F 規劃。
+已實作於 js/data/missions.js、js/core/exploration.js、js/modules/deep-dive.js、js/modules/missions.js 與 js/main.js。以下為 E2 實際介面，取代 E1 兩個 Set 的內部實作。正式瀏覽器提交方式見第 6 節。
 
 |id|title|targetId|availability|repeat|rewardXp|stationIds|
 |---|---|---|---|---|---:|---|
@@ -106,11 +106,11 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 
 stations 提供 id、name、depth（公尺）。surface 冰潮裂谷 0、drift 浮光帶 280、vents 玄煙熱泉群 1420。任務由事件推導，沒有直接完成任務或指定 XP 的操作。
 
-1. createExploration({ initial, now }) 可注入已驗證初始快照和測試時鐘。正式文件各自建立空實例。getSnapshot() 回傳 version 1、observedSpeciesIds、favoriteSpeciesIds、sampledStationIds 及 rewards。快照、陣列、獎勵表與每筆紀錄皆凍結。未保存彙總數字。
+1. createExploration({ initial, now }) 可注入已驗證初始快照和測試時鐘。純記憶體工廠供測試及計算交易候選值。getSnapshot() 回傳 version 1、observedSpeciesIds、favoriteSpeciesIds、sampledStationIds、firstSample 及 rewards。快照、陣列、獎勵表與每筆紀錄皆凍結。未保存彙總數字。
 2. dispatch(action) 保留 observeSpecies、setFavorite，新增 sampleStation（stationId）與 visitDetail（planetId）。回傳 status、reason、snapshot、newRewardIds。updated 才發布一次新快照，unchanged 表示合法重送，rejected 表示非法事件、型別、ID 或不支援的任務。訂閱與讀取不發獎。
 3. commit(changes, mission) 在發布前合併事件與唯一獎勵。mission:ice-echo 及 daily:daily-file:YYYY-MM-DD 各自只寫一次。每筆含 missionId、targetId、localDate、completedAt（ISO 時刻）與 xp。localDate 使用事件當下本機 getFullYear、getMonth 加一及 getDate，月日補零。只有正式檔名、data-planet-id 與詳細頁主標題均符合時才由入口判定，返回快取 pageshow.persisted 時重判。未以日期計時器或錨點觸發。
 4. 視窗只回應當次 updated。第三站由 newRewardIds 判斷並直接合併完成提示，重繪不再開窗。完成後回焦本站標題，觀測仍回生物按鈕。MISSIONS 從 sampledStationIds 推導尚未開始、進行中及已完成，從當日鍵推導每日進度，僅以 rewards 按 completedAt 降序顯示歷史。未開放調查固定 0/2、0/3。
-5. E3 從有效獎勵推導總 XP、等級與成就。F 在初始值注入前驗證儲存內容，於 commit 發布前接入寫入及 storage-error。E2 不使用跨文件傳輸或瀏覽器儲存。以下防重規則目前僅在同一實例內有效，跨文件與重新載入須待 F。
+5. E3 從有效獎勵推導總 XP、等級與成就。F 已處理 E2 跨文件每日防重、重載續做及完成視窗連往空歷史的限制。以下規則適用同來源的正式文件。
 
 - sampleStation 僅接受三個有效站 ID。新站加入 sampledStationIds，進度取不重複站數，HUD、站點狀態、任務卡同步。按鈕由「採集聲紋」改為「已完成採樣」並阻止再提交。每次成功提示本站名稱與實際 n/3，關閉後維持捲動位置與合理焦點。若原按鈕已無法聚焦，回本站標題。提示不得互相堆疊。
 - 首次集滿三個不同站，同一更新中寫入最後一站與 ice-echo 完成紀錄，自動 +300 XP，呈現 3/3、任務完成與深淵回聲條件達成。無須依序、觀測、收藏或額外領取。重按不得再給獎。另兩項調查顯示暫未開放，核心亦拒絕發獎。
@@ -118,7 +118,7 @@ stations 提供 id、name、depth（公尺）。surface 冰潮裂谷 0、drift �
 
 ## 5. E3｜XP、等級與成就
 
-006-E3 已實作。使用者核准「初次接觸」以首次成功聲紋採樣為準，觸發條件及日期來源已結案。此節取代 E1、E2 的暫定進度及徽章示意規則。COLLECTION 仍為示意，資料只存在目前 HTML 文件。
+006-E3 已實作。使用者核准「初次接觸」以首次成功聲紋採樣為準，觸發條件及日期來源已結案。此節取代 E1、E2 的暫定進度及徽章示意規則。F 已接入實際收藏，重載依保存的事實重新推導進度。
 
 - js/core/exploration.js 在第一個合法 sampleStation 事件只取一次 now()，同次提交 sampledStationIds 與 firstSample。後續站點、重送、觀測及收藏皆保留原始事實。freezeSnapshot 複製並凍結 firstSample，維持 version 1。沒有既存持久化資料或遷移。
 - js/core/progress.js 是純計算模組。deriveProgress 從已開放且符合任務鍵、目標及 XP 的唯一 rewards 加總，筆數即已完成任務數，含不同本機日期的每日任務。rewardKey 移至 js/data/missions.js 供提交與計算共用。三站只算一次調查，單站、觀測、收藏及徽章皆不給額外 XP。
@@ -145,25 +145,34 @@ stations 提供 id、name、depth（公尺）。surface 冰潮裂谷 0、drift �
 
 ## 6. F｜Local Storage 合約
 
-規劃同一 HTTP origin 下的單一鍵 `orbital.exploration`，以 JSON 保存一份完整快照。僅 storage 存取 localStorage。首次缺鍵使用以下空值。
+同一 HTTP origin 下的單一鍵 `orbital.exploration`，以 JSON 保存一份完整快照。僅 storage 存取 localStorage。首次缺鍵使用以下空值。
 
 |欄位|型別與約束|
 |---|---|
 |version|整數 1，獨立於設計版本。|
 |sampledStationIds|有效站點 ID 字串陣列，預設空、無重複。|
-|firstSample|零站必為 null。有採樣時必為 { stationId, localDate, completedAt }，站點須在 sampledStationIds 內，本機日期為有效 YYYY-MM-DD，時刻為有效 ISO UTC 字串。|
+|firstSample|零站必為 null。有採樣時必為 { stationId, localDate, completedAt }，站點須等於 sampledStationIds[0]，本機日期為有效 YYYY-MM-DD，時刻為有效 ISO UTC 字串。|
 |observedSpeciesIds|已觀測生物 ID 陣列，預設空、無重複。|
 |favoriteSpeciesIds|主動收藏生物 ID 陣列，預設空、無重複。|
 |rewards|預設空的紀錄表，以 rewardId 為唯一鍵。每筆有 missionId、targetId、localDate、completedAt（ISO 時刻）、xp（正整數）。|
 
 調查鍵固定為 `mission:ice-echo`，每日鍵如 `daily:daily-file:2026-12-14`。兩者 targetId 均為 nova-07。rewards 同時保存任務完成事實、每日領獎與探索歷史。#history 依完成時刻新到舊呈現本機完成日、任務、目標及 XP。只存一筆事實，不另存 XP 總額、等級、成就旗標、完成計數或歷史副本。重複鍵不追加。已領日期即使時鐘回撥也不得再領。
 
-F 驗證首次採樣時間原則上不得晚於三站完成時間。若本機時鐘回撥造成逆序，保留原日期與 ISO 時刻，標示時間衝突並暫停自動回填，待確認後再處理。不得交換、覆寫或推測事件時間，也不得自動重發獎勵。E3 記憶體依事件提交順序保留首次事實。
+E3 Review P2-01 已處理。首次採樣晚於任務完成時刻仍可載入，以採樣陣列順序、合法站點和唯一獎勵判定。保留原始時刻，不交換、不補獎。localDate 按日曆往返檢查年月日及閏年，completedAt 接受 YYYY-MM-DDTHH:mm:ssZ 或附一至三位小數的 UTC 時刻，分別驗證，不要求兩者同日。歷史依實際時刻降序，同時刻維持獎勵表列舉順序。
+
+只接受上述六欄及各紀錄列出的欄位，根物件、首次紀錄與獎勵表皆須為普通物件。未知欄位整份判 invalid，保留原文。站點限 surface、drift、vents，生物限 prism-sail-algae、echo-veil-ray、bellpulse-colony，各陣列不得重複。收藏不推補觀測。每日鍵末段等於 localDate，固定 100 XP。三站全滿必須有唯一 300 XP 的 ice-echo，未滿不得有該獎勵，拒絕其餘任務與不一致紀錄。
 
 1. 載入及 pageshow 時先重新讀取，檢查 JSON、版本、欄位型別、ID 白名單、日曆日期、時刻、鍵與任務對應、XP 固定金額及三站與調查獎勵一致性。不可用任意文字渲染 HTML。缺鍵與讀取失敗須區別。
 2. 舊版只經已定義遷移並驗證後更新。無遷移、未知新版、損壞或不一致時保留原值，顯示無法載入，禁止以空白資料覆寫或自動補獎。提供重試及明確確認的重置。
-3. 寫入前重讀最新有效快照再判重，以單次寫入提交整份變更。寫入中防連點。失敗時保留上次成功狀態，顯示未保存及重試途徑，不宣告成功或重複累加。讀取被拒時基本導覽與生物資訊仍可用，提示無法記錄。其他分頁的 storage 事件只重讀與重繪。多分頁同時寫入仍可能互相覆蓋，F 需驗證並處理衝突，單鍵寫入不保證跨分頁互斥。
-4. 重置前說明會清除採樣、觀測、收藏、歷史及獎勵。取消完全不變，確認才移除本專案鍵並通知各畫面，失敗不可顯示已清空。不得清除整個 origin。保存範圍限目前瀏覽器與來源，使用者清除資料後無遠端復原。
+3. getSession() 每文件僅一個正式實例。getSnapshot() 回傳最後有效凍結快照，尚無有效值時為 null。subscribe(listener) 立即及後續提供快照和狀態。正式 dispatch(action) 和 reset() 均回傳 Promise，結果含 status、reason、snapshot、newRewardIds、newAchievementIds。updated、unchanged、rejected 之外，storage-error 保留上次確認值並回傳兩個空清單。僅當次提交成功才顯示完成提示。
+4. 重置前說明會清除採樣、觀測、收藏、歷史及獎勵。取消完全不變，確認才移除本專案鍵並通知各畫面，失敗不可顯示已清空。不得清除整個 origin。保存範圍限目前瀏覽器與來源，使用者清除資料後無遠端復原。 確認後可重新領取當日任務，其他分頁只回填，不送造訪。
+
+### 交易順序與限制
+
+- storage.js 唯一接觸 localStorage，可注入取得介面的函式。read 分 missing、valid、invalid、unsupported-version、unavailable。只有缺鍵採空快照。save 先驗證再單次 setItem，remove 只移除專案鍵。損壞或未知版本只能由使用者明確確認重置，拒讀時不移除。
+- Web Locks 排他鎖 `orbital.exploration.write` 依取得順序處理。鎖內重讀驗證、用純核心判斷及計算候選、保存後發布，再釋放。重置使用同鎖。提交前記住當前世代與是否有鍵，重置或偵測清除會遞增世代。排隊事件遇世代變更、原有鍵消失，或原本只會增加的觀測、站序、首次時刻或獎勵已被移除或取代則重讀並回 rejected/stale，不重放。沒有鎖時保留閱讀，停用寫入及重置。
+- 初始化、pageshow、回到前景以及同儲存區的專案鍵或 key=null 事件重讀實值，不拿事件內容回填。單純同步不發獎、不重播。僅正式詳細頁初始化、pageshow.persisted 或失敗後手動重試核對資格與當日鍵。提示區可重讀，失敗的採樣或取消收藏可再按原操作，重置需重新確認。
+- 僅保障同來源、同瀏覽器且遵守相同鎖協議的寫入。無遠端備份、防作弊或跨裝置同步。外部修改、清除後立即重建相同內容且通知尚未送達等情況，單一 v1 快照無法證明事件世代。
 
 ## 7. 後續驗收矩陣
 
@@ -179,18 +188,18 @@ F 驗證首次採樣時間原則上不得晚於三站完成時間。若本機時
 |D2|三態核對上表網址、環境、開放提示與索引。無詳細頁時 Tab 跳過次連結。狀態僅由圖例播報，選取不捲動至詳情。停用 JS 或匯入失敗時仍有 UMBRA 原生連結與全部索引卡。|
 |D3|各星球資料庫入口僅顯示對應一筆。全部類型下純空白恢復三筆，清除保留 ref 與 hash。模擬 replaceState 失敗時仍可操作，重載依未更新的網址預篩。|
 |E1a|三點各自點擊與鍵盤開啟，確認觀測前後三種外觀一致、44px 命中範圍、資訊正確、背景不可操作。不同捲動高度分別 Esc 及按鈕關閉，核對焦點與 scrollY。重開已觀測點不新增紀錄。窄版及放大時 HUD、透明圖與裝飾不擋點。|
-|E1b|觀測不自動收藏。三種生物分別加入、重開、取消、重送相同 selected，觀測不受影響。重載兩集合歸零，採樣始終 0/3。模擬 showModal 失敗不得記錄觀測或殘留捲動鎖。|
-|F 收藏|接入保存後才驗收跨頁 #collection 及重載保留。取消後回深潛仍已觀測且可再收藏，XP 不變。|
+|E1b|觀測不自動收藏。三種生物分別加入、重開、取消、重送相同 selected，觀測不受影響。重載保留觀測、收藏與實際採樣進度。模擬 showModal 失敗不得記錄觀測或殘留捲動鎖。|
+|F 收藏|驗收跨頁 #collection 及重載保留。取消後回深潛仍已觀測且可再收藏，XP 不變。|
 |E2a|每次從空狀態直接進深潛，跑三站全部六種排列。每次 0→1→2→3，提示和本站按鈕一致，關閉不跳位。連點末站只有一筆 300 XP。|
 |F 續做|第二站重載後續做、完成後重訪只有一筆 300 XP。跨文件每日限領、跨頁歷史與多分頁同步另驗。|
 |E2b|同日造訪詳細頁兩次只得 100，當日完成三站合計 400。模擬本機 23:59 與次日 00:01 再訪，合計 500，回撥已領日期不再給。兩個停用調查從 UI 或直接送事件皆不得獲獎。|
-|E3|以純函式測試輸入 0、各門檻前一點／當點／後一點及超過 1,800。例 499 為 LV.02 的 299/300，500 為 LV.03 的 0/500，580 為 80/500，1,801 仍 LV.05。任一首站解鎖初次接觸，第二站無通知，第三站只通知深淵回聲。三境行者最多 1/3。|
+|E3|重載重算 XP、進度與成就，不再播報。以純函式測試輸入 0、各門檻前一點／當點／後一點及超過 1,800。例 499 為 LV.02 的 299/300，500 為 LV.03 的 0/500，580 為 80/500，1,801 仍 LV.05。任一首站解鎖初次接觸，第二站無通知，第三站只通知深淵回聲。三境行者最多 1/3。|
 |F1|新來源、跨頁、返回快取、重載及雙分頁更新，核對採樣、收藏、獎勵與歷史一致。測非法 JSON、未知版本、假 ID、錯誤 XP、拒絕存取及配額不足。不得崩潰、覆寫壞檔、誤報成功或重試重複加分。測重置取消、確認及移除失敗。|
 |共用|停用 JS 或模組載入失敗時，六頁內容、導覽、索引、詳細頁及三站錨點仍可閱讀與跳轉，未初始化控制項不假裝可操作。重跑 005-F 流程 A–F，正常使用無未處理例外。|
 
 ## 8. 待決策與後續擴充
 
-- F 仍需驗證跨頁 XP、徽章、收藏及歷史同步、重新載入續做、跨文件防重複及多分頁衝突。靜態星球收藏示例與故事手記不自動產生個人紀錄。
+- F 的跨頁驗收結果及 006-G 待驗項目見[整合紀錄](site-integration.md)。故事手記與原稿星球收藏不產生個人紀錄。
 - 窄版固定 HUD 與取消收藏文案待確認。
-- 重置當日能否再次領取每日獎勵待決策。不得自行加入額外完成條件或獎勵。
+- 重置後當日可再領已確認。舊獎勵隨專案鍵一併移除。
 - 後續若另行核准 GSAP 或 Three.js，僅由展示層訂閱狀態，保留 DOM 控制項、原生捲動、靜態圖與減少動態效果的替代體驗。動畫完成、場景進入與渲染幀不得觸發採樣或發獎。006 不引入相關依賴。

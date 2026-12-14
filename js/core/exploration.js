@@ -41,7 +41,7 @@ export function createExploration({ initial, now = () => new Date() } = {}) {
     return { status, reason, snapshot, newRewardIds, newAchievementIds };
   }
 
-  // 在同一份候選快照內合併站點與獎勵。F 版可在發布前接入保存。
+  // 在同一份候選快照內合併站點與獎勵。正式提交由 session 負責保存。
   function commit(changes, mission) {
     const newRewardIds = [];
     if (mission) {
@@ -112,5 +112,3 @@ export function createExploration({ initial, now = () => new Date() } = {}) {
 
   return { getSnapshot: () => snapshot, dispatch, subscribe };
 }
-
-export const { getSnapshot, dispatch, subscribe } = createExploration();

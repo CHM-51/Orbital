@@ -3,6 +3,14 @@
   overflow-wrap: anywhere;
 }
 
+.dive-page [data-storage] {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.dive-page [data-storage] [hidden],
+.dive-header progress[hidden] { display: none; }
+
 .dive-header {
   position: sticky;
   top: 0;
@@ -311,6 +319,11 @@ html:has(.dive-page dialog[open]) {
 
 .dive-header__progress progress::-moz-progress-bar {
   background: var(--color-text-accent);
+}
+
+/* 已採樣少一字，保留原換行寬度以免頁尾縮短而無法回到原捲動位置。 */
+.dive-stop__sample [data-sample-status] {
+  min-width: 4em;
 }
 
 .dive-stop__sample [data-complete] {

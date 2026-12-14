@@ -63,7 +63,7 @@
           <div class="section-title">
             <p class="section-title__label" lang="en">MISSION BOARD</p>
             <h2 class="section-title__heading" id="board-title">探索任務</h2>
-            <p class="missions__notice">進度與紀錄只保留在目前頁面，尚未跨頁同步或儲存。</p>
+            <div class="missions__notice" data-storage>啟用 JavaScript 以讀取個人探索紀錄。</div>
           </div>
           <p class="board__subtitle">指定星球調查</p>
           <div class="missions__cards">
@@ -124,6 +124,15 @@
             <p class="section-title__label" lang="en">PROGRESS SYSTEM / EXPLORER PROFILE</p>
             <h2 class="section-title__heading" id="profile-title">個人探索進度</h2>
           </div>
+          <button type="button" class="btn btn--tech btn--ghost" data-reset hidden>重置探索紀錄<span class="btn__icon" aria-hidden="true"></span></button>
+          <p role="status" data-reset-result></p>
+          <dialog class="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+            <h3 id="reset-title">重置探索紀錄？</h3>
+            <p id="reset-description">將清除此瀏覽器中的聲紋採樣、首次採樣紀錄、生物觀測、生物收藏、任務獎勵、XP、等級、成就及探索歷史。清除後無法復原。重新開始後，當日每日任務可再次完成，舊有獎勵將全部清除。</p>
+            <p role="status"></p>
+            <button type="button" class="btn btn--tech btn--ghost" data-cancel autofocus>取消<span class="btn__icon" aria-hidden="true"></span></button>
+            <button type="button" class="btn btn--tech btn--primary" data-confirm>確認重置<span class="btn__icon" aria-hidden="true"></span></button>
+          </dialog>
           <div class="profile__summary missions__panel">
             <div class="profile__identity">
               <div class="profile__emblem" aria-hidden="true">
@@ -218,26 +227,26 @@
         <div class="container">
           <div class="section-title">
             <p class="section-title__label" lang="en">MY COLLECTION</p>
-            <h2 class="section-title__heading" id="collection-title">我的收藏 <span class="missions__demo">示意資料</span></h2>
+            <h2 class="section-title__heading" id="collection-title">我的收藏</h2>
           </div>
-          <div class="collection__items">
+          <div class="collection__items"></div>
+          <div class="collection__empty missions__panel" hidden>
+            <h3>尚未收藏任何生物</h3>
+            <p>深入 NOVA-07，將感興趣的異星生物加入你的探索收藏。</p>
+            <a class="btn btn--tech btn--ghost" href="deep-dive.html">前往深潛探索<span class="btn__icon" aria-hidden="true"></span></a>
+          </div>
+          <p role="status" data-collection-result></p>
+          <template id="collection-card">
             <article class="collection__item missions__panel">
-              <img src="assets/images/planets/planet-nova-07.webp" alt="" loading="lazy">
+              <img alt="" loading="lazy">
               <div>
-                <p class="section-title__label" lang="en">NOVA-07</p>
-                <h3>冰穹星</h3>
-                <p>已探索 · 冰洋星球</p>
+                <p class="section-title__label" lang="en"></p>
+                <h3></h3>
+                <p class="collection__habitat"></p>
+                <button type="button" class="btn btn--tech btn--ghost">取消收藏<span class="btn__icon" aria-hidden="true"></span></button>
               </div>
             </article>
-            <article class="collection__item missions__panel">
-              <img src="assets/images/deep-dive/sail-algae.png" alt="" loading="lazy">
-              <div>
-                <p class="section-title__label" lang="en">FIELD GUIDE</p>
-                <h3>稜帆藻</h3>
-                <p>已收藏 · 浮光帶目視紀錄</p>
-              </div>
-            </article>
-          </div>
+          </template>
         </div>
       </section>
 
@@ -250,7 +259,7 @@
           <div class="history__items">
             <article class="missions__panel">
               <h3>任務完成紀錄</h3>
-              <p class="history__empty">本頁尚無任務完成紀錄。</p>
+              <p class="history__empty">尚無任務完成紀錄。</p>
               <ol class="history__records"></ol>
             </article>
             <article class="history__note missions__panel">

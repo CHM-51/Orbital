@@ -4,11 +4,19 @@ initNavigation();
 
 const detail = document.querySelector("main.planet-detail[data-planet-id]");
 if (detail?.querySelector("#orbit #planet-title")) {
-  Promise.all([import("./core/exploration.js"), import("./data/planets.js")])
-    .then(([{ dispatch }, { planets }]) => {
+  Promise.all([import("./core/exploration-session.js"), import("./data/planets.js"), import("./modules/storage-status.js")])
+    .then(([{ getSession }, { planets }, { bindStorageStatus }]) => {
       const planet = planets.find((item) => item.id === detail.dataset.planetId);
       if (!planet?.detailHref || !location.pathname.endsWith("/" + planet.detailHref)) return;
-      const visit = () => dispatch({ type: "visitDetail", planetId: planet.id });
+      const session = getSession();
+      const visit = async () => {
+        if (detail.dataset.planetId === planet.id && detail.querySelector("#orbit #planet-title")
+          && location.pathname.endsWith("/" + planet.detailHref)) {
+          await session.dispatch({ type: "visitDetail", planetId: planet.id });
+        }
+      };
+      const status = detail.querySelector("[data-storage]");
+      if (status) bindStorageStatus(status, session, visit);
       visit();
       window.addEventListener("pageshow", (event) => {
         if (event.persisted) visit();

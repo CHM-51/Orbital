@@ -307,25 +307,40 @@
 }
 
 /* Collection and history */
+.missions [hidden] { display: none; }
+
+.collection__empty, .collection__item { padding: var(--space-24); }
+.collection__item > div { min-width: 0; flex: 1 1 184px; }
+.collection__empty p { margin-block: var(--space-16); }
+.collection__item button, [data-reset], .reset-dialog :is(p,button) { margin-top: var(--space-16); }
+
+html:has(.reset-dialog[open]) { overflow: hidden; }
+.reset-dialog {
+  width: min(480px, 100% - var(--space-32));
+  max-height: calc(100dvh - var(--space-32));
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: var(--space-24);
+  color: var(--color-text-primary);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-12);
+}
+.reset-dialog::backdrop { background: #090b18cc; }
+
 .collection__items { margin-top: 20px; }
 .collection__item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-24);
-  padding-right: var(--space-24);
 }
 
 .collection__item img {
   width: 180px;
   height: 144px;
-  object-fit: cover;
-  border-radius: var(--radius-12) 0 0 var(--radius-12);
-}
-
-.collection__item:last-child img {
   object-fit: contain;
-  padding: 10px 30px 10px 24px;
 }
 
 .collection__item h3 { margin-block: 9px 13px; }
@@ -368,8 +383,6 @@
   }
   .missions .section-title__heading, .profile__values b { font-size: 2rem; }
   .profile__summary { padding: var(--space-24); }
-  .collection__item { padding: var(--space-24); }
-  .collection__item img { border-radius: var(--radius-8); }
 }
 
 @container (max-width: 24rem) {
