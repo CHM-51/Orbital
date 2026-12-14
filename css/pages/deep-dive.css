@@ -43,7 +43,7 @@
 }
 
 .dive-header__stations a,
-.dive-header__hint,
+.dive-stop__sample > span,
 .dive-stop__depth {
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
@@ -56,9 +56,26 @@
   font-weight: var(--font-weight-bold);
 }
 
-.dive-header__hint {
+.dive-header__progress {
+  width: min(100%, 280px);
+  min-height: var(--space-48);
   margin-left: auto;
-  color: var(--color-text-secondary);
+  color: var(--color-primary-100);
+}
+
+.dive-header__progress progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: var(--space-4);
+  margin-top: var(--space-8);
+  border: 0;
+  border-radius: var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+.dive-header__progress progress::-webkit-progress-bar {
+  background: transparent;
 }
 
 .dive-header a:hover,
@@ -108,7 +125,7 @@
 /* 52:624–626 為同一元件內的定位點，各站由下一定位點決定最小高度。 */
 .dive-stop {
   position: relative;
-  scroll-margin-top: 72px;
+  scroll-margin-top: var(--dive-offset, 72px);
   padding-top: calc(100cqi * var(--inset) / 1440);
   min-height: calc(100cqi * var(--length) / 1440);
 }
@@ -133,7 +150,7 @@
   position: relative;
   z-index: 1;
   max-width: 458px;
-  padding: 14px 20px 31px;
+  padding: 14px 20px var(--space-24);
   border-radius: var(--radius-8);
   background: #090b18eb;
 }
@@ -152,6 +169,15 @@
 
 .dive-stop__hud .section-title__description {
   margin-top: 18px;
+}
+
+.dive-stop__sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-24);
+  margin-top: 27px;
+  color: var(--color-text-muted);
 }
 
 .dive-stop__art {
@@ -180,6 +206,8 @@
 }
 
 .dive-stop__algae-near {
+  --spot-x: 67.2%;
+  --spot-y: 19.35%;
   --x: 1149;
   --y: 10;
   --w: 186;
@@ -187,6 +215,8 @@
 }
 
 .dive-stop__ray {
+  --spot-x: 87.27%;
+  --spot-y: 18.62%;
   --x: 358;
   --y: 541;
   --w: 652;
@@ -194,6 +224,8 @@
 }
 
 .dive-stop__colony {
+  --spot-x: 112.15%;
+  --spot-y: 20.72%;
   --x: 905;
   --y: 490;
   --w: 181;
@@ -206,6 +238,169 @@
   --w: 219;
   --h: 186;
   object-fit: cover;
+}
+
+.dive-species > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 定位點中心相對於透明圖片外框。鐘脈群體的原稿中心在右緣外 22px。 */
+.dive-hotspot {
+  position: absolute;
+  left: var(--spot-x);
+  top: var(--spot-y);
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  scroll-margin-top: calc(var(--dive-offset, 72px) + 60px);
+}
+
+.dive-hotspot:disabled {
+  display: none;
+}
+
+.dive-hotspot:enabled {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.dive-hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background: url("../../assets/icons/species-hotspot-default.svg") center no-repeat;
+  pointer-events: none;
+}
+
+.dive-hotspot:hover::before {
+  background-image: url("../../assets/icons/species-hotspot-hover.svg");
+}
+
+.dive-hotspot:focus-visible::before {
+  background-image: url("../../assets/icons/species-hotspot-focus.svg");
+}
+
+.dive-hotspot[data-observed]::before {
+  background-image: url("../../assets/icons/species-hotspot-observed.svg");
+}
+
+.dive-hotspot span {
+  position: absolute;
+  bottom: calc(100% + var(--space-8));
+  left: calc(-1 * var(--space-8));
+  white-space: nowrap;
+  text-shadow: 0 1px 4px var(--color-surface-canvas);
+}
+
+.dive-hotspot:hover span {
+  text-decoration: underline;
+}
+
+html:has(.species-dialog[open]) {
+  overflow: hidden;
+}
+
+.species-dialog {
+  width: min(880px, 100% - var(--space-32));
+  max-width: none;
+  max-height: calc(100dvh - var(--space-32));
+  margin: auto;
+  padding: var(--space-16) var(--space-32) 52px;
+  border: 0;
+  border-radius: var(--radius-12);
+  color: var(--color-text-primary);
+  background: var(--color-surface-card);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.species-dialog::backdrop {
+  background: #090b18cc;
+}
+
+.species-dialog__header,
+.species-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
+.species-dialog__header {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-32);
+}
+
+.species-dialog__body {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--space-32);
+}
+
+.species-dialog__scan {
+  display: grid;
+  align-self: start;
+  min-height: 352px;
+  align-content: center;
+  gap: 20px;
+  padding: var(--space-8);
+  border-radius: var(--radius-8);
+  background: var(--color-surface-canvas);
+}
+
+.species-dialog__scan img {
+  width: 100%;
+  height: 282px;
+  object-fit: contain;
+}
+
+.species-dialog__scan p {
+  margin-inline: var(--space-8);
+}
+
+.species-dialog__info {
+  display: flex;
+  flex-direction: column;
+  min-height: 372px;
+}
+
+.species-dialog__info h2 {
+  margin-block: 12px 18px;
+}
+
+.species-dialog__info .section-title__description {
+  margin-block: var(--space-24);
+}
+
+.species-dialog__actions {
+  margin-top: auto;
+}
+
+@container (max-width: 56rem) {
+  .species-dialog {
+    padding: var(--space-16);
+  }
+
+  .species-dialog__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .species-dialog__scan {
+    min-height: 0;
+  }
+
+  .species-dialog__scan img {
+    height: min(40dvh, 282px);
+  }
 }
 
 /* 窄版暫定採一般文流，讓放大的資訊面板與前景分開排版。 */
@@ -230,7 +425,7 @@
     text-align: center;
   }
 
-  .dive-header__hint {
+  .dive-header__progress {
     margin: 0;
     text-align: center;
   }
@@ -241,7 +436,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
     padding-block: var(--space-48);
-    row-gap: var(--space-32);
+    /* 放大字級時替定位點上方的名稱保留行高。 */
+    row-gap: max(var(--space-32), 2rem);
   }
 
   .dive-stop .container {
@@ -266,6 +462,21 @@
 
   .dive-stop .dive-stop__algae-far {
     width: 38%;
+  }
+
+  .dive-stop .dive-species {
+    position: relative;
+    inset: auto;
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  .dive-hotspot {
+    scroll-margin-top: 72px;
+  }
+
+  .dive-hotspot span {
+    left: 50%;
+    transform: translateX(-50%);
   }
 }
 
@@ -296,6 +507,21 @@
 }
 
 @media (forced-colors: active) {
+  .dive-hotspot span {
+    color: ButtonText;
+    background: Canvas;
+  }
+
+  .dive-hotspot,
+  .species-dialog,
+  .dive-header__progress progress {
+    outline: var(--border-width-default) solid CanvasText;
+  }
+
+  .dive-hotspot:focus-visible {
+    outline: var(--border-width-focus) solid Highlight;
+  }
+
   .dive-stop__hud {
     background: Canvas;
     outline: var(--border-width-default) solid CanvasText;

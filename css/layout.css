@@ -35,8 +35,11 @@
   justify-content: end;
 }
 
-.site-header__brand {
+.site-nav .site-header__brand {
   grid-area: 1 / 2;
+}
+
+.site-header__brand {
   display: flex;
   align-items: flex-start;
   gap: var(--space-8);
@@ -120,7 +123,7 @@
     gap: var(--space-8);
   }
 
-  .site-header__brand {
+  .site-nav .site-header__brand {
     grid-area: 1 / 1;
     justify-self: start;
     min-width: 0;

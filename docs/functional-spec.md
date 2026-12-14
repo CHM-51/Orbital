@@ -28,7 +28,7 @@
 |006-B|modules/navigation.js|五頁共用頁首、開關、斷點與焦點。無探索資料相依。|
 |006-C|modules/planet-filter.js|讀 data/planets.js 與 data/systems.js，控制 #archive-index 卡片及筆數。|
 |006-D|modules/galaxy.js|使用相同資料與一組事件處理器同步航圖、詳情。|
-|006-E1|modules/deep-dive.js、data/species.js|三個定位點、dialog、收藏操作與 HUD 外觀，先使用記憶體中的觀測及收藏集合，沿用第 4 節介面。|
+|006-E1|modules/deep-dive.js、data/species.js、core/exploration.js|已完成三個定位點、dialog、收藏操作、HUD 與記憶體中的觀測及收藏集合。|
 |006-E2|core/exploration.js、data/missions.js、modules/missions.js|統一狀態轉移、站點、任務與獎勵。deep-dive 送採樣事件，main 在正式詳細頁送造訪事件，missions 顯示任務與歷史。|
 |006-E3|core/progress.js、modules/missions.js|純函式推導 XP、等級、進度與成就，回填 #profile、#achievements 及完成提示。|
 |006-F|core/storage.js、modules/missions.js|接入版本化保存、復原、同步、重置及 #collection。重跑跨文件與跨日驗收。|
@@ -78,6 +78,12 @@
 初始 umbra。定位點為有名稱的原生按鈕，點擊、Enter、Space 共用同一選取流程。依 systemId 查完整資料與代表星球，成功後一次更新唯一選取標記、aria-pressed、星系中英文名、介紹、代表星球、環境、圖片及 alt。焦點留在觸發點，播報新選取名稱。重選不重複建立內容，無效 ID 保留前次完整狀態。下方索引維持三筆。
 
 ### E1｜生物與視窗
+
+006-E1 已實作。main.js 僅於 .dive-page 動態匯入 deep-dive.js。initDeepDive 驗證三個唯一 ID、站點、圖檔、視窗欄位、兩個關閉操作、收藏與進度元件後啟用。data-dive-ready 防止重複綁定。species.js 匯出 species 陣列，欄位為 id、nameZh、nameEn、planetId、stationId、habitat、description、image、alt。stationId 用於現場定位，habitat 顯示完整棲地。實際使用 sail-algae.png、veil-ray.png、vent-colony.png，居住範圍及文案與詳細頁圖鑑一致。
+
+core/exploration.js 僅管理兩個私有 Set。getSnapshot() 回傳凍結物件與唯讀陣列 observedSpeciesIds、favoriteSpeciesIds。dispatch(action) 接受 type 為 observeSpecies 或 setFavorite 的物件，兩者均帶 speciesId，後者另帶布林 selected。非法 ID、非布林收藏值與重複操作不更新。subscribe(listener) 回傳取消訂閱函式，僅在資料變動後通知。重開視窗時另讀快照。E1 不回傳任務結果、不寫入本機儲存，重新載入即清空。
+
+006-E2 再由此介面接入站點採樣與任務。三站採集按鈕目前停用，HUD 固定 0/3。006-E3 再推導 XP、等級與成就。006-F 才接入持久化與 MISSIONS 收藏。未來若核准動畫，移動 .dive-species 整個容器，維持圖像、名稱與按鈕同步。動畫及捲動均不可觸發觀測。
 
 每個生物透明圖與按鈕共用定位容器，縮放及換欄時一同移動。每種一個可操作點，遠近裝飾不重複建點。非操作圖層不攔截指標，HUD 留在頂列，捲動定位與鍵盤聚焦預留實際頂列高度。可雙向自然捲動，三站錨點始終有效。
 
@@ -144,7 +150,8 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 |D2|三態核對上表網址、環境、開放提示與索引。無詳細頁時 Tab 跳過次連結。狀態僅由圖例播報，選取不捲動至詳情。停用 JS 或匯入失敗時仍有 UMBRA 原生連結與全部索引卡。|
 |D3|各星球資料庫入口僅顯示對應一筆。全部類型下純空白恢復三筆，清除保留 ref 與 hash。模擬 replaceState 失敗時仍可操作，重載依未更新的網址預篩。|
 |E1a|三點各自點擊與鍵盤開啟，確認四態、44px 命中範圍、資訊正確、背景不可操作。不同捲動高度分別 Esc 及按鈕關閉，核對焦點與 scrollY。重開已觀測點不新增紀錄。窄版及放大時 HUD、透明圖與裝飾不擋點。|
-|E1b／F|只觀測不收藏，加入後跨頁核對 #collection，重載仍在。取消後回深潛仍已觀測且可再收藏，XP 不變。|
+|E1b|觀測不自動收藏。三種生物分別加入、重開、取消、重送相同 selected，觀測不受影響。重載兩集合歸零，採樣始終 0/3。模擬 showModal 失敗不得記錄觀測或殘留捲動鎖。|
+|F 收藏|接入保存後才驗收跨頁 #collection 及重載保留。取消後回深潛仍已觀測且可再收藏，XP 不變。|
 |E2a|每次從空狀態直接進深潛，跑三站全部六種排列。每次 0→1→2→3，提示和本站按鈕一致，關閉不跳位。第二站重載後續做、連點末站、完成後重訪均只有一筆 300 XP。|
 |E2b|同日造訪詳細頁兩次只得 100，當日完成三站合計 400。模擬本機 23:59 與次日 00:01 再訪，合計 500，回撥已領日期不再給。兩個停用調查從 UI 或直接送事件皆不得獲獎。|
 |E3|以純函式測試輸入 0、各門檻前一點／當點／後一點及超過 1,800。例 499 為 LV.02 的 299/300，500 為 LV.03 的 0/500，580 為 80/500，1,801 仍 LV.05。確認深淵回聲只通知一次、三境行者鎖定。初次接觸待事件定義後補測。|

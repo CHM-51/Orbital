@@ -2,6 +2,12 @@ import { initNavigation } from "./modules/navigation.js";
 
 initNavigation();
 
+if (document.querySelector(".dive-page")) {
+  import("./modules/deep-dive.js")
+    .then(({ initDeepDive }) => initDeepDive())
+    .catch((error) => console.warn("生物觀測未啟用，保留深潛場景。", error));
+}
+
 if (document.querySelector(".galaxy")) {
   import("./modules/galaxy.js")
     .then(({ initGalaxy }) => initGalaxy())

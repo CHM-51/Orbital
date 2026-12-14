@@ -33,7 +33,10 @@
           <a href="#drift">浮光帶</a>
           <a href="#vents">玄煙熱泉群</a>
         </nav>
-        <p class="dive-header__hint">向下捲動下潛・向上捲動上浮</p>
+        <div class="dive-header__progress">
+          <label for="sample-progress">聲紋採樣進度　0 / 3</label>
+          <progress id="sample-progress" value="0" max="3"></progress>
+        </div>
       </div>
     </header>
     <main class="dive">
@@ -58,6 +61,10 @@
             </p>
             <h2 class="section-title__heading" id="surface-title">冰潮裂谷</h2>
             <p class="section-title__description">霧橋沿裂谷下降。微弱的回聲從冰層下傳來。</p>
+            <div class="dive-stop__sample">
+              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
+              <span>尚未採樣</span>
+            </div>
           </div>
         </div>
         <img class="dive-stop__art dive-stop__probe" src="assets/images/deep-dive/probe.png"
@@ -72,14 +79,28 @@
             </p>
             <h2 class="section-title__heading" id="drift-title">浮光帶</h2>
             <p class="section-title__description">稜帆藻漂過冰緣，迴光鰩循著微光穿過水流。</p>
+            <div class="dive-stop__sample">
+              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
+              <span>尚未採樣</span>
+            </div>
           </div>
         </div>
         <img class="dive-stop__art dive-stop__algae-far" src="assets/images/deep-dive/sail-algae.png"
              width="1024" height="1536" loading="lazy" decoding="async" alt="">
-        <img class="dive-stop__art dive-stop__algae-near" src="assets/images/deep-dive/sail-algae.png"
-             width="1024" height="1536" loading="lazy" decoding="async" alt="冰緣下漂浮的半透明稜帆藻">
-        <img class="dive-stop__art dive-stop__ray" src="assets/images/deep-dive/veil-ray.png"
-             width="1536" height="1024" loading="lazy" decoding="async" alt="迴光鰩展開發光的雙翼">
+        <div class="dive-stop__art dive-stop__algae-near dive-species">
+          <img src="assets/images/deep-dive/sail-algae.png" width="1024" height="1536"
+               loading="lazy" decoding="async" alt="冰緣下漂浮的半透明稜帆藻">
+          <button type="button" class="dive-hotspot" data-species-id="prism-sail-algae" aria-haspopup="dialog" disabled>
+            <span>稜帆藻</span>
+          </button>
+        </div>
+        <div class="dive-stop__art dive-stop__ray dive-species">
+          <img src="assets/images/deep-dive/veil-ray.png" width="1536" height="1024"
+               loading="lazy" decoding="async" alt="迴光鰩展開發光的雙翼">
+          <button type="button" class="dive-hotspot" data-species-id="echo-veil-ray" aria-haspopup="dialog" disabled>
+            <span>迴光鰩</span>
+          </button>
+        </div>
       </section>
       <section class="dive-stop dive-stop--vents" id="vents" aria-labelledby="vents-title">
         <div class="container">
@@ -90,13 +111,50 @@
             </p>
             <h2 class="section-title__heading" id="vents-title">玄煙熱泉群</h2>
             <p class="section-title__description">鐘脈群體依附在岩床上，開合節奏與回聲相近。</p>
+            <div class="dive-stop__sample">
+              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
+              <span>尚未採樣</span>
+            </div>
           </div>
         </div>
-        <img class="dive-stop__art dive-stop__colony" src="assets/images/deep-dive/vent-colony.png"
-             width="1064" height="1478" loading="lazy" decoding="async" alt="海床岩石上的鐘脈群體">
+        <div class="dive-stop__art dive-stop__colony dive-species">
+          <img src="assets/images/deep-dive/vent-colony.png" width="1064" height="1478"
+               loading="lazy" decoding="async" alt="海床岩石上的鐘脈群體">
+          <button type="button" class="dive-hotspot" data-species-id="bellpulse-colony" aria-haspopup="dialog" disabled>
+            <span>鐘脈群體</span>
+          </button>
+        </div>
         <img class="dive-stop__art dive-stop__cluster" src="assets/images/deep-dive/bell-cluster.png"
              width="1359" height="1157" loading="lazy" decoding="async" alt="">
       </section>
     </main>
+    <dialog class="species-dialog" aria-labelledby="species-name">
+      <div class="species-dialog__header">
+        <p class="section-title__label" lang="en">ORBITAL / SPECIES DATABASE · SPECIES ANALYSIS</p>
+        <button type="button" class="btn btn--tech btn--ghost" data-close autofocus>
+          關閉<span class="btn__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="species-dialog__body">
+        <div class="species-dialog__scan">
+          <img alt="">
+          <p class="section-title__label" lang="en">VISUAL SCAN / NOVA-07</p>
+        </div>
+        <div class="species-dialog__info">
+          <p class="section-title__label" lang="en" data-name-en></p>
+          <h2 class="section-title__heading" id="species-name"></h2>
+          <p>星球｜<span lang="en">NOVA-07</span><br>棲地｜<span data-habitat></span><br>觀測狀態｜已辨識</p>
+          <p class="section-title__description" data-description></p>
+          <div class="species-dialog__actions">
+            <button type="button" class="btn btn--tech btn--primary" data-favorite aria-pressed="false">
+              <span>加入收藏</span><span class="btn__icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="btn btn--tech btn--ghost" data-close>
+              返回探索<span class="btn__icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

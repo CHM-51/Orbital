@@ -604,3 +604,26 @@ main.js 僅於 .galaxy 載入 galaxy.js。三個 button 的 data-system-id 為 u
 - 滑鼠雙向輪選、重選、無效 ID、重複初始化、Hover、Tab、Shift+Tab、Enter、Space、可見焦點、隱藏 Secondary 跳過、圖文與 alt、圖片解碼、狀態及目的地通過。A–F 實測可達詳細頁與深潛、三種單筆預篩、完整檔案、三態索引及清除。返回快取保留 CINDER，前進回 ELYSIA，重載航圖回 UMBRA。
 - 006-C P2 實測 planets.html?planet=elysia&ref=galaxy#archive-index 輸入純空白後剩 ?ref=galaxy#archive-index，全部類型下三筆，重載仍三筆。模擬 replaceState 拋錯時可繼續搜尋、篩選與清除，顯示警告於 Console，網址仍含 planet，重載再次顯示 ELYSIA 一筆。
 - 六頁載入、五頁手機導覽展開、PLANETS 搜尋與篩選正常。停用 JS 或模擬模組缺少匯出時保留預設詳情、三個原生目的地與三卡，模組失敗時手機導覽仍可用。正常流程未見新增執行例外或請求失敗。未做實機觸控、讀屏、跨瀏覽器、逐像素比對、複製網址或開新分頁測試。TASK 007 續驗窄版定位辨識與放大排版。
+
+## TASK 006-E1｜DEEP DIVE V2 生物觀測（2026-12-14）
+
+基準 2a8f404。Figma MCP 唯讀查核 [V2 120:222](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=120-222)、[連續場景 120:261](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=120-261) 與 [127:432 元件集](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-432)。沿用 V1 五張背景、交疊遮罩、探針及裝飾前景。四個變體以 SVG 匯出，勾記已轉向量。按鈕皆為 44 × 44px，Hover、Focus 匯出圖因柔光為 49 × 49px，置中且不攔截點擊。
+
+|來源|本機相對路徑|呈現|
+|---|---|---|
+|[127:375](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-375)|`assets/icons/species-hotspot-default.svg`|Default 掃描點|
+|[127:389](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-389)|`assets/icons/species-hotspot-hover.svg`|Hover 柔光及名稱底線|
+|[127:403](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-403)|`assets/icons/species-hotspot-focus.svg`|Focus 鍵盤外框|
+|[127:417](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-417)|`assets/icons/species-hotspot-observed.svg`|Observed 綠色勾記，保留焦點框及重開能力|
+
+近景稜帆藻、迴光鰩、主要鐘脈群體各由 .dive-species 包住原圖與 data-species-id 按鈕。定位中心依圖片外框換算比例，1440px 時三個按鈕左上角相對場景約為 (1252,1282)、(905,1840)、(1086,2840)，對應 120:323、326、329。圖片層不攔截指標。窄版改用一般文流，清除桌面偏移，名稱上方預留放大行距。
+
+資訊／收藏稿分別為稜帆藻 127:708／127:1713、迴光鰩 120:423／127:1552、鐘脈群體 127:869／127:1874。原稿頁眉 ORBITAL / SPECIES DATABASE 後補任務要求的 SPECIES ANALYSIS。單一原生 dialog 在桌面為 880 × 520px，圖片區 320 × 352px，欄距 32px。容器 56rem 以下含臨界值改單欄，視窗最高為可視高度扣 32px，內容可捲動。開啟時鎖背景捲動，關閉、返回探索及 Esc 共用 close 事件恢復焦點與原捲動位置。觀測及收藏只留在目前文件記憶體，重新載入歸零。
+
+[127:2326 起始畫面](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=127-2326) 的舊提示 127:2391 已隱藏。依 127:2399 將 HUD 放入 72px 頂列右側，280 × 48px，進度條 280 × 4px，固定 0/3。站點面板 458 × 232px，三顆 Tech Primary 皆 disabled，維持「尚未採樣」。ResizeObserver 更新頂列高度供站點與鍵盤定位使用，72rem 以下含臨界值沿用 static 頂列，站點不扣頂列高度。006-B P2 已將品牌 Grid 與手機字級限制在 .site-nav 內。桌面導覽焦點順序仍留 TASK 007。
+
+### 驗收與限制
+
+- 本機 http://127.0.0.1:18763，無頭 Chrome 158，高 900px。1440、1280、1024、768、390、320px × 根字級 16／32px × 一般／forced-colors 共 24 組，每組開啟三種生物，共 72 次。初測窄版殘留桌面座標及放大名稱碰觸站點面板，修正後重跑。頁寬、按鈕九點命中、名稱與站點面板邊界、三站錨點、Dialog 範圍與按鈕可達性、關閉回焦與 scrollY 檢查通過。1440／16 場景高 3180px，三個視窗均為 880 × 520px。另抽查桌面浮光帶、迴光鰩視窗及 320／32 浮光帶截圖。
+- 另測滑鼠、Enter、Space、Hover、Focus、已觀測勾記、圖片解碼與文案、Tab／Shift+Tab、背景點擊／聚焦／滾輪、三種關閉、連按重開、無效 ID、模擬 showModal 失敗。三種收藏可分別保留，重送相同值無重複，取消迴光鰩後仍有三筆觀測與兩筆收藏。重載兩集合皆空。
+- 五頁品牌於 1440、390、320px 檢查，手機選單可開。GALAXY 三態至 PLANETS 對應預篩、搜尋與類型交集、詳細頁與深潛往返正常。停用 JS 或模擬深潛模組匯入失敗時，定位點隱藏，三站錨點與返回詳細頁仍可用。正常流程未見新增執行例外或請求失敗。未做跨瀏覽器、實機觸控、讀屏、逐像素比對或逐組鍵盤全流程。
