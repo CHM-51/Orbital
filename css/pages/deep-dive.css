@@ -289,10 +289,6 @@
   background-image: url("../../assets/icons/species-hotspot-focus.svg");
 }
 
-.dive-hotspot[data-observed]::before {
-  background-image: url("../../assets/icons/species-hotspot-observed.svg");
-}
-
 .dive-hotspot span {
   position: absolute;
   bottom: calc(100% + var(--space-8));
