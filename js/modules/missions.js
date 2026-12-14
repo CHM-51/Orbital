@@ -72,6 +72,7 @@ function historyRow(record) {
 function setupCollection(page, session) {
   const list = page.querySelector(".collection__items");
   const empty = page.querySelector(".collection__empty");
+  const loading = page.querySelector("[data-collection-loading]");
   const template = page.querySelector("#collection-card");
   const notice = page.querySelector("[data-collection-result]");
   const pending = new Set();
@@ -99,6 +100,7 @@ function setupCollection(page, session) {
   }
 
   session.subscribe((snapshot, status) => {
+    loading.hidden = Boolean(snapshot);
     if (!snapshot) return;
     const ids = snapshot.favoriteSpeciesIds;
     const buttons = [...list.querySelectorAll("button")];
@@ -153,7 +155,8 @@ function setupReset(page, session) {
     }
   });
   session.subscribe((snapshot, status) => {
-    trigger.disabled = status === "no-locks" || status === "unavailable";
+    trigger.disabled = ["loading", "no-locks", "unavailable"].includes(status)
+      || (!session.getEpoch() && !["invalid", "unsupported-version"].includes(status));
     notice.textContent = status === "reset" ? "探索紀錄已重置。" : "";
   });
 }

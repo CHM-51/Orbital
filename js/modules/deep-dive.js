@@ -78,13 +78,13 @@ export function initDeepDive() {
     progress.max = iceEcho.stationIds.length;
     progress.value = sampledStationIds.length;
     progressLabel.textContent = snapshot ? `聲紋採樣進度　${progress.value} / ${progress.max}` : "採樣進度尚未載入";
-    if (sampling && !sampledStationIds.includes(sampling.id)) prompt.close();
+    if (sampling && (sampling.epoch !== session.getEpoch() || !sampledStationIds.includes(sampling.id))) prompt.close();
     for (const control of controls) {
       const done = sampledStationIds.includes(control.station.id);
       if ((done || !canWrite(status)) && document.activeElement === control.button) {
         control.heading.focus({ preventScroll: true });
       }
-      control.button.disabled = done || !canWrite(status);
+      control.button.disabled = done || !session.getEpoch() || !canWrite(status);
       control.feedback.textContent = "";
       control.label.textContent = done ? "已完成採樣" : "採集聲紋";
       control.status.textContent = !snapshot ? "尚未載入" : done ? "已採樣" : "尚未採樣";
@@ -108,7 +108,7 @@ export function initDeepDive() {
     if (result.status === "storage-error") feedback.textContent = "本次操作尚未儲存，請重試。";
     if (result.status !== "updated") return;
 
-    sampling = { heading, scrollY, id: station.id };
+    sampling = { heading, scrollY, id: station.id, epoch: session.getEpoch() };
     const { sampledStationIds, rewards } = result.snapshot;
     const reward = rewards[result.newRewardIds[0]];
     const complete = Boolean(reward);
@@ -147,11 +147,14 @@ export function initDeepDive() {
       button.setAttribute("aria-label", `觀測${item.nameZh}${observed ? "，已觀測" : ""}`);
     }
     if (!active) return;
-    if (status === "reset" || status === "missing") delete active.retrySelected;
+    if (active.epoch !== session.getEpoch()) {
+      delete active.retrySelected;
+      active.epoch = session.getEpoch();
+    }
     fields.observation.textContent = snapshot?.observedSpeciesIds.includes(active.item.id) ? "已辨識" : "尚未記錄";
     const selected = snapshot?.favoriteSpeciesIds.includes(active.item.id) ?? false;
     if (!canWrite(status) && document.activeElement === favorite) closeButtons[1].focus();
-    favorite.disabled = !canWrite(status);
+    favorite.disabled = !session.getEpoch() || !canWrite(status);
     favorite.setAttribute("aria-pressed", String(selected));
     favorite.classList.toggle("btn--primary", !selected);
     favorite.classList.toggle("btn--ghost", selected);

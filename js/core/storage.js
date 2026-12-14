@@ -52,6 +52,11 @@ function validSnapshot(value) {
   return Object.hasOwn(rewards, rewardKey(iceEcho)) === (sampledStationIds.length === iceEcho.stationIds.length);
 }
 
+function validEpoch(value) {
+  return typeof value === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
+}
+
 export function createStorage(getArea = () => window.localStorage) {
   function read() {
     let raw;
@@ -62,32 +67,28 @@ export function createStorage(getArea = () => window.localStorage) {
     }
     if (raw === null) return { status: "missing" };
     try {
-      const snapshot = JSON.parse(raw);
-      if (record(snapshot) && Number.isInteger(snapshot.version) && snapshot.version !== 1) {
-        return { status: "unsupported-version" };
+      const data = JSON.parse(raw);
+      if (validSnapshot(data)) return { status: "legacy", snapshot: data };
+      if (exact(data, ["version", "epoch", "snapshot"]) && data.version === 2
+        && validEpoch(data.epoch) && validSnapshot(data.snapshot)) {
+        return { status: "valid", epoch: data.epoch, snapshot: data.snapshot };
       }
-      return validSnapshot(snapshot) ? { status: "valid", snapshot } : { status: "invalid" };
+      if (record(data) && Number.isInteger(data.version) && ![1, 2].includes(data.version)) {
+        return { status: "unsupported-version", raw };
+      }
+      return { status: "invalid", raw };
     } catch {
-      return { status: "invalid" };
+      return { status: "invalid", raw };
     }
   }
 
-  function save(snapshot) {
-    if (!validSnapshot(snapshot)) return "invalid";
+  function save(snapshot, epoch) {
+    if (!validSnapshot(snapshot) || !validEpoch(epoch)) return "invalid";
     try {
-      getArea().setItem(storageKey, JSON.stringify(snapshot));
+      getArea().setItem(storageKey, JSON.stringify({ version: 2, epoch, snapshot }));
       return "saved";
     } catch (error) {
       return error.name === "QuotaExceededError" ? "quota" : "write-error";
-    }
-  }
-
-  function remove() {
-    try {
-      getArea().removeItem(storageKey);
-      return "removed";
-    } catch {
-      return "remove-error";
     }
   }
 
@@ -104,5 +105,5 @@ export function createStorage(getArea = () => window.localStorage) {
     });
   }
 
-  return { read, save, remove, listen };
+  return { read, save, listen };
 }

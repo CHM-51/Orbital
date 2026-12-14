@@ -17,9 +17,13 @@ if (detail?.querySelector("#orbit #planet-title")) {
       };
       const status = detail.querySelector("[data-storage]");
       if (status) bindStorageStatus(status, session, visit);
-      visit();
-      window.addEventListener("pageshow", (event) => {
-        if (event.persisted) visit();
+      session.ready.then(() => {
+        if (session.getEpoch()) return visit();
+      });
+      window.addEventListener("pageshow", async (event) => {
+        if (!event.persisted) return;
+        await session.refresh(true);
+        if (session.getEpoch()) await visit();
       });
     })
     .catch((error) => console.warn("星球瀏覽任務未啟用。", error));
