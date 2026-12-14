@@ -26,3 +26,7 @@ export const missions = [
 
 export const iceEcho = missions.find((mission) => mission.id === "ice-echo");
 export const dailyFile = missions.find((mission) => mission.id === "daily-file");
+
+export function rewardKey(mission, date) {
+  return mission.repeat === "daily" ? `daily:${mission.id}:${date}` : `mission:${mission.id}`;
+}

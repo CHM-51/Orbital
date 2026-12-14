@@ -1,5 +1,6 @@
 import { species } from "../data/species.js";
-import { dailyFile, iceEcho } from "../data/missions.js";
+import { dailyFile, iceEcho, rewardKey } from "../data/missions.js";
+import { getNewAchievements } from "./progress.js";
 
 export function localDate(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -7,9 +8,7 @@ export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function rewardKey(mission, date) {
-  return mission.repeat === "daily" ? `daily:${mission.id}:${date}` : `mission:${mission.id}`;
-}
+export { rewardKey };
 
 function freezeSnapshot(state) {
   const rewards = {};
@@ -21,6 +20,7 @@ function freezeSnapshot(state) {
     observedSpeciesIds: Object.freeze([...state.observedSpeciesIds]),
     favoriteSpeciesIds: Object.freeze([...state.favoriteSpeciesIds]),
     sampledStationIds: Object.freeze([...state.sampledStationIds]),
+    firstSample: state.firstSample ? Object.freeze({ ...state.firstSample }) : null,
     rewards: Object.freeze(rewards),
   });
 }
@@ -28,7 +28,7 @@ function freezeSnapshot(state) {
 // F 版由儲存模組提供已驗證的初始值。測試可建立獨立實例並注入時鐘。
 export function createExploration({ initial, now = () => new Date() } = {}) {
   let snapshot = freezeSnapshot(initial ?? {
-    observedSpeciesIds: [], favoriteSpeciesIds: [], sampledStationIds: [], rewards: {},
+    observedSpeciesIds: [], favoriteSpeciesIds: [], sampledStationIds: [], firstSample: null, rewards: {},
   });
   const listeners = new Set();
 
@@ -37,8 +37,8 @@ export function createExploration({ initial, now = () => new Date() } = {}) {
     return () => listeners.delete(listener);
   }
 
-  function result(status, reason, newRewardIds = []) {
-    return { status, reason, snapshot, newRewardIds };
+  function result(status, reason, newRewardIds = [], newAchievementIds = []) {
+    return { status, reason, snapshot, newRewardIds, newAchievementIds };
   }
 
   // 在同一份候選快照內合併站點與獎勵。F 版可在發布前接入保存。
@@ -59,8 +59,10 @@ export function createExploration({ initial, now = () => new Date() } = {}) {
     }
     if (!Object.keys(changes).length) return result("unchanged", "already-rewarded");
 
-    snapshot = freezeSnapshot({ ...snapshot, ...changes });
-    const outcome = result("updated", "committed", newRewardIds);
+    const next = freezeSnapshot({ ...snapshot, ...changes });
+    const unlocked = changes.sampledStationIds || changes.rewards ? getNewAchievements(snapshot, next) : [];
+    snapshot = next;
+    const outcome = result("updated", "committed", newRewardIds, unlocked);
     for (const listener of listeners) listener(outcome.snapshot);
     return outcome;
   }
@@ -76,8 +78,13 @@ export function createExploration({ initial, now = () => new Date() } = {}) {
       }
       if (snapshot.sampledStationIds.includes(stationId)) return result("unchanged", "already-sampled");
       const sampledStationIds = [...snapshot.sampledStationIds, stationId];
+      const changes = { sampledStationIds };
+      if (!snapshot.firstSample) {
+        const time = now();
+        changes.firstSample = { stationId, localDate: localDate(time), completedAt: time.toISOString() };
+      }
       const complete = iceEcho.stationIds.every((id) => sampledStationIds.includes(id));
-      return commit({ sampledStationIds }, complete ? iceEcho : null);
+      return commit(changes, complete ? iceEcho : null);
     }
 
     if (type === "visitDetail") {

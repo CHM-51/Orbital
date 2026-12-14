@@ -17,8 +17,9 @@ export function initDeepDive() {
     label: prompt.querySelector(".section-title__label"),
     title: prompt.querySelector("#sample-title"),
     summary: prompt.querySelector("#sample-summary"),
-    reward: prompt.querySelector(".sample-dialog__reward"),
-    xp: prompt.querySelector("strong"),
+    notice: prompt.querySelector(".sample-dialog__notice"),
+    unlock: prompt.querySelector("#sample-unlock"),
+    xp: prompt.querySelector(".sample-dialog__xp"),
     history: prompt.querySelector('a[href="missions.html#history"]'),
     resume: prompt.querySelector("button"),
   };
@@ -99,15 +100,21 @@ export function initDeepDive() {
     message.summary.textContent = complete
       ? `${station.name}已採樣・三站聲紋採樣完成　${total}`
       : `${station.name}的聲紋資料已記錄。\n調查進度：${total}`;
-    message.reward.hidden = !complete;
+    const unlocks = [];
+    if (result.newAchievementIds.includes("first-contact")) unlocks.push("初次接觸");
+    if (result.newAchievementIds.includes("deep-echo")) unlocks.push("深淵回聲");
+    message.unlock.textContent = unlocks.length ? `成就解鎖｜${unlocks.join("、")}` : "";
+    message.unlock.hidden = !unlocks.length;
+    message.xp.hidden = !complete;
+    message.notice.hidden = !complete;
     message.history.hidden = !complete;
     message.xp.textContent = complete ? `+${reward.xp} XP` : "";
     try {
       prompt.showModal();
       prompt.scrollTop = 0;
     } catch (error) {
-      feedback.textContent = [message.title.textContent, message.summary.textContent,
-        complete ? message.reward.textContent.trim() : ""].join(" ");
+      feedback.textContent = [message.title, message.summary, message.xp, message.unlock, message.notice]
+        .filter((field) => !field.hidden).map((field) => field.textContent).join(" ");
       restoreStation();
       console.warn("採樣已記錄，改用站點文字提示。", error);
     }

@@ -337,7 +337,7 @@ html:has(.dive-page dialog[open]) {
 }
 
 .sample-dialog h2,
-.sample-dialog__reward p:first-of-type {
+.sample-dialog--complete #sample-unlock {
   font-size: var(--font-size-title);
   line-height: var(--line-height-title);
 }
@@ -368,7 +368,7 @@ html:has(.dive-page dialog[open]) {
   margin-bottom: 10px;
 }
 
-.sample-dialog__reward strong {
+.sample-dialog__xp {
   display: block;
   margin-block: var(--space-16) var(--space-24);
   font-size: var(--font-size-display);
@@ -376,7 +376,12 @@ html:has(.dive-page dialog[open]) {
   color: var(--color-text-accent);
 }
 
-.sample-dialog__reward p:last-child {
+.sample-dialog:not(.sample-dialog--complete) #sample-unlock {
+  margin-top: var(--space-16);
+  color: var(--color-text-accent);
+}
+
+.sample-dialog__notice {
   margin-top: 18px;
   color: var(--color-text-secondary);
 }

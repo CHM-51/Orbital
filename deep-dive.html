@@ -131,15 +131,13 @@
              width="1359" height="1157" loading="lazy" decoding="async" alt="">
       </section>
     </main>
-    <dialog class="sample-dialog" aria-labelledby="sample-title" aria-describedby="sample-summary">
+    <dialog class="sample-dialog" aria-labelledby="sample-title" aria-describedby="sample-summary sample-unlock">
       <p class="section-title__label" lang="en">SAMPLE ACQUIRED</p>
       <h2 id="sample-title">聲紋樣本採集成功</h2>
       <p id="sample-summary"></p>
-      <div class="sample-dialog__reward" hidden>
-        <strong lang="en"></strong>
-        <p>成就條件達成｜深淵回聲</p>
-        <p>獎勵僅記於本頁，重新載入會清空，尚未同步至探索紀錄。</p>
-      </div>
+      <strong class="sample-dialog__xp" lang="en" hidden></strong>
+      <p id="sample-unlock" hidden></p>
+      <p class="sample-dialog__notice" hidden>獎勵僅記於本頁，重新載入會清空，尚未同步至探索紀錄。</p>
       <div class="sample-dialog__actions">
         <button type="button" class="btn btn--tech btn--primary" autofocus>繼續探索<span class="btn__icon" aria-hidden="true"></span></button>
         <a class="btn btn--tech btn--ghost" href="missions.html#history" hidden>查看探索紀錄<span class="btn__icon" aria-hidden="true"></span></a>

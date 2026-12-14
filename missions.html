@@ -122,7 +122,7 @@
         <div class="container">
           <div class="section-title">
             <p class="section-title__label" lang="en">PROGRESS SYSTEM / EXPLORER PROFILE</p>
-            <h2 class="section-title__heading" id="profile-title">個人探索進度 <span class="missions__demo">示意資料</span></h2>
+            <h2 class="section-title__heading" id="profile-title">個人探索進度</h2>
           </div>
           <div class="profile__summary missions__panel">
             <div class="profile__identity">
@@ -132,41 +132,41 @@
               </div>
               <div>
                 <p class="section-title__label" lang="en">EXPLORER #007</p>
-                <h3>星域調查員</h3>
-                <p>LV.03｜已完成 3 項任務</p>
+                <h3 data-rank-title>見習觀測員</h3>
+                <p data-rank-summary>LV.01｜已完成 0 項任務</p>
               </div>
             </div>
             <div class="profile__experience">
               <div class="profile__values">
-                <b lang="en">580 / 1,000 XP</b>
-                <p>距離 LV.04 還差 420 XP</p>
+                <b lang="en" data-total-xp>0 / 200 XP</b>
+                <p data-next-rank>距離 LV.02 還差 200 XP</p>
               </div>
-              <progress value="80" max="500" aria-label="本級經驗值">16%</progress>
-              <p>本級進度 &nbsp;80 / 500 XP</p>
+              <progress data-rank-progress value="0" max="200" aria-label="本級經驗值">0%</progress>
+              <p data-rank-xp>本級進度　0 / 200 XP</p>
             </div>
           </div>
           <ol class="profile__ranks" aria-label="探索員等級">
-            <li class="missions__panel">
+            <li class="missions__panel" data-level="1" aria-current="step">
               <span class="section-title__label" lang="en">LV.01</span>
               <b>見習觀測員</b>
               <span lang="en">0 XP</span>
             </li>
-            <li class="missions__panel">
+            <li class="missions__panel" data-level="2">
               <span class="section-title__label" lang="en">LV.02</span>
               <b>軌道巡查員</b>
               <span lang="en">200 XP</span>
             </li>
-            <li class="missions__panel" aria-current="step">
+            <li class="missions__panel" data-level="3">
               <span class="section-title__label" lang="en">LV.03</span>
               <b>星域調查員</b>
               <span lang="en">500 XP</span>
             </li>
-            <li class="missions__panel">
+            <li class="missions__panel" data-level="4">
               <span class="section-title__label" lang="en">LV.04</span>
               <b>深空領航員</b>
               <span lang="en">1,000 XP</span>
             </li>
-            <li class="missions__panel">
+            <li class="missions__panel" data-level="5">
               <span class="section-title__label" lang="en">LV.05</span>
               <b>星際開拓者</b>
               <span lang="en">1,800 XP</span>
@@ -179,29 +179,29 @@
         <div class="container">
           <div class="section-title">
             <p class="section-title__label" lang="en">ACHIEVEMENTS</p>
-            <h2 class="section-title__heading" id="achievements-title">成就徽章 <span class="missions__demo">示意資料</span></h2>
+            <h2 class="section-title__heading" id="achievements-title">成就徽章</h2>
           </div>
-          <p class="achievements__count">1 / 3 已解鎖</p>
+          <p class="achievements__count">0 / 3 已解鎖</p>
           <div class="missions__cards">
-            <article class="achievement missions__panel">
+            <article class="achievement missions__panel" data-achievement-id="first-contact">
               <img src="assets/icons/achievements/first-contact.svg" alt="" width="96" height="96" loading="lazy">
               <div>
-                <p class="badge">已解鎖</p>
+                <p class="badge">未解鎖</p>
                 <h3>初次接觸</h3>
-                <p>提交第一筆星球觀測。</p>
+                <p>首次完成聲紋採樣。</p>
               </div>
-              <p class="achievement__record">完成於 <time datetime="2091-02-12">2091.02.12</time></p>
+              <p class="achievement__record">解鎖進度 &nbsp;0 / 1</p>
             </article>
-            <article class="achievement missions__panel">
+            <article class="achievement missions__panel" data-achievement-id="deep-echo">
               <img src="assets/icons/achievements/abyss-echo.svg" alt="" width="96" height="96" loading="lazy">
               <div>
-                <p class="badge">進行中</p>
+                <p class="badge">未解鎖</p>
                 <h3>深淵回聲</h3>
                 <p>完成 NOVA‑07 三站聲紋採樣。</p>
               </div>
-              <p class="achievement__record">解鎖進度 &nbsp;2 / 3</p>
+              <p class="achievement__record">解鎖進度 &nbsp;0 / 3</p>
             </article>
-            <article class="achievement missions__panel">
+            <article class="achievement missions__panel" data-achievement-id="three-worlds">
               <img src="assets/icons/achievements/three-worlds.svg" alt="" width="96" height="96" loading="lazy">
               <div>
                 <p class="badge">未解鎖</p>

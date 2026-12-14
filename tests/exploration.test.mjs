@@ -14,17 +14,22 @@ for (const first of ids) {
       const { getSnapshot, subscribe, dispatch } = createExploration();
       const changes = [];
       subscribe((snapshot) => changes.push(snapshot));
+      assert.equal(getSnapshot().firstSample, null);
       assert.deepEqual(getSnapshot().sampledStationIds, []);
       assert.deepEqual(getSnapshot().rewards, {});
       for (const [index, id] of order.entries()) {
         const result = dispatch(sample(id));
         assert.equal(result.status, "updated");
         assert.deepEqual(result.newRewardIds, index === 2 ? ["mission:ice-echo"] : []);
+        assert.deepEqual(result.newAchievementIds, [["first-contact"], [], ["deep-echo"]][index]);
+        assert.equal(changes[index].firstSample.stationId, first);
+        assert.deepEqual(changes[index].firstSample, changes[0].firstSample);
         assert.deepEqual(changes[index].sampledStationIds, order.slice(0, index + 1));
         assert.equal(total(changes[index]), index === 2 ? 300 : 0);
         const duplicate = dispatch(sample(id));
         assert.equal(duplicate.status, "unchanged");
         assert.deepEqual(duplicate.newRewardIds, []);
+        assert.deepEqual(duplicate.newAchievementIds, []);
       }
       assert.equal(dispatch(sample(order[2])).status, "unchanged");
       assert.equal(changes.length, 3);
@@ -62,6 +67,7 @@ test("非法與未開放事件不改變狀態", () => {
   ]) {
     assert.equal(dispatch(action).status, "rejected");
     assert.equal(getSnapshot(), initial);
+    assert.equal(getSnapshot().firstSample, null);
   }
 });
 

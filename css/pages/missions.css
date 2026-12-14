@@ -264,6 +264,20 @@
   outline-color: var(--color-border-focus);
 }
 
+.profile__ranks [aria-current="step"] b {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.profile__experience,
+.profile__values b {
+  min-width: 0;
+}
+
+.profile__values b {
+  overflow-wrap: anywhere;
+}
+
 /* Achievements */
 .achievements, .collection { padding-bottom: 54px; }
 .achievements .container {

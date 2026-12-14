@@ -651,3 +651,20 @@ main.js 僅於 .galaxy 載入 galaxy.js。三個 button 的 data-system-id 為 u
 依使用者核准，網站定位點只呈現 Default、Hover、Focus Visible。觀測後維持原紫色掃描圖示與透明度，離開滑入及鍵盤焦點即回 Default。E1 的 Observed 覆蓋 Hover／Focus 問題已解決。保留 observedSpeciesIds、data-observed、無障礙已觀測文字及視窗內辨識狀態。Figma 127:432 原始四態未修改，127:417 的 species-hotspot-observed.svg 保留至 TASK 008 整理。
 
 本機 HTTP、無頭 Chrome 158，1440 與 390px × 一般及 forced-colors × 三種生物，共 12 組通過。核對 44 × 44px、觀測前後圖示及透明度、焦點外框、重開不重複記錄、收藏與取消、關閉回焦與 scrollY。未請求 Observed SVG。核心測試 9／9 通過。
+
+## TASK 006-E3｜探索員 XP、等級與成就（2026-12-14）
+
+基準 5dc4839。Figma MCP 唯讀核對 [MISSIONS 56:95](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=56-95)、[PROFILE 56:140](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=56-140) 與 [ACHIEVEMENTS 56:155](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=56-155)。保留 EXPLORER #007、五張等級卡、三張成就卡及 96 × 96px 原始 SVG。56:159、56:176、56:198 分別沿用 first-contact.svg、abyss-echo.svg、three-worlds.svg。沒有新增素材。
+
+- 初始為見習觀測員、LV.01、0 項任務、0 / 200 XP，距 LV.02 差 200。依 0、200、500、1,000、1,800 XP 切換見習觀測員、軌道巡查員、星域調查員、深空領航員、星際開拓者。data-level 對應目前等級，僅一張有 aria-current="step"、紫色外框和稱號底線。累計 XP 與本級跨度分列，滿級後顯示累計總額、已達最高等級及滿格進度條。
+- 三張 data-achievement-id 卡初始分別為 0/1、0/3、0/3，合計 0/3。核准以首次成功採樣解鎖「初次接觸」，替換原稿模糊的觀測說明。未解鎖與進行中顯示進度，已解鎖才建立具 datetime 的 time。故事手記保留世界觀日期，收藏仍標示示意資料。PROFILE 和成就不再帶入 580 XP 或 2091 年範例。
+- [DEEP DIVE V2 120:222](https://www.figma.com/design/Dnh5ZEINs7dMrj3iztCCjm/ORBITAL?node-id=120-222) 沿用單一採樣視窗。首站依 127:2104 補初次接觸通知，桌面自然增高到 480 × 304px。第二站 120:496 維持 480 × 264px。第三站 120:569 為 560 × 460px，顯示 +300 XP 與深淵回聲解鎖。無額外視窗、獎勵或定位點徽章。
+
+### 驗收
+
+1. `node --test tests/exploration.test.mjs tests/progress.test.mjs` 共 33 項通過，含原 9 項與新增 24 項。涵蓋 18 個 XP 測值、六種站序、首次採樣同次提交與日期、跨日、重送、非法事件、唯讀快照及回填不重播。
+2. 無頭 Chrome 158，本機 http://127.0.0.1:18763，高 900px。兩頁各測 1440、1280、1024、768、390、320px × 根字級 16／32px × 一般／forced-colors，共 48 組。驗證主內容寬度、等級卡、進度條、成就日期、三次採樣提示及操作可達性。未測得主內容水平溢出。採樣視窗背景鎖定、Esc、繼續探索、關閉回焦、原捲動位置及開窗失敗文字回退另測通過。
+3. MISSIONS 測試文件以實際核心事件與可控日期產生快照，覆蓋 0、300、400、500、1,000、1,800、2,500 XP，另驗證每日單筆 100 XP 與 pageshow 重繪。同步核對任務數、歷史及三項成就，三境行者維持最多 1/3。正式初始化未加入測試資料。
+4. 回歸六頁載入、五頁手機導覽、三種星系入口、資料庫搜尋篩選與預篩、深潛往返、觀測及收藏。定位點 1440／390px × 兩模式 × 三生物共 12 組通過，未請求綠勾圖示。停用 JS 或模組失敗時保留初始進度、空徽章狀態及停用採樣。正常流程未見非預期執行例外或失敗請求。
+
+尚未執行實機觸控、跨瀏覽器、讀屏及逐像素驗收。記憶體依文件分開，進入新的 MISSIONS 文件不會沿用深潛頁的 XP 與成就。跨頁同步及重載保存待 006-F，詳見[功能規格](functional-spec.md)。
