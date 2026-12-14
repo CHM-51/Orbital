@@ -13,7 +13,7 @@ export function canWrite(status) {
   return !["loading", "unavailable", "invalid", "unsupported-version", "no-locks"].includes(status);
 }
 
-export function bindStorageStatus(container, session, retry) {
+export function bindStorageStatus(container, session, retry, { initialVisit = false } = {}) {
   const notice = document.createElement("p");
   notice.setAttribute("role", "status");
   notice.tabIndex = -1;
@@ -31,8 +31,12 @@ export function bindStorageStatus(container, session, retry) {
     button.disabled = true;
     try {
       notice.focus({ preventScroll: true });
-      const ticket = session.getEpoch();
-      await session.refresh(Boolean(retry));
+      let ticket = session.getEpoch();
+      if (initialVisit && !ticket && !session.getSnapshot()) {
+        ticket = await session.recoverInitialVisit();
+      } else {
+        await session.refresh(Boolean(retry));
+      }
       if (retry && ticket && ticket === session.getEpoch()) await retry();
     } catch (error) {
       console.error("重試探索操作失敗。", error);

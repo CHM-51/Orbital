@@ -11,6 +11,8 @@ export function createSession({ storage, locks, now }) {
   let damagedRaw;
   let status = "loading";
   let initializing;
+  let initialSource;
+  let externalChange = false;
 
   function publish(reason, next = snapshot) {
     snapshot = next;
@@ -77,6 +79,7 @@ export function createSession({ storage, locks, now }) {
   async function refresh(passive = false) {
     if (initializing) return initializing;
     const data = storage.read();
+    initialSource ??= data.status;
     if (!needsEpoch(data) || !locks?.request) {
       sync(data, passive);
       return;
@@ -87,6 +90,30 @@ export function createSession({ storage, locks, now }) {
     initializing = initialize();
     await initializing;
     initializing = null;
+  }
+
+  // 只有正式詳細頁的首次手動重試可以從無世代恢復造訪資格。
+  // 若等待期間另一頁已建立或重置紀錄，只同步，不把新世代當成本次造訪。
+  async function recoverInitialVisit() {
+    if (snapshot || initializing || externalChange || !locks?.request
+      || !["missing", "legacy", "unavailable"].includes(initialSource)) {
+      await refresh();
+      return null;
+    }
+    const before = storage.read();
+    try {
+      return await locks.request(writeLock, () => {
+        const current = storage.read();
+        const unchanged = before.status === current.status && before.epoch === current.epoch;
+        const eligible = initialSource === "unavailable" || initialSource === current.status;
+        const first = !snapshot && !externalChange && unchanged && eligible;
+        sync(current);
+        return first ? epoch : null;
+      });
+    } catch {
+      failure("lock-error");
+      return null;
+    }
   }
 
   async function submit(action, reset) {
@@ -133,7 +160,11 @@ export function createSession({ storage, locks, now }) {
     ready: refresh(),
     getSnapshot: () => snapshot,
     getEpoch: () => epoch,
-    subscribe, refresh,
+    subscribe, refresh, recoverInitialVisit,
+    syncExternal() {
+      externalChange = true;
+      return refresh(true);
+    },
     dispatch: (action) => submit({ ...action }, false),
     reset: () => submit(null, true),
   };
@@ -151,7 +182,7 @@ export function getSession() {
   }
   session = createSession({ storage, locks });
   const sync = () => session.refresh(true);
-  storage.listen(sync);
+  storage.listen(session.syncExternal);
   window.addEventListener("pageshow", sync);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) sync();

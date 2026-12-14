@@ -10,13 +10,14 @@ if (detail?.querySelector("#orbit #planet-title")) {
       if (!planet?.detailHref || !location.pathname.endsWith("/" + planet.detailHref)) return;
       const session = getSession();
       const visit = async () => {
-        if (detail.dataset.planetId === planet.id && detail.querySelector("#orbit #planet-title")
+        if (document.querySelector("main.planet-detail[data-planet-id]") === detail
+          && detail.dataset.planetId === planet.id && detail.querySelector("#orbit #planet-title")
           && location.pathname.endsWith("/" + planet.detailHref)) {
           await session.dispatch({ type: "visitDetail", planetId: planet.id });
         }
       };
       const status = detail.querySelector("[data-storage]");
-      if (status) bindStorageStatus(status, session, visit);
+      if (status) bindStorageStatus(status, session, visit, { initialVisit: true });
       session.ready.then(() => {
         if (session.getEpoch()) return visit();
       });

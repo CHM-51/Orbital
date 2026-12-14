@@ -72,13 +72,25 @@ export function initDeepDive() {
     else await observe();
   });
 
+  function renderSampleSummary() {
+    const { station, complete } = sampling;
+    const total = `${progress.value} / ${progress.max}`;
+    const summary = complete
+      ? `${station.name}已採樣・三站聲紋採樣完成　${total}`
+      : `${station.name}的聲紋資料已記錄。\n調查進度：${total}`;
+    if (message.summary.textContent !== summary) message.summary.textContent = summary;
+  }
+
   function renderSamples(snapshot, status) {
     const sampledStationIds = snapshot?.sampledStationIds ?? [];
     progress.hidden = !snapshot;
     progress.max = iceEcho.stationIds.length;
     progress.value = sampledStationIds.length;
     progressLabel.textContent = snapshot ? `聲紋採樣進度　${progress.value} / ${progress.max}` : "採樣進度尚未載入";
-    if (sampling && (sampling.epoch !== session.getEpoch() || !sampledStationIds.includes(sampling.id))) prompt.close();
+    if (sampling && prompt.open) {
+      if (sampling.epoch !== session.getEpoch() || !sampledStationIds.includes(sampling.station.id)) prompt.close();
+      else renderSampleSummary();
+    }
     for (const control of controls) {
       const done = sampledStationIds.includes(control.station.id);
       if ((done || !canWrite(status)) && document.activeElement === control.button) {
@@ -108,17 +120,13 @@ export function initDeepDive() {
     if (result.status === "storage-error") feedback.textContent = "本次操作尚未儲存，請重試。";
     if (result.status !== "updated") return;
 
-    sampling = { heading, scrollY, id: station.id, epoch: session.getEpoch() };
-    const { sampledStationIds, rewards } = result.snapshot;
-    const reward = rewards[result.newRewardIds[0]];
+    const reward = result.snapshot.rewards[result.newRewardIds[0]];
     const complete = Boolean(reward);
-    const total = `${sampledStationIds.length} / ${iceEcho.stationIds.length}`;
+    sampling = { heading, scrollY, station, complete, epoch: session.getEpoch() };
     prompt.classList.toggle("sample-dialog--complete", complete);
     message.label.textContent = complete ? "MISSION COMPLETE" : "SAMPLE ACQUIRED";
     message.title.textContent = complete ? iceEcho.title : "聲紋樣本採集成功";
-    message.summary.textContent = complete
-      ? `${station.name}已採樣・三站聲紋採樣完成　${total}`
-      : `${station.name}的聲紋資料已記錄。\n調查進度：${total}`;
+    renderSampleSummary();
     const unlocks = [];
     if (result.newAchievementIds.includes("first-contact")) unlocks.push("初次接觸");
     if (result.newAchievementIds.includes("deep-echo")) unlocks.push("深淵回聲");
