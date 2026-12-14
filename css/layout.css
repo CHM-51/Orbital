@@ -11,15 +11,20 @@
 
 .site-nav {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   min-height: 80px;
   background: linear-gradient(var(--color-border-subtle), var(--color-border-subtle))
     bottom / 100% var(--border-width-default) no-repeat;
 }
 
+.site-nav__menu:not([hidden]) {
+  display: contents;
+}
+
 .site-nav__list {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--grid-gutter);
   margin: 0;
   padding: 0;
@@ -31,6 +36,7 @@
 }
 
 .site-header__brand {
+  grid-area: 1 / 2;
   display: flex;
   align-items: flex-start;
   gap: var(--space-8);
@@ -50,31 +56,89 @@
   height: var(--space-32);
 }
 
-/* 暫定窄螢幕布局，保留全部導覽項目，待手機稿確認。 */
+.site-nav__toggle {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-text-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.site-nav__toggle span,
+.site-nav__toggle span::before,
+.site-nav__toggle span::after {
+  display: block;
+  width: var(--space-24);
+  height: var(--border-width-focus);
+  background: currentColor;
+}
+
+.site-nav__toggle span {
+  position: relative;
+  margin-inline: auto;
+}
+
+.site-nav__toggle span::before,
+.site-nav__toggle span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-8);
+}
+
+.site-nav__toggle span::after {
+  top: calc(-1 * var(--space-8));
+}
+
+.site-nav__toggle[aria-expanded="true"] span {
+  transform: rotate(45deg);
+}
+
+.site-nav__toggle[aria-expanded="true"] span::before {
+  top: 0;
+  transform: rotate(90deg);
+}
+
+.site-nav__toggle[aria-expanded="true"] span::after {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .site-nav__toggle span {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+}
+
+/* 與 navigation.js 的 matchMedia 同步。 */
 @media (max-width: 46rem) {
   .site-nav {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     padding-block: var(--space-16);
     gap: var(--space-8);
   }
 
   .site-header__brand {
-    grid-area: 1 / 1 / 2 / -1;
-    justify-self: center;
+    grid-area: 1 / 1;
+    justify-self: start;
+    min-width: 0;
+    font-size: min(var(--font-size-title), 9vw);
   }
 
-  .site-nav__list,
-  .site-nav__list:last-child {
+  .site-nav__menu:not([hidden]) {
+    grid-column: 1 / -1;
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-4);
   }
-}
 
-/* 放不下四個項目時，每組各佔一列，保留閱讀順序。 */
-@media (max-width: 30rem) {
-  .site-nav {
-    grid-template-columns: 1fr;
+  .site-nav__list,
+  .site-nav__list:last-child {
+    justify-content: center;
+    gap: var(--space-4);
   }
 }
 
