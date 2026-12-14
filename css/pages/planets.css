@@ -100,6 +100,7 @@
 }
 
 .archive-search input {
+  color: var(--color-text-primary);
   min-width: 0;
   width: 100%;
   background: none;
@@ -127,6 +128,8 @@
 }
 
 .archive-filters [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
   background-color: var(--color-surface-tinted);
   border-color: var(--color-border-focus);
 }
@@ -136,6 +139,30 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
+}
+
+.archive-filters button:enabled {
+  cursor: pointer;
+}
+
+.archive-index [hidden] {
+  display: none;
+}
+
+.archive-index__empty {
+  display: grid;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  text-align: center;
+}
+
+.archive-index__empty p {
+  color: var(--color-text-secondary);
+}
+
+.archive-index__clear {
+  display: flex;
+  margin: 0 auto var(--space-24);
 }
 
 .archive-index__grid {
@@ -284,13 +311,8 @@
 }
 
 @media (forced-colors: active) {
-  .archive-filters [aria-pressed="true"] {
-    outline: var(--border-width-focus) solid Highlight;
-    outline-offset: 2px;
-  }
-
   .archive-search input::placeholder,
-  .archive-filters button {
+  .archive-filters button:disabled {
     color: GrayText;
   }
 }

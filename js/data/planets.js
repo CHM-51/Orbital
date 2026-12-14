@@ -1,0 +1,32 @@
+export const planets = [
+  {
+    id: "nova-07",
+    code: "NOVA-07",
+    nameZh: "冰穹星",
+    systemId: "umbra",
+    type: "ice-ocean",
+    image: "assets/images/planets/planet-nova-07.webp",
+    alt: "NOVA-07 的深藍海洋與冰白雲層",
+    detailHref: "planet-detail.html",
+  },
+  {
+    id: "elysia",
+    code: "ELYSIA",
+    nameZh: "熔炎星",
+    systemId: "cinder",
+    type: "volcanic",
+    image: "assets/images/planets/planet-elysia.webp",
+    alt: "ELYSIA 的暗紫色地表與明亮的熔岩裂隙",
+    detailHref: null,
+  },
+  {
+    id: "veran",
+    code: "VERAN",
+    nameZh: "維珊星",
+    systemId: "amber",
+    type: "rocky",
+    image: "assets/images/planets/planet-veran.webp",
+    alt: "VERAN 的赭金色地表與大氣光暈",
+    detailHref: null,
+  },
+];

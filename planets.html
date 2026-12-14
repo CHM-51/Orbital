@@ -66,18 +66,25 @@
         <div class="archive-index__tools">
           <label class="archive-search">
             <img src="assets/icons/archive-search.svg" alt="">
-            <input type="search" aria-label="搜尋名稱或星球代號" placeholder="搜尋名稱或星球代號" disabled>
+            <input type="search" aria-label="搜尋名稱、代號或星系" placeholder="搜尋名稱、代號或星系" autocomplete="off" disabled>
           </label>
           <div class="archive-filters" role="group" aria-label="星球類型篩選">
-            <button type="button" aria-pressed="true" disabled>全部</button>
-            <button type="button" aria-pressed="false" disabled>冰洋</button>
-            <button type="button" aria-pressed="false" disabled>火山</button>
-            <button type="button" aria-pressed="false" disabled>岩質</button>
+            <button type="button" data-filter-type="all" aria-pressed="true" disabled>全部</button>
+            <button type="button" data-filter-type="ice-ocean" aria-pressed="false" disabled>冰洋</button>
+            <button type="button" data-filter-type="volcanic" aria-pressed="false" disabled>火山</button>
+            <button type="button" data-filter-type="rocky" aria-pressed="false" disabled>岩質</button>
           </div>
-          <p class="archive-index__count">共 3 筆檔案</p>
+          <p class="archive-index__count" role="status">共 3 筆檔案</p>
         </div>
+        <div class="archive-index__empty" hidden>
+          <h3>未找到符合條件的星球。</h3>
+          <p>試著更換搜尋關鍵字或星球類型。</p>
+        </div>
+        <button type="button" class="archive-index__clear btn btn--tech btn--secondary archive__text-button" hidden>
+          清除搜尋條件<span class="btn__icon" aria-hidden="true"></span>
+        </button>
         <div class="archive-index__grid">
-            <article class="planet-card planet-card--archive">
+            <article class="planet-card planet-card--archive" data-planet-id="nova-07">
               <div class="planet-card__media">
                 <img class="planet-card__image" src="assets/images/planets/planet-nova-07.webp"
                      width="1536" height="1024" loading="lazy" decoding="async"
@@ -99,7 +106,7 @@
               </div>
             </article>
 
-            <article class="planet-card planet-card--archive">
+            <article class="planet-card planet-card--archive" data-planet-id="elysia">
               <div class="planet-card__media">
                 <img class="planet-card__image" src="assets/images/planets/planet-elysia.webp"
                      width="1536" height="1024" loading="lazy" decoding="async"
@@ -121,7 +128,7 @@
               </div>
             </article>
 
-            <article class="planet-card planet-card--archive">
+            <article class="planet-card planet-card--archive" data-planet-id="veran">
               <div class="planet-card__media">
                 <img class="planet-card__image" src="assets/images/planets/planet-veran.webp"
                      width="1536" height="1024" loading="lazy" decoding="async"
