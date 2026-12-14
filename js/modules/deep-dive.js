@@ -1,4 +1,5 @@
 import { species } from "../data/species.js";
+import { stations, iceEcho } from "../data/missions.js";
 import { dispatch, getSnapshot, subscribe } from "../core/exploration.js";
 
 export function initDeepDive() {
@@ -8,7 +9,31 @@ export function initDeepDive() {
   const header = page.querySelector(".dive-header");
   const progress = header?.querySelector("#sample-progress");
   const dialog = page.querySelector("dialog.species-dialog");
-  if (!dialog?.showModal || progress?.max !== 3 || progress.value !== 0) return;
+  const progressLabel = header?.querySelector('label[for="sample-progress"]');
+  const prompt = page.querySelector(".sample-dialog");
+  if (!dialog?.showModal || !prompt?.showModal || !progress || !progressLabel) return;
+
+  const message = {
+    label: prompt.querySelector(".section-title__label"),
+    title: prompt.querySelector("#sample-title"),
+    summary: prompt.querySelector("#sample-summary"),
+    reward: prompt.querySelector(".sample-dialog__reward"),
+    xp: prompt.querySelector("strong"),
+    history: prompt.querySelector('a[href="missions.html#history"]'),
+    resume: prompt.querySelector("button"),
+  };
+  if (Object.values(message).some((element) => !element)) return;
+  const controls = [];
+  for (const station of stations) {
+    const stop = page.querySelector(`#${station.id}`);
+    const button = stop?.querySelector(`button[data-station-id="${station.id}"]`);
+    const label = button?.querySelector("span");
+    const status = stop?.querySelector("[data-sample-status]");
+    const feedback = stop?.querySelector(".sample-feedback");
+    const heading = stop?.querySelector("h2");
+    if (!label || !status || !feedback || !heading) return;
+    controls.push({ station, button, label, status, feedback, heading });
+  }
 
   const closeButtons = dialog.querySelectorAll("button[data-close]");
   const favorite = dialog.querySelector("button[data-favorite]");
@@ -35,8 +60,61 @@ export function initDeepDive() {
   }
 
   let active = null;
+  let sampling = null;
+
+  function renderSamples({ sampledStationIds }) {
+    progress.max = iceEcho.stationIds.length;
+    progress.value = sampledStationIds.length;
+    progressLabel.textContent = `聲紋採樣進度　${progress.value} / ${progress.max}`;
+    for (const control of controls) {
+      const done = sampledStationIds.includes(control.station.id);
+      control.button.disabled = done;
+      control.label.textContent = done ? "已完成採樣" : "採集聲紋";
+      control.status.textContent = done ? "已採樣" : "尚未採樣";
+      control.status.toggleAttribute("data-complete", done);
+    }
+  }
+
+  function restoreStation() {
+    if (!sampling) return;
+    sampling.heading.focus({ preventScroll: true });
+    window.scrollTo(0, sampling.scrollY);
+    sampling = null;
+  }
+
+  function sample({ station, heading, feedback }) {
+    if (active || sampling || dialog.open || prompt.open) return;
+    const scrollY = window.scrollY;
+    const result = dispatch({ type: "sampleStation", stationId: station.id });
+    if (result.status !== "updated") return;
+
+    sampling = { heading, scrollY };
+    const { sampledStationIds, rewards } = result.snapshot;
+    const reward = rewards[result.newRewardIds[0]];
+    const complete = Boolean(reward);
+    const total = `${sampledStationIds.length} / ${iceEcho.stationIds.length}`;
+    prompt.classList.toggle("sample-dialog--complete", complete);
+    message.label.textContent = complete ? "MISSION COMPLETE" : "SAMPLE ACQUIRED";
+    message.title.textContent = complete ? iceEcho.title : "聲紋樣本採集成功";
+    message.summary.textContent = complete
+      ? `${station.name}已採樣・三站聲紋採樣完成　${total}`
+      : `${station.name}的聲紋資料已記錄。\n調查進度：${total}`;
+    message.reward.hidden = !complete;
+    message.history.hidden = !complete;
+    message.xp.textContent = complete ? `+${reward.xp} XP` : "";
+    try {
+      prompt.showModal();
+      prompt.scrollTop = 0;
+    } catch (error) {
+      feedback.textContent = [message.title.textContent, message.summary.textContent,
+        complete ? message.reward.textContent.trim() : ""].join(" ");
+      restoreStation();
+      console.warn("採樣已記錄，改用站點文字提示。", error);
+    }
+  }
 
   function render(snapshot) {
+    renderSamples(snapshot);
     for (const [id, { button, item }] of targets) {
       const observed = snapshot.observedSpeciesIds.includes(id);
       button.toggleAttribute("data-observed", observed);
@@ -52,7 +130,7 @@ export function initDeepDive() {
 
   function openSpecies(button) {
     const target = targets.get(button.dataset.speciesId);
-    if (target?.button !== button || dialog.open || active) return;
+    if (target?.button !== button || dialog.open || active || sampling || prompt.open) return;
     const { item } = target;
     const scrollY = window.scrollY;
     fields.name.textContent = item.nameZh;
@@ -75,6 +153,11 @@ export function initDeepDive() {
     render(getSnapshot());
   }
 
+  for (const control of controls) {
+    control.button.addEventListener("click", () => sample(control));
+  }
+  message.resume.addEventListener("click", () => prompt.close());
+  prompt.addEventListener("close", restoreStation);
   for (const button of hotspots) {
     button.addEventListener("click", () => openSpecies(button));
   }

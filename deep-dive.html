@@ -59,11 +59,12 @@
               <span class="section-title__label" lang="en">SURFACE ENTRY</span>
               <span class="dive-stop__depth">0 m</span>
             </p>
-            <h2 class="section-title__heading" id="surface-title">冰潮裂谷</h2>
+            <h2 class="section-title__heading" id="surface-title" tabindex="-1">冰潮裂谷</h2>
             <p class="section-title__description">霧橋沿裂谷下降。微弱的回聲從冰層下傳來。</p>
             <div class="dive-stop__sample">
-              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
-              <span>尚未採樣</span>
+              <button type="button" class="btn btn--tech btn--primary" data-station-id="surface" disabled><span>採集聲紋</span><span class="btn__icon" aria-hidden="true"></span></button>
+              <span data-sample-status>尚未採樣</span>
+              <p class="sample-feedback" role="status"></p>
             </div>
           </div>
         </div>
@@ -77,11 +78,12 @@
               <span class="section-title__label" lang="en">SUBGLACIAL DRIFT</span>
               <span class="dive-stop__depth">280 m</span>
             </p>
-            <h2 class="section-title__heading" id="drift-title">浮光帶</h2>
+            <h2 class="section-title__heading" id="drift-title" tabindex="-1">浮光帶</h2>
             <p class="section-title__description">稜帆藻漂過冰緣，迴光鰩循著微光穿過水流。</p>
             <div class="dive-stop__sample">
-              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
-              <span>尚未採樣</span>
+              <button type="button" class="btn btn--tech btn--primary" data-station-id="drift" disabled><span>採集聲紋</span><span class="btn__icon" aria-hidden="true"></span></button>
+              <span data-sample-status>尚未採樣</span>
+              <p class="sample-feedback" role="status"></p>
             </div>
           </div>
         </div>
@@ -109,11 +111,12 @@
               <span class="section-title__label" lang="en">SEAFLOOR VENTS</span>
               <span class="dive-stop__depth">1,420 m</span>
             </p>
-            <h2 class="section-title__heading" id="vents-title">玄煙熱泉群</h2>
+            <h2 class="section-title__heading" id="vents-title" tabindex="-1">玄煙熱泉群</h2>
             <p class="section-title__description">鐘脈群體依附在岩床上，開合節奏與回聲相近。</p>
             <div class="dive-stop__sample">
-              <button type="button" class="btn btn--tech btn--primary" disabled>採集聲紋<span class="btn__icon" aria-hidden="true"></span></button>
-              <span>尚未採樣</span>
+              <button type="button" class="btn btn--tech btn--primary" data-station-id="vents" disabled><span>採集聲紋</span><span class="btn__icon" aria-hidden="true"></span></button>
+              <span data-sample-status>尚未採樣</span>
+              <p class="sample-feedback" role="status"></p>
             </div>
           </div>
         </div>
@@ -128,6 +131,20 @@
              width="1359" height="1157" loading="lazy" decoding="async" alt="">
       </section>
     </main>
+    <dialog class="sample-dialog" aria-labelledby="sample-title" aria-describedby="sample-summary">
+      <p class="section-title__label" lang="en">SAMPLE ACQUIRED</p>
+      <h2 id="sample-title">聲紋樣本採集成功</h2>
+      <p id="sample-summary"></p>
+      <div class="sample-dialog__reward" hidden>
+        <strong lang="en"></strong>
+        <p>成就條件達成｜深淵回聲</p>
+        <p>獎勵僅記於本頁，重新載入會清空，尚未同步至探索紀錄。</p>
+      </div>
+      <div class="sample-dialog__actions">
+        <button type="button" class="btn btn--tech btn--primary" autofocus>繼續探索<span class="btn__icon" aria-hidden="true"></span></button>
+        <a class="btn btn--tech btn--ghost" href="missions.html#history" hidden>查看探索紀錄<span class="btn__icon" aria-hidden="true"></span></a>
+      </div>
+    </dialog>
     <dialog class="species-dialog" aria-labelledby="species-name">
       <div class="species-dialog__header">
         <p class="section-title__label" lang="en">ORBITAL / SPECIES DATABASE · SPECIES ANALYSIS</p>

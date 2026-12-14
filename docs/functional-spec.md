@@ -83,7 +83,7 @@
 
 core/exploration.js 僅管理兩個私有 Set。getSnapshot() 回傳凍結物件與唯讀陣列 observedSpeciesIds、favoriteSpeciesIds。dispatch(action) 接受 type 為 observeSpecies 或 setFavorite 的物件，兩者均帶 speciesId，後者另帶布林 selected。非法 ID、非布林收藏值與重複操作不更新。subscribe(listener) 回傳取消訂閱函式，僅在資料變動後通知。重開視窗時另讀快照。E1 不回傳任務結果、不寫入本機儲存，重新載入即清空。
 
-006-E2 再由此介面接入站點採樣與任務。三站採集按鈕目前停用，HUD 固定 0/3。006-E3 再推導 XP、等級與成就。006-F 才接入持久化與 MISSIONS 收藏。未來若核准動畫，移動 .dive-species 整個容器，維持圖像、名稱與按鈕同步。動畫及捲動均不可觸發觀測。
+E1 的停用採樣與固定 0/3 已由 E2 接替。006-E3 再推導 XP、等級與成就。006-F 才接入持久化與 MISSIONS 收藏。未來若核准動畫，移動 .dive-species 整個容器，維持圖像、名稱與按鈕同步。動畫及捲動均不可觸發觀測。
 
 每個生物透明圖與按鈕共用定位容器，縮放及換欄時一同移動。每種一個可操作點，遠近裝飾不重複建點。非操作圖層不攔截指標，HUD 留在頂列，捲動定位與鍵盤聚焦預留實際頂列高度。可雙向自然捲動，三站錨點始終有效。
 
@@ -93,8 +93,25 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 
 ### E2｜採樣與每日事件
 
+已實作於 js/data/missions.js、js/core/exploration.js、js/modules/deep-dive.js、js/modules/missions.js 與 js/main.js。以下為 E2 實際介面，取代 E1 兩個 Set 的內部實作。第 6 節的持久化仍是 F 規劃。
+
+|id|title|targetId|availability|repeat|rewardXp|stationIds|
+|---|---|---|---|---|---:|---|
+|ice-echo|追查冰下回聲|nova-07|open|once|300|surface、drift、vents|
+|lava-boundary|丈量熔流邊界|elysia|locked|once|240|空|
+|plateau-ruins|比對高原遺構|veran|locked|once|260|空|
+|daily-file|每日瀏覽星球檔案|nova-07|open|daily|100|空|
+
+stations 提供 id、name、depth（公尺）。surface 冰潮裂谷 0、drift 浮光帶 280、vents 玄煙熱泉群 1420。任務由事件推導，沒有直接完成任務或指定 XP 的操作。
+
+1. createExploration({ initial, now }) 可注入已驗證初始快照和測試時鐘。正式文件各自建立空實例。getSnapshot() 回傳 version 1、observedSpeciesIds、favoriteSpeciesIds、sampledStationIds 及 rewards。快照、陣列、獎勵表與每筆紀錄皆凍結。未保存彙總數字。
+2. dispatch(action) 保留 observeSpecies、setFavorite，新增 sampleStation（stationId）與 visitDetail（planetId）。回傳 status、reason、snapshot、newRewardIds。updated 才發布一次新快照，unchanged 表示合法重送，rejected 表示非法事件、型別、ID 或不支援的任務。訂閱與讀取不發獎。
+3. commit(changes, mission) 在發布前合併事件與唯一獎勵。mission:ice-echo 及 daily:daily-file:YYYY-MM-DD 各自只寫一次。每筆含 missionId、targetId、localDate、completedAt（ISO 時刻）與 xp。localDate 使用事件當下本機 getFullYear、getMonth 加一及 getDate，月日補零。只有正式檔名、data-planet-id 與詳細頁主標題均符合時才由入口判定，返回快取 pageshow.persisted 時重判。未以日期計時器或錨點觸發。
+4. 視窗只回應當次 updated。第三站由 newRewardIds 判斷並直接合併完成提示，重繪不再開窗。完成後回焦本站標題，觀測仍回生物按鈕。MISSIONS 從 sampledStationIds 推導尚未開始、進行中及已完成，從當日鍵推導每日進度，僅以 rewards 按 completedAt 降序顯示歷史。未開放調查固定 0/2、0/3。
+5. E3 從有效獎勵推導總 XP、等級與成就。F 在初始值注入前驗證儲存內容，於 commit 發布前接入寫入及 storage-error。E2 不使用跨文件傳輸或瀏覽器儲存。以下防重規則目前僅在同一實例內有效，跨文件與重新載入須待 F。
+
 - sampleStation 僅接受三個有效站 ID。新站加入 sampledStationIds，進度取不重複站數，HUD、站點狀態、任務卡同步。按鈕由「採集聲紋」改為「已完成採樣」並阻止再提交。每次成功提示本站名稱與實際 n/3，關閉後維持捲動位置與合理焦點。若原按鈕已無法聚焦，回本站標題。提示不得互相堆疊。
-- 首次集滿三個不同站，同一更新中寫入最後一站與 ice-echo 完成紀錄，自動 +300 XP，呈現 3/3、任務完成與深淵回聲。無須依序、觀測、收藏或額外領取。重按、重進、重載均不得再給獎。另兩項調查顯示暫未開放，核心亦拒絕發獎。
+- 首次集滿三個不同站，同一更新中寫入最後一站與 ice-echo 完成紀錄，自動 +300 XP，呈現 3/3、任務完成與深淵回聲條件達成。無須依序、觀測、收藏或額外領取。重按不得再給獎。另兩項調查顯示暫未開放，核心亦拒絕發獎。
 - visitDetail 僅由正式 planet-detail.html 的 NOVA-07 詳細內容初始化或返回該頁時觸發。以事件當下本機年、月、日組 YYYY-MM-DD，不截取 UTC 日期，不用滿 24 小時判斷。每天首次有效造訪 +100 XP。同日多次、返回或重載共一筆。跨午夜停留不自動發獎，下一次有效造訪重新判定。預覽、錨點、深潛及一般瀏覽不計。
 
 ## 5. E3｜XP、等級與成就
@@ -152,7 +169,8 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 |E1a|三點各自點擊與鍵盤開啟，確認四態、44px 命中範圍、資訊正確、背景不可操作。不同捲動高度分別 Esc 及按鈕關閉，核對焦點與 scrollY。重開已觀測點不新增紀錄。窄版及放大時 HUD、透明圖與裝飾不擋點。|
 |E1b|觀測不自動收藏。三種生物分別加入、重開、取消、重送相同 selected，觀測不受影響。重載兩集合歸零，採樣始終 0/3。模擬 showModal 失敗不得記錄觀測或殘留捲動鎖。|
 |F 收藏|接入保存後才驗收跨頁 #collection 及重載保留。取消後回深潛仍已觀測且可再收藏，XP 不變。|
-|E2a|每次從空狀態直接進深潛，跑三站全部六種排列。每次 0→1→2→3，提示和本站按鈕一致，關閉不跳位。第二站重載後續做、連點末站、完成後重訪均只有一筆 300 XP。|
+|E2a|每次從空狀態直接進深潛，跑三站全部六種排列。每次 0→1→2→3，提示和本站按鈕一致，關閉不跳位。連點末站只有一筆 300 XP。|
+|F 續做|第二站重載後續做、完成後重訪只有一筆 300 XP。跨文件每日限領、跨頁歷史與多分頁同步另驗。|
 |E2b|同日造訪詳細頁兩次只得 100，當日完成三站合計 400。模擬本機 23:59 與次日 00:01 再訪，合計 500，回撥已領日期不再給。兩個停用調查從 UI 或直接送事件皆不得獲獎。|
 |E3|以純函式測試輸入 0、各門檻前一點／當點／後一點及超過 1,800。例 499 為 LV.02 的 299/300，500 為 LV.03 的 0/500，580 為 80/500，1,801 仍 LV.05。確認深淵回聲只通知一次、三境行者鎖定。初次接觸待事件定義後補測。|
 |F1|新來源、跨頁、返回快取、重載及雙分頁更新，核對採樣、收藏、獎勵與歷史一致。測非法 JSON、未知版本、假 ID、錯誤 XP、拒絕存取及配額不足。不得崩潰、覆寫壞檔、誤報成功或重試重複加分。測重置取消、確認及移除失敗。|
@@ -162,5 +180,5 @@ setFavorite(speciesId, selected) 由明確操作加入或移除，重送相同�
 
 - 「正式星球觀測」的完成事件及保存證據、成就日期來源待確認。靜態星球收藏示例及手記是否保留亦待確認，不自動產生個人紀錄。
 - 窄版固定 HUD 與取消收藏文案待確認。
-- 第三站成功與任務完成的提示合併方式、重置當日能否再次領取每日獎勵待決策。不得自行加入額外完成條件或獎勵。
+- 重置當日能否再次領取每日獎勵待決策。不得自行加入額外完成條件或獎勵。
 - 後續若另行核准 GSAP 或 Three.js，僅由展示層訂閱狀態，保留 DOM 控制項、原生捲動、靜態圖與減少動態效果的替代體驗。動畫完成、場景進入與渲染幀不得觸發採樣或發獎。006 不引入相關依賴。

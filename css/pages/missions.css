@@ -34,6 +34,19 @@
   padding-top: var(--space-48);
 }
 
+.missions__demo,
+.missions__notice,
+.history__empty {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-text-secondary);
+}
+
+.history__empty,
+.history__note .missions__demo {
+  margin-top: var(--space-16);
+}
+
 .board, .achievements, .history {
   background: var(--color-surface-section);
 }
