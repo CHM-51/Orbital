@@ -6,8 +6,16 @@ import {
 const textureRoot = new URL("../../assets/textures/nova-07/", import.meta.url);
 const turn = 2 * Math.PI;
 
-// 經線在極點匯聚。最靠近極點的區域逐漸混入同一極區的低解析度平均色。
-function softenPoles(shader) {
+function configureSurfaceShader(shader, minRoughness) {
+  shader.uniforms.minRoughness = { value: minRoughness };
+  // 保留 Three.js 的綠色通道乘法，再限制海面反光，冰川仍使用較高的貼圖值。
+  shader.fragmentShader = `uniform float minRoughness;\n` + shader.fragmentShader.replace(
+    "#include <roughnessmap_fragment>", `
+    #include <roughnessmap_fragment>
+    roughnessFactor = max(roughnessFactor, minRoughness);
+  `);
+
+  // 經線在極點匯聚。最靠近極點的區域逐漸混入同一極區的低解析度平均色。
   shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
     #include <map_fragment>
     float latitudeEdge = min(vMapUv.y, 1.0 - vMapUv.y);
@@ -23,19 +31,20 @@ function softenPoles(shader) {
   `);
 }
 
-export function createPlanet() {
+export function createPlanet({ surface: settings, cloudOpacity, initialY }) {
   const group = new Group();
   const surface = new Mesh(new SphereGeometry(1, 64, 64), new MeshStandardMaterial({
     color: 0xffffff,
-    normalScale: new Vector2(0.38, 0.38),
-    roughness: 1,
-    metalness: 0,
+    normalScale: new Vector2().setScalar(settings.normalScale),
+    roughness: settings.roughness,
+    metalness: settings.metalness,
   }));
-  surface.material.onBeforeCompile = softenPoles;
+  surface.material.onBeforeCompile = (shader) => configureSurfaceShader(shader, settings.minRoughness);
+  surface.rotation.y = initialY;
   const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: 0.65,
+    opacity: cloudOpacity,
     depthWrite: false,
   }));
   const loader = new TextureLoader();

@@ -1,13 +1,32 @@
-import { AmbientLight, DirectionalLight, PerspectiveCamera, Scene } from "../vendor/three/r187/three.module.js";
+import {
+  AmbientLight, DirectionalLight, PerspectiveCamera, ReinhardToneMapping, Scene,
+} from "../vendor/three/r187/three.module.js";
 import { createPlanet } from "./planet-mesh.js";
+
+export const novaSettings = {
+  surface: { roughness: 1, minRoughness: 0.53, metalness: 0, normalScale: 0.38 },
+  cloudOpacity: 0.65,
+  initialY: 335 * Math.PI / 180,
+  sun: { color: 0xeaf4ff, intensity: 2.5, position: [-5, 4, 2] },
+  ambient: { color: 0xb8d4ff, intensity: 0.46 },
+  fill: { color: 0x668cff, intensity: 0.32, position: [4, 0, -2] },
+  toneMapping: ReinhardToneMapping,
+  exposure: 1.3,
+};
+
+function directionalLight({ color, intensity, position }) {
+  const light = new DirectionalLight(color, intensity);
+  light.position.set(...position);
+  return light;
+}
 
 export function createPlanetScene() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 100);
-  const planet = createPlanet();
-  const sun = new DirectionalLight(0xffffff, 3);
-  sun.position.set(-4, 4, 3);
-  scene.add(planet.group, sun, new AmbientLight(0xffffff, 0.18));
+  const planet = createPlanet(novaSettings);
+  const { sun, ambient, fill } = novaSettings;
+  scene.add(planet.group, directionalLight(sun), directionalLight(fill),
+    new AmbientLight(ambient.color, ambient.intensity));
 
   function resize(width, height) {
     camera.aspect = width / height;

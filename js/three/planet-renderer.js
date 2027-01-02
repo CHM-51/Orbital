@@ -1,5 +1,5 @@
-import { ReinhardToneMapping, WebGLRenderer } from "../vendor/three/r187/three.module.js";
-import { createPlanetScene } from "./planet-scene.js";
+import { SRGBColorSpace, WebGLRenderer } from "../vendor/three/r187/three.module.js";
+import { createPlanetScene, novaSettings } from "./planet-scene.js";
 
 export function mountPlanet(stage, fallback) {
   const canvas = document.createElement("canvas");
@@ -9,7 +9,13 @@ export function mountPlanet(stage, fallback) {
   if (!context) return;
 
   const renderer = new WebGLRenderer({ canvas, context });
-  renderer.toneMapping = ReinhardToneMapping;
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = novaSettings.toneMapping;
+  renderer.toneMappingExposure = novaSettings.exposure;
+  // 中止失敗的繪製，交由 draw 的錯誤處理統一釋放資源並恢復靜態圖。
+  renderer.debug.onShaderError = (gl, program) => {
+    throw new Error(gl.getProgramInfoLog(program) || "星球著色器編譯失敗");
+  };
   renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
   const world = createPlanetScene();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
