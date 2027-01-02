@@ -30,7 +30,7 @@ export function createPlanet(config) {
   let disposed = false;
   let started = false;
 
-  async function loadMap(mesh, slot, file, refresh) {
+  async function loadMap(mesh, slot, file, refresh, onTexture) {
     const texture = await loader.loadAsync(new URL(file, textureRoot).href);
     if (disposed) {
       texture.dispose();
@@ -45,15 +45,16 @@ export function createPlanet(config) {
     if (slot === "emissiveMap") mesh.material.emissive.setHex(0xffffff);
     mesh.material.needsUpdate = true;
     if (slot === "map" || slot === "alphaMap") group.add(mesh);
+    onTexture?.(true);
     refresh();
   }
 
   return {
     group,
-    load(refresh, onBaseError) {
+    load(refresh, onBaseError, onTexture) {
       if (started || disposed) return;
       started = true;
-      loadMap(surface, "map", textures.baseColor, refresh).catch((error) => {
+      loadMap(surface, "map", textures.baseColor, refresh, onTexture).catch((error) => {
         if (!disposed) onBaseError(error);
       });
       for (const [mesh, slot, file] of [
@@ -63,8 +64,10 @@ export function createPlanet(config) {
         [clouds, "alphaMap", textures.cloudAlpha],
       ]) {
         if (!file) continue;
-        loadMap(mesh, slot, file, refresh).catch(() => {
-          if (!disposed) console.warn(`無法載入 ${file}，略過此貼圖。`);
+        loadMap(mesh, slot, file, refresh, onTexture).catch(() => {
+          if (disposed) return;
+          onTexture?.(false);
+          console.warn(`無法載入 ${file}，略過此貼圖。`);
         });
       }
     },

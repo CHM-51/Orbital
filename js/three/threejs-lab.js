@@ -24,6 +24,8 @@ function updateFallback(selection) {
 async function start() {
   if (!fallback || dispose) return;
   const current = ++generation;
+  const debug = new URLSearchParams(location.search).get("debug") === "1";
+  const startedAt = debug ? performance.now() : undefined;
   try {
     // 所需模組都可用後才更換 HTML 預設圖，載入失敗時仍有可見內容。
     const { selectLabPlanet } = await import("./planet-selection.js");
@@ -33,12 +35,14 @@ async function start() {
     if (current !== generation) return;
     const config = getPlanetConfig(selection.requestedId);
     const renderer = config.status === "pending" ? null : await import("./planet-renderer.js");
+    const monitor = debug && renderer ? await import("./planet-debug.js") : null;
     if (current !== generation) return;
     updateFallback(selection);
     stage.dataset.planetId = config.id;
     stage.dataset.planetStatus = config.status;
     if (config.status === "unknown") console.warn("未知星球，顯示預設星球。");
-    dispose = renderer?.mountPlanet(stage, fallback, config);
+    const createDebug = monitor ? () => monitor.createPlanetDebug(stage, config, startedAt) : undefined;
+    dispose = renderer?.mountPlanet(stage, fallback, config, createDebug);
   } catch (error) {
     console.warn("無法啟動星球測試，保留靜態圖片。", error);
   }

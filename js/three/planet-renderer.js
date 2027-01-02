@@ -3,7 +3,7 @@ import { createPlanetScene } from "./planet-scene.js";
 import { getPlanetConfig } from "./planet-configs.js";
 import { createPlanetControls } from "./planet-controls.js";
 
-export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
+export function mountPlanet(stage, fallback, config = getPlanetConfig(), createDebug) {
   if (config.status === "pending") return;
   if (!config.textureRoot || !config.textures?.baseColor) return;
   const canvas = document.createElement("canvas");
@@ -26,6 +26,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
 
   let renderer = createRenderer();
   const world = createPlanetScene(config);
+  const debug = createDebug?.();
   let drawingAtmosphere = false;
   for (const shell of world.atmosphere?.shells ?? []) {
     shell.onBeforeRender = () => { drawingAtmosphere = true; };
@@ -50,6 +51,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
     cancelAnimationFrame(frame);
     frame = undefined;
     previousTime = undefined;
+    debug?.pause();
   }
 
   function dispose() {
@@ -57,6 +59,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
     events.abort();
     observer.disconnect();
     stop();
+    debug?.dispose();
     canvas.remove();
     fallback.hidden = false;
     world.atmosphere?.dispose();
@@ -94,6 +97,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
         stage.append(canvas);
         fallback.hidden = true;
       }
+      debug?.record(renderer, motion.matches);
       if (!motion.matches) requestDraw();
     } catch (error) {
       dispose();
@@ -126,6 +130,9 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
     if (events.signal.aborted) return;
     dispose();
     console.warn(`${config.id} 底色載入失敗，保留靜態圖片。`);
-  });
+  }, debug ? (success) => {
+    debug.textureSettled(success);
+    if (!success && motion.matches && world.planet.ready) requestDraw();
+  } : undefined);
   return dispose;
 }

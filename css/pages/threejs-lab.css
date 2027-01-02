@@ -35,3 +35,18 @@
 .planet-lab canvas.is-dragging {
   cursor: grabbing;
 }
+
+.planet-debug {
+  position: fixed;
+  z-index: 1;
+  top: max(var(--space-8), env(safe-area-inset-top));
+  left: max(var(--space-8), env(safe-area-inset-left));
+  margin: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-6);
+  background: rgb(3 8 18 / 76%);
+  color: white;
+  font: 0.75rem/1.35 ui-monospace, Consolas, monospace;
+  pointer-events: none;
+  user-select: none;
+}

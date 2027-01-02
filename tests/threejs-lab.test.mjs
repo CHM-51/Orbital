@@ -68,6 +68,14 @@ test("default Lab does not request the HTML image twice", async (t) => {
   assert.deepEqual(requests, []);
 });
 
+for (const search of ["", "?debug=0", "?debug=true", "?debug=1"]) {
+  test(`Lab only imports the monitor with debug=1 (query "${search}")`, async (t) => {
+    const { warn } = await openLab(t, search, "planet-debug.js");
+    assert.equal(warn.mock.callCount(), search === "?debug=1" ? 1 : 0);
+    if (search === "?debug=1") assert.equal(warn.mock.calls[0].arguments[1].message, "planet-debug.js");
+  });
+}
+
 test("VERAN uses its catalog fallback without WebGL and restores the default on image failure", async (t) => {
   const { image, requests, stage } = await openLab(t, "?planet=veran");
   assert.equal(stage.dataset.planetId, "veran");
