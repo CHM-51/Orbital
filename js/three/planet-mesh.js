@@ -23,6 +23,8 @@ export function createPlanet(config) {
 
   const group = new Group();
   const surface = new Mesh(new SphereGeometry(1, 64, 64), createSurfaceMaterial(config));
+  // 固定透明繪製路徑並保留深度寫入，切換只改 opacity，不重編 Shader。
+  surface.material.transparent = true;
   surface.rotation.y = initialY;
   const clouds = textures.cloudAlpha ? createClouds(config) : null;
   const loader = new TextureLoader();
@@ -51,6 +53,10 @@ export function createPlanet(config) {
 
   return {
     group,
+    setOpacity(value) {
+      surface.material.opacity = value;
+      if (clouds) clouds.material.opacity = config.cloudOpacity * value;
+    },
     load(refresh, onBaseError, onTexture) {
       if (started || disposed) return;
       started = true;

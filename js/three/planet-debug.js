@@ -1,3 +1,5 @@
+import { orbit } from "./planet-transition.js";
+
 // 只由 Lab 的 debug=1 入口載入。計算成功繪製的幀間隔，不另開計時器或 RAF。
 export function createPlanetDebug(stage, config, startedAt) {
   const panel = document.createElement("pre");
@@ -37,14 +39,14 @@ export function createPlanetDebug(stage, config, startedAt) {
   }
 
   function setSwitch(state, current, target, count) {
-    // 必要底色就緒即結束載入計時，分頁隱藏時等待試繪的時間另計。
+    // 貼圖就緒即結束載入計時，分頁隱藏時等待試繪的時間另計。
     if (state === "transitioning") {
       target.timing.loadTime = Math.round(performance.now() - target.timing.start);
     }
     if (current && timing !== current.timing) {
       timing = current.timing;
       config = current.config;
-      firstFrame = Math.round(performance.now() - timing.start);
+      firstFrame = timing.firstFrame ?? Math.round(performance.now() - timing.start);
       if (count) lastLoad = timing.loadTime + " ms";
       pause();
       totalTime = totalFrames = 0;
@@ -67,7 +69,7 @@ export function createPlanetDebug(stage, config, startedAt) {
     dirty = true;
   }
 
-  function record(renderer, reducedMotion) {
+  function record(renderer, reducedMotion, animation) {
     const now = performance.now();
     if (lastFrame !== undefined && !reducedMotion) {
       const elapsed = now - lastFrame;
@@ -77,7 +79,10 @@ export function createPlanetDebug(stage, config, startedAt) {
       totalFrames++;
     }
     lastFrame = reducedMotion ? undefined : now;
-    if (!dirty && sampleTime < 1000) return;
+    if (!dirty && sampleTime < 1000) {
+      if (animation) showProgress(animation);
+      return;
+    }
 
     const { render, memory, programs } = renderer.info;
     const { width, height } = renderer.domElement;
@@ -100,9 +105,20 @@ export function createPlanetDebug(stage, config, startedAt) {
       `首次渲染     ${firstFrame} ms`,
       `全部貼圖     ${timing.textureTime}`,
     ].join("\n");
-    panel.textContent = status + "\n" + metrics;
+    showProgress(animation);
     sampleTime = sampleFrames = 0;
     dirty = false;
+  }
+
+  function showProgress(animation) {
+    const percent = animation ? Math.round(animation.progress * 100) + "%" : "—";
+    const direction = animation ? (animation.direction > 0 ? "Right" : "Left") : "—";
+    panel.textContent = [
+      status, metrics,
+      `Transition Progress   ${percent}`,
+      `Transition Duration   ${orbit.durationMs} ms`,
+      `Transition Direction  ${direction}`,
+    ].join("\n");
   }
 
   return { track, setSwitch, record, pause, dispose: () => panel.remove() };

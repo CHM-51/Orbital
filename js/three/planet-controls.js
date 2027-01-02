@@ -16,6 +16,7 @@ export function createPlanetControls(canvas, planet, motion, requestDraw, signal
   const { rotation } = planet.group;
   const options = { signal };
   let drag = null;
+  let suspended = false;
   let yawSpeed = 0;
   let pitchSpeed = 0;
   let idle = resumeDelay + resumeDuration;
@@ -42,6 +43,7 @@ export function createPlanetControls(canvas, planet, motion, requestDraw, signal
   }
 
   function start(event) {
+    if (suspended) return;
     if (drag || !event.isPrimary) {
       cancel();
       return;
@@ -122,5 +124,10 @@ export function createPlanetControls(canvas, planet, motion, requestDraw, signal
   }
   motion.addEventListener("change", cancel, options);
   signal.addEventListener("abort", cancel, { once: true });
-  return { update, cancel };
+  function suspend(value) {
+    suspended = value;
+    if (suspended) cancel();
+  }
+
+  return { update, cancel, suspend };
 }

@@ -27,17 +27,29 @@ function setup(t) {
       programs: [{}, {}],
     },
   };
-  function frame(elapsed, reduced = false) {
+  function frame(elapsed, reduced = false, animation) {
     now += elapsed;
     if (!mounted) {
       debug.setSwitch("idle", { timing, config }, null, 0);
       mounted = true;
     }
-    debug.record(renderer, reduced);
+    debug.record(renderer, reduced, animation);
     return panel.textContent;
   }
-  return { panel, debug, frame, current: { timing, config } };
+  return { panel, debug, frame, current: { timing, config }, renderer };
 }
+
+test("transition reports the frame totals and updates progress between FPS samples", (t) => {
+  const { debug, frame, renderer, current } = setup(t);
+  frame(20);
+  const next = { config: { id: "elysia" }, timing: { start: 100 } };
+  debug.setSwitch("transitioning", current, next, 0);
+  renderer.info.render = { calls: 8, triangles: 129536 };
+  const text = frame(20, false, { progress: 0.5, direction: -1 });
+  assert.match(text, /Draw Calls +8\nTriangles +129536/);
+  assert.match(text, /Transition Progress +50%\nTransition Duration +1600 ms\nTransition Direction +Left/);
+  assert.match(frame(20, false, { progress: 0.6, direction: -1 }), /Transition Progress +60%/);
+});
 
 test("debug keeps the current ID during load and excludes hidden wait from switch load time", (t) => {
   const { panel, debug, frame, current } = setup(t);

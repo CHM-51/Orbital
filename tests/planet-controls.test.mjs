@@ -31,6 +31,23 @@ function setup(t, reduced = false) {
   return { canvas, motion, planet, rotation: planet.group.rotation, pointer, redraw, events, ...controls };
 }
 
+test("orbit suspension releases capture, cancels inertia and ignores drag until resumed", (t) => {
+  const { pointer, rotation, canvas, suspend, update } = setup(t);
+  pointer("pointerdown", 0, 0, 0);
+  pointer("pointermove", 50, 0, 20);
+  suspend(true);
+  const yaw = rotation.y;
+  assert.equal(canvas.capture, null);
+  pointer("pointerdown", 0, 0, 30);
+  pointer("pointermove", 80, 0, 50);
+  update(0.5);
+  assert.equal(rotation.y, yaw);
+  suspend(false);
+  pointer("pointerdown", 0, 0, 80);
+  pointer("pointermove", 40, 0, 100);
+  assert.ok(rotation.y > yaw);
+});
+
 test("drag captures input, allows multiple turns and clamps both poles", (t) => {
   const { canvas, rotation, pointer, update, planet } = setup(t);
   pointer("pointerdown", 0, 0, 0);

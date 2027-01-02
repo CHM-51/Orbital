@@ -31,18 +31,28 @@ export function createPlanetInstance(config = getPlanetConfig()) {
     planet.dispose();
   }
 
-  return { config, root, lights, planet, atmosphere, dispose };
+  function setOpacity(value) {
+    planet.setOpacity(value);
+    for (const shell of atmosphere?.shells ?? []) {
+      const layer = shell.material.defines.OUTER_SHELL ? config.atmosphere.outer : config.atmosphere.inner;
+      shell.material.uniforms.intensity.value = layer.intensity * value;
+    }
+  }
+
+  return { config, root, lights, planet, atmosphere, setOpacity, dispose };
 }
 
 export function createPlanetScene() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 100);
 
-  // 每次只掛上該星球及其世界座標光源。後續同框可保留前一 pass 的色彩與深度。
+  // 只替換本次繪製的星球與光源，保留共用場景物件。
+  let attached;
   function select(instance) {
     if (instance.root.parent === scene) return;
-    scene.clear();
+    if (attached) scene.remove(attached.root, ...attached.lights);
     scene.add(instance.root, ...instance.lights);
+    attached = instance;
   }
 
   function resize(width, height) {

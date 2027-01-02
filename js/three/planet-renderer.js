@@ -1,4 +1,5 @@
 import { createPlanetSwitcher } from "./planet-switcher.js";
+import { placeOnOrbit } from "./planet-transition.js";
 import { SRGBColorSpace, WebGLRenderer } from "../vendor/three/r187/three.module.js";
 import { createPlanetScene } from "./planet-scene.js";
 import { getPlanetConfig } from "./planet-configs.js";
@@ -14,6 +15,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
 
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.outputColorSpace = SRGBColorSpace;
+  renderer.info.autoReset = false;
   renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
   const world = createPlanetScene();
   const debug = createDebug?.();
@@ -39,6 +41,7 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
 
   const planets = createPlanetSwitcher({
     requestDraw, debug,
+    suspend: (value) => controls.suspend(value),
     activate({ planet, config }) {
       controlEvents?.abort();
       controlEvents = new AbortController();
@@ -91,7 +94,8 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
     drawingAtmosphere = false;
     renderer.render(world.scene, world.camera);
     if (context.isContextLost()) throw new Error("WebGL context lost");
-    if (shaderError?.atmosphere) {
+    // 第二個 pass 無法單獨清除重畫，交由切換管理器回復原星球。
+    if (shaderError?.atmosphere && clear) {
       console.warn("大氣層渲染失敗，保留地表與雲層。", shaderError.message);
       atmosphere.dispose();
       shaderError = null;
@@ -100,30 +104,36 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
     if (shaderError) throw new Error(shaderError.message || "星球著色器編譯失敗");
   }
 
-  function preview(next) {
+  function beginAtmosphere() { drawingAtmosphere = true; }
+  function endAtmosphere() { drawingAtmosphere = false; }
+
+  function preview(next, clear, k, side) {
+    if (side) placeOnOrbit(next, world.camera, mobile.matches || world.camera.aspect < 1, k, side);
     for (const shell of next.atmosphere?.shells ?? []) {
-      shell.onBeforeRender = () => { drawingAtmosphere = true; };
-      shell.onAfterRender = () => { drawingAtmosphere = false; };
+      shell.onBeforeRender = beginAtmosphere;
+      shell.onAfterRender = endAtmosphere;
     }
-    next.planet.updateEmission(0, motion.matches);
-    renderPass(next);
+    renderPass(next, clear);
   }
 
   function draw(time) {
     frame = undefined;
     if (events.signal.aborted || document.hidden) return;
     try {
-      const seconds = previousTime === undefined ? 0 : (time - previousTime) / 1000;
-      previousTime = time;
-      const switched = planets.present(preview);
+      const seconds = previousTime === undefined ? 0 : Math.max(0, time - previousTime) / 1000;
+      previousTime = Math.max(previousTime ?? time, time);
+      renderer.info.reset();
+      const wasAnimating = Boolean(planets.animation);
+      const rendered = planets.present(preview, seconds, motion.matches);
+      if (!wasAnimating && planets.animation) previousTime = performance.now();
       const current = planets.current;
       if (!current) return;
-      if (!switched) {
+      if (!rendered) {
         if (!motion.matches) controls.update(seconds);
         current.planet.updateEmission(seconds, motion.matches);
         renderPass(current);
       }
-      debug?.record(renderer, motion.matches);
+      debug?.record(renderer, motion.matches, planets.animation);
       if (!motion.matches) requestDraw();
     } catch (error) {
       dispose();
