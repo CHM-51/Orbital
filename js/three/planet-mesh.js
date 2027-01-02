@@ -47,6 +47,7 @@ export function createPlanet({ surface: settings, cloudOpacity, initialY }) {
     opacity: cloudOpacity,
     depthWrite: false,
   }));
+  clouds.renderOrder = 2;
   const loader = new TextureLoader();
   const textures = new Set();
   let disposed = false;

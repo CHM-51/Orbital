@@ -8,16 +8,25 @@ export function mountPlanet(stage, fallback) {
   const context = canvas.getContext("webgl2", { antialias: true });
   if (!context) return;
 
-  const renderer = new WebGLRenderer({ canvas, context });
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = novaSettings.toneMapping;
-  renderer.toneMappingExposure = novaSettings.exposure;
-  // 中止失敗的繪製，交由 draw 的錯誤處理統一釋放資源並恢復靜態圖。
-  renderer.debug.onShaderError = (gl, program) => {
-    throw new Error(gl.getProgramInfoLog(program) || "星球著色器編譯失敗");
-  };
-  renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
+  function createRenderer() {
+    const renderer = new WebGLRenderer({ canvas, context });
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = novaSettings.toneMapping;
+    renderer.toneMappingExposure = novaSettings.exposure;
+    renderer.debug.onShaderError = (gl, program) => {
+      throw new Error(gl.getProgramInfoLog(program) || "星球著色器編譯失敗");
+    };
+    renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
+    return renderer;
+  }
+
+  let renderer = createRenderer();
   const world = createPlanetScene();
+  let drawingAtmosphere = false;
+  for (const shell of world.atmosphere?.shells ?? []) {
+    shell.onBeforeRender = () => { drawingAtmosphere = true; };
+    shell.onAfterRender = () => { drawingAtmosphere = false; };
+  }
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = matchMedia("(max-width: 48rem), (pointer: coarse)");
   const events = new AbortController();
@@ -38,6 +47,7 @@ export function mountPlanet(stage, fallback) {
     stop();
     canvas.remove();
     fallback.hidden = false;
+    world.atmosphere?.dispose();
     world.planet.dispose();
     renderer.dispose();
     if (!context.isContextLost()) renderer.forceContextLoss();
@@ -50,7 +60,22 @@ export function mountPlanet(stage, fallback) {
         world.planet.rotate((time - previousTime) / 1000);
       }
       previousTime = time;
-      renderer.render(world.scene, world.camera);
+      try {
+        renderer.render(world.scene, world.camera);
+      } catch (error) {
+        if (!drawingAtmosphere || context.isContextLost()) throw error;
+        // 編譯中斷後捨棄未完成的渲染狀態，沿用同一個 Canvas、地表與雲層。
+        drawingAtmosphere = false;
+        world.atmosphere.dispose();
+        // 釋放舊程式的材質綁定，保留材質設定及已載入的貼圖供重新上傳。
+        for (const mesh of world.planet.group.children) mesh.material.dispose();
+        renderer.resetState();
+        renderer.dispose();
+        renderer = createRenderer();
+        console.warn("大氣層渲染失敗，保留地表與雲層。", error);
+        refresh();
+        return;
+      }
       if (context.isContextLost()) return dispose();
       if (!canvas.isConnected) {
         stage.append(canvas);

@@ -2,6 +2,7 @@ import {
   AmbientLight, DirectionalLight, PerspectiveCamera, ReinhardToneMapping, Scene,
 } from "../vendor/three/r187/three.module.js";
 import { createPlanet } from "./planet-mesh.js";
+import { createAtmosphere } from "./planet-atmosphere.js";
 
 export const novaSettings = {
   surface: { roughness: 1, minRoughness: 0.53, metalness: 0, normalScale: 0.38 },
@@ -12,6 +13,13 @@ export const novaSettings = {
   fill: { color: 0x668cff, intensity: 0.32, position: [4, 0, -2] },
   toneMapping: ReinhardToneMapping,
   exposure: 1.3,
+  atmosphere: {
+    enabled: true,
+    nightColor: 0x244bba,
+    nightIntensity: 0.1,
+    inner: { radius: 1.012, color: 0xa6e8ff, secondary: 0x438bff, power: 3.8, intensity: 0.58 },
+    outer: { radius: 1.08, color: 0x438bff, secondary: 0x654dff, accent: 0xc078ff, intensity: 0.34 },
+  },
 };
 
 function directionalLight({ color, intensity, position }) {
@@ -25,8 +33,13 @@ export function createPlanetScene() {
   const camera = new PerspectiveCamera(40, 1, 0.1, 100);
   const planet = createPlanet(novaSettings);
   const { sun, ambient, fill } = novaSettings;
-  scene.add(planet.group, directionalLight(sun), directionalLight(fill),
+  const keyLight = directionalLight(sun);
+  scene.add(planet.group, keyLight, directionalLight(fill),
     new AmbientLight(ambient.color, ambient.intensity));
+  const atmosphere = novaSettings.atmosphere.enabled
+    ? createAtmosphere(novaSettings.atmosphere, keyLight)
+    : null;
+  if (atmosphere) scene.add(...atmosphere.shells);
 
   function resize(width, height) {
     camera.aspect = width / height;
@@ -37,5 +50,5 @@ export function createPlanetScene() {
     camera.updateProjectionMatrix();
   }
 
-  return { scene, camera, resize, planet };
+  return { scene, camera, resize, planet, atmosphere };
 }
