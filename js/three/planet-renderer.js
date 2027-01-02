@@ -1,48 +1,61 @@
+import { createPlanetSwitcher } from "./planet-switcher.js";
 import { SRGBColorSpace, WebGLRenderer } from "../vendor/three/r187/three.module.js";
 import { createPlanetScene } from "./planet-scene.js";
 import { getPlanetConfig } from "./planet-configs.js";
 import { createPlanetControls } from "./planet-controls.js";
 
-export function mountPlanet(stage, fallback, config = getPlanetConfig(), createDebug) {
+export function mountPlanet(stage, fallback, config = getPlanetConfig(), createDebug, onActive) {
   if (config.status === "pending") return;
   if (!config.textureRoot || !config.textures?.baseColor) return;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", config.label ?? config.id);
   const context = canvas.getContext("webgl2", { antialias: true });
   if (!context) return;
 
-  function createRenderer() {
-    const renderer = new WebGLRenderer({ canvas, context });
-    renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = config.toneMapping;
-    renderer.toneMappingExposure = config.exposure;
-    renderer.debug.onShaderError = (gl, program) => {
-      throw new Error(gl.getProgramInfoLog(program) || "星球著色器編譯失敗");
-    };
-    renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
-    return renderer;
-  }
-
-  let renderer = createRenderer();
-  const world = createPlanetScene(config);
+  const renderer = new WebGLRenderer({ canvas, context });
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
+  const world = createPlanetScene();
   const debug = createDebug?.();
-  let drawingAtmosphere = false;
-  for (const shell of world.atmosphere?.shells ?? []) {
-    shell.onBeforeRender = () => { drawingAtmosphere = true; };
-    shell.onAfterRender = () => { drawingAtmosphere = false; };
-  }
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = matchMedia("(max-width: 48rem), (pointer: coarse)");
   const events = new AbortController();
   const options = { signal: events.signal };
   const observer = new ResizeObserver(refresh);
   let frame;
+  let hasSize = false;
   let previousTime;
-  const controls = createPlanetControls(canvas, world.planet, motion, requestDraw, events.signal);
+  let controls;
+  let controlEvents;
+  let shaderError;
+  let drawingAtmosphere = false;
+
+  // 先讓 Three.js 正常退出 render，再處理編譯失敗，避免中斷內部堆疊清理。
+  renderer.debug.onShaderError = (gl, program) => {
+    if (!shaderError || !drawingAtmosphere) {
+      shaderError = { atmosphere: drawingAtmosphere, message: gl.getProgramInfoLog(program) };
+    }
+  };
+
+  const planets = createPlanetSwitcher({
+    requestDraw, debug,
+    activate({ planet, config }) {
+      controlEvents?.abort();
+      controlEvents = new AbortController();
+      controls = createPlanetControls(canvas, planet, motion, requestDraw, controlEvents.signal);
+      canvas.setAttribute("aria-label", config.label ?? config.id);
+      if (!canvas.isConnected) stage.append(canvas);
+      fallback.hidden = true;
+      onActive?.(config);
+    },
+    onFailure(error, hasCurrent) {
+      console.warn("星球載入失敗，保留原畫面。", error);
+      if (!hasCurrent) dispose();
+    },
+  });
 
   function requestDraw() {
-    if (frame === undefined && !document.hidden && !events.signal.aborted) {
+    if (hasSize && frame === undefined && !document.hidden && !events.signal.aborted) {
       frame = requestAnimationFrame(draw);
     }
   }
@@ -59,13 +72,41 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
     events.abort();
     observer.disconnect();
     stop();
+    controlEvents?.abort();
+    planets.dispose();
     debug?.dispose();
     canvas.remove();
     fallback.hidden = false;
-    world.atmosphere?.dispose();
-    world.planet.dispose();
     renderer.dispose();
     if (!context.isContextLost()) renderer.forceContextLoss();
+  }
+
+  function renderPass(instance, clear = true) {
+    const { config, atmosphere } = instance;
+    world.select(instance);
+    renderer.autoClear = clear;
+    renderer.toneMapping = config.toneMapping;
+    renderer.toneMappingExposure = config.exposure;
+    shaderError = null;
+    drawingAtmosphere = false;
+    renderer.render(world.scene, world.camera);
+    if (context.isContextLost()) throw new Error("WebGL context lost");
+    if (shaderError?.atmosphere) {
+      console.warn("大氣層渲染失敗，保留地表與雲層。", shaderError.message);
+      atmosphere.dispose();
+      shaderError = null;
+      renderer.render(world.scene, world.camera);
+    }
+    if (shaderError) throw new Error(shaderError.message || "星球著色器編譯失敗");
+  }
+
+  function preview(next) {
+    for (const shell of next.atmosphere?.shells ?? []) {
+      shell.onBeforeRender = () => { drawingAtmosphere = true; };
+      shell.onAfterRender = () => { drawingAtmosphere = false; };
+    }
+    next.planet.updateEmission(0, motion.matches);
+    renderPass(next);
   }
 
   function draw(time) {
@@ -73,29 +114,14 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
     if (events.signal.aborted || document.hidden) return;
     try {
       const seconds = previousTime === undefined ? 0 : (time - previousTime) / 1000;
-      if (!motion.matches) controls.update(seconds);
-      world.planet.updateEmission(seconds, motion.matches);
       previousTime = time;
-      try {
-        renderer.render(world.scene, world.camera);
-      } catch (error) {
-        if (!drawingAtmosphere || context.isContextLost()) throw error;
-        // 編譯中斷後捨棄未完成的渲染狀態，沿用同一個 Canvas、地表與雲層。
-        drawingAtmosphere = false;
-        world.atmosphere.dispose();
-        // 釋放舊程式的材質綁定，保留材質設定及已載入的貼圖供重新上傳。
-        for (const mesh of world.planet.group.children) mesh.material.dispose();
-        renderer.resetState();
-        renderer.dispose();
-        renderer = createRenderer();
-        console.warn("大氣層渲染失敗，保留地表與雲層。", error);
-        refresh();
-        return;
-      }
-      if (context.isContextLost()) return dispose();
-      if (!canvas.isConnected) {
-        stage.append(canvas);
-        fallback.hidden = true;
+      const switched = planets.present(preview);
+      const current = planets.current;
+      if (!current) return;
+      if (!switched) {
+        if (!motion.matches) controls.update(seconds);
+        current.planet.updateEmission(seconds, motion.matches);
+        renderPass(current);
       }
       debug?.record(renderer, motion.matches);
       if (!motion.matches) requestDraw();
@@ -106,10 +132,11 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
   }
 
   function refresh() {
-    if (events.signal.aborted || !world.planet.ready) return;
+    if (events.signal.aborted) return;
     stop();
     const { clientWidth: width, clientHeight: height } = stage;
-    if (document.hidden || !width || !height) return;
+    hasSize = width > 0 && height > 0;
+    if (document.hidden || !hasSize) return;
     const ratio = Math.min(window.devicePixelRatio, mobile.matches ? 1.5 : 2);
     renderer.setDrawingBufferSize(width, height, ratio);
     world.resize(width, height);
@@ -118,21 +145,21 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig(), createD
 
   canvas.addEventListener("webglcontextlost", dispose, options);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) controls.cancel();
+    if (document.hidden) controls?.cancel();
     refresh();
   }, options);
-  window.addEventListener("blur", controls.cancel, options);
+  window.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    planets.step(event.key === "ArrowRight" ? 1 : -1);
+  }, options);
+  window.addEventListener("blur", () => controls?.cancel(), options);
   window.addEventListener("resize", refresh, options);
   motion.addEventListener("change", refresh, options);
   mobile.addEventListener("change", refresh, options);
   observer.observe(stage);
-  world.planet.load(refresh, () => {
-    if (events.signal.aborted) return;
-    dispose();
-    console.warn(`${config.id} 底色載入失敗，保留靜態圖片。`);
-  }, debug ? (success) => {
-    debug.textureSettled(success);
-    if (!success && motion.matches && world.planet.ready) requestDraw();
-  } : undefined);
+  refresh();
+  planets.select(config);
   return dispose;
 }

@@ -14,7 +14,10 @@ function setup(t) {
   t.mock.method(performance, "now", () => now);
   const stage = { append: (element) => assert.equal(element, panel) };
   const config = { id: "veran", textures: { baseColor: "base", normal: "normal", emissive: null } };
-  const debug = createPlanetDebug(stage, config, now);
+  const monitor = createPlanetDebug(stage, config, now);
+  const timing = monitor.track(config);
+  const debug = { ...monitor, textureSettled: timing.textureSettled };
+  let mounted = false;
   const renderer = {
     domElement: { width: 585, height: 1266 },
     getPixelRatio: () => 1.5,
@@ -26,11 +29,34 @@ function setup(t) {
   };
   function frame(elapsed, reduced = false) {
     now += elapsed;
+    if (!mounted) {
+      debug.setSwitch("idle", { timing, config }, null, 0);
+      mounted = true;
+    }
     debug.record(renderer, reduced);
     return panel.textContent;
   }
-  return { panel, debug, frame };
+  return { panel, debug, frame, current: { timing, config } };
 }
+
+test("debug keeps the current ID during load and excludes hidden wait from switch load time", (t) => {
+  const { panel, debug, frame, current } = setup(t);
+  frame(30);
+  const config = { id: "elysia", textures: { baseColor: "base" } };
+  const next = { config, timing: debug.track(config) };
+  debug.setSwitch("loading", current, next, 0);
+  assert.match(panel.textContent, /Current Planet +veran\nTarget Planet +elysia/);
+  assert.match(panel.textContent, /Active Planet Instances +2/);
+  frame(75);
+  next.timing.textureSettled(true);
+  debug.setSwitch("transitioning", current, next, 0);
+  frame(5000);
+  debug.setSwitch("idle", next, null, 1);
+  const text = frame(0);
+  assert.match(text, /Switch State +idle\nActive Planet Instances +1/);
+  assert.match(text, /Switch Count +1\nLast Switch Load Time +75 ms\nPlanet ID +elysia/);
+  assert.match(text, /全部貼圖 +75 ms/);
+});
 
 test("Lab measures first frame and texture completion separately and excludes hidden time", (t) => {
   const { panel, debug, frame } = setup(t);

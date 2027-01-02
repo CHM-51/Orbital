@@ -12,8 +12,10 @@ const vertexShader = `
 
   void main() {
     vec4 point = modelViewMatrix * vec4(position, 1.0);
-    vPosition = point.xyz;
-    vCenter = modelViewMatrix[3].xyz;
+    // 以地表半徑為單位，讓外暈衰減隨 Root 等比縮放。
+    float scale = max(length(modelViewMatrix[0].xyz), 0.0001);
+    vPosition = point.xyz / scale;
+    vCenter = modelViewMatrix[3].xyz / scale;
     vNormalOut = normalMatrix * normal;
     vSunDirection = normalize(mat3(viewMatrix) * (sunPosition - sunTarget));
     gl_Position = projectionMatrix * point;

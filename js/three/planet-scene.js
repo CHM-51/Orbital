@@ -1,5 +1,5 @@
 import {
-  AmbientLight, DirectionalLight, PerspectiveCamera, Scene,
+  AmbientLight, DirectionalLight, Group, PerspectiveCamera, Scene,
 } from "../vendor/three/r187/three.module.js";
 import { createPlanet } from "./planet-mesh.js";
 import { createAtmosphere } from "./planet-atmosphere.js";
@@ -11,19 +11,39 @@ function directionalLight({ color, intensity, position }) {
   return light;
 }
 
-export function createPlanetScene(config = getPlanetConfig()) {
+export function createPlanetInstance(config = getPlanetConfig()) {
   if (config.status === "pending") return null;
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(40, 1, 0.1, 100);
+  const root = new Group();
   const planet = createPlanet(config);
   const { sun, ambient, fill } = config.lighting;
   const keyLight = directionalLight(sun);
-  scene.add(planet.group, keyLight, directionalLight(fill),
-    new AmbientLight(ambient.color, ambient.intensity));
+  const lights = [keyLight, directionalLight(fill), new AmbientLight(ambient.color, ambient.intensity)];
   const atmosphere = config.atmosphere?.enabled
     ? createAtmosphere(config.atmosphere, keyLight)
     : null;
-  if (atmosphere) scene.add(...atmosphere.shells);
+  root.add(planet.group);
+  if (atmosphere) root.add(...atmosphere.shells);
+
+  function dispose() {
+    root.removeFromParent();
+    for (const light of lights) light.removeFromParent();
+    atmosphere?.dispose();
+    planet.dispose();
+  }
+
+  return { config, root, lights, planet, atmosphere, dispose };
+}
+
+export function createPlanetScene() {
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(40, 1, 0.1, 100);
+
+  // 每次只掛上該星球及其世界座標光源。後續同框可保留前一 pass 的色彩與深度。
+  function select(instance) {
+    if (instance.root.parent === scene) return;
+    scene.clear();
+    scene.add(instance.root, ...instance.lights);
+  }
 
   function resize(width, height) {
     camera.aspect = width / height;
@@ -34,5 +54,5 @@ export function createPlanetScene(config = getPlanetConfig()) {
     camera.updateProjectionMatrix();
   }
 
-  return { scene, camera, resize, planet, atmosphere };
+  return { scene, camera, resize, select };
 }

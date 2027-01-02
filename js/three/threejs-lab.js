@@ -28,7 +28,7 @@ async function start() {
   const startedAt = debug ? performance.now() : undefined;
   try {
     // 所需模組都可用後才更換 HTML 預設圖，載入失敗時仍有可見內容。
-    const { selectLabPlanet } = await import("./planet-selection.js");
+    const { selectLabPlanet, resolvePlanet } = await import("./planet-selection.js");
     if (current !== generation) return;
     const selection = selectLabPlanet(location.search);
     const { getPlanetConfig } = await import("./planet-configs.js");
@@ -42,7 +42,15 @@ async function start() {
     stage.dataset.planetStatus = config.status;
     if (config.status === "unknown") console.warn("未知星球，顯示預設星球。");
     const createDebug = monitor ? () => monitor.createPlanetDebug(stage, config, startedAt) : undefined;
-    dispose = renderer?.mountPlanet(stage, fallback, config, createDebug);
+    dispose = renderer?.mountPlanet(stage, fallback, config, createDebug, (active) => {
+      if (active === config) return;
+      updateFallback(resolvePlanet(active.id));
+      stage.dataset.planetId = active.id;
+      stage.dataset.planetStatus = active.status;
+      const url = new URL(location.href);
+      url.searchParams.set("planet", active.id);
+      history.replaceState(history.state, "", url);
+    });
   } catch (error) {
     console.warn("無法啟動星球測試，保留靜態圖片。", error);
   }

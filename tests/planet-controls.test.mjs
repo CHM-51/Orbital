@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPlanetControls } from "../js/three/planet-controls.js";
-import { createPlanetScene } from "../js/three/planet-scene.js";
+import { createPlanetInstance } from "../js/three/planet-scene.js";
 import { Texture, TextureLoader } from "../js/vendor/three/r187/three.module.js";
 
 function setup(t, reduced = false) {
@@ -119,7 +119,7 @@ test("reduced motion redraws manual input only and leaves vertical touch to scro
 
 test("surface and clouds retain their periods and relative drift during a hold", async (t) => {
   t.mock.method(TextureLoader.prototype, "loadAsync", async () => new Texture());
-  const { planet, atmosphere } = createPlanetScene();
+  const { planet, atmosphere } = createPlanetInstance();
   t.after(() => { planet.dispose(); atmosphere?.dispose(); });
   planet.load(() => {}, assert.fail);
   await new Promise(setImmediate);

@@ -8,7 +8,7 @@ import { getPlanetConfig } from "../js/three/planet-configs.js";
 import { selectLabPlanet } from "../js/three/planet-selection.js";
 import { createSurfaceMaterial } from "../js/three/planet-material.js";
 import { createPlanet } from "../js/three/planet-mesh.js";
-import { createPlanetScene } from "../js/three/planet-scene.js";
+import { createPlanetScene, createPlanetInstance } from "../js/three/planet-scene.js";
 import { mountPlanet } from "../js/three/planet-renderer.js";
 
 const settle = () => new Promise(setImmediate);
@@ -109,7 +109,10 @@ test("VERAN uses the shared rocky shader, warm lighting and amber atmosphere", (
   assert.equal(config.initialY, 240 * Math.PI / 180);
   assert.equal(config.toneMapping, ReinhardToneMapping);
   assert.equal(config.exposure, 1.15);
-  const { scene, planet, atmosphere } = createPlanetScene(config);
+  const { scene, select } = createPlanetScene();
+  const instance = createPlanetInstance(config);
+  select(instance);
+  const { planet, atmosphere } = instance;
   const material = createSurfaceMaterial(config);
   t.after(() => {
     material.dispose();
@@ -193,7 +196,7 @@ test("three planets are ready and nine pending planets allocate no canvas or tex
     }
     assert.equal(config.status, "pending");
     assert.equal(config.textures, undefined);
-    assert.equal(createPlanetScene(config), null);
+    assert.equal(createPlanetInstance(config), null);
     assert.equal(mountPlanet(null, null, config), undefined);
   }
   assert.equal(load.mock.callCount(), 0);
@@ -219,7 +222,10 @@ test("NOVA-07 preserves the approved appearance and periods", () => {
   assert.equal(config.surface.minRoughness, 0.56);
   assert.equal(config.surface.iceBrightness, 0.1);
   assert.equal(config.atmosphere.outer.accentStrength, 0.65);
-  const { scene, planet, atmosphere, camera, resize } = createPlanetScene(config);
+  const { scene, select, camera, resize } = createPlanetScene();
+  const instance = createPlanetInstance(config);
+  select(instance);
+  const { planet, atmosphere } = instance;
   assert.deepEqual(scene.children.filter((o) => o.isLight).map((o) => [o.color.getHex(), o.intensity]),
     [[0xeaf4ff, 2.5], [0x668cff, 0.32], [0xb8d4ff, 0.46]]);
   assert.deepEqual(atmosphere.shells.map((o) => o.geometry.parameters.radius), [1.08, 1.012]);
