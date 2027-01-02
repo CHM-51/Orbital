@@ -1,31 +1,44 @@
-import { selectLabPlanet } from "./planet-selection.js";
-
 const stage = document.querySelector(".planet-lab");
-const selection = selectLabPlanet(location.search);
-const fallback = new Image();
-const title = `${selection.label} 星球測試`;
-document.title = `${title}｜ORBITAL`;
-const heading = stage?.querySelector("h1");
-if (heading) heading.textContent = title;
-fallback.alt = selection.alt;
-fallback.src = selection.image;
-stage?.append(fallback);
+const fallback = stage?.querySelector("img");
+const defaultImage = fallback?.getAttribute("src");
+const defaultAlt = fallback?.alt;
 let dispose;
 let generation = 0;
 
+function updateFallback(selection) {
+  const title = `${selection.label} 星球測試`;
+  document.title = `${title}｜ORBITAL`;
+  const heading = stage.querySelector("h1");
+  if (heading) heading.textContent = title;
+  if (fallback.getAttribute("src") === selection.image) return;
+
+  fallback.onerror = () => {
+    fallback.onerror = null;
+    fallback.alt = defaultAlt;
+    fallback.src = defaultImage;
+  };
+  fallback.alt = selection.alt;
+  fallback.src = selection.image;
+}
+
 async function start() {
-  if (!stage || dispose) return;
+  if (!fallback || dispose) return;
   const current = ++generation;
   try {
+    // 所需模組都可用後才更換 HTML 預設圖，載入失敗時仍有可見內容。
+    const { selectLabPlanet } = await import("./planet-selection.js");
+    if (current !== generation) return;
+    const selection = selectLabPlanet(location.search);
     const { getPlanetConfig } = await import("./planet-configs.js");
     if (current !== generation) return;
     const config = getPlanetConfig(selection.requestedId);
+    const renderer = config.status === "pending" ? null : await import("./planet-renderer.js");
+    if (current !== generation) return;
+    updateFallback(selection);
     stage.dataset.planetId = config.id;
     stage.dataset.planetStatus = config.status;
-    if (config.status === "pending") return;
     if (config.status === "unknown") console.warn("未知星球，顯示預設星球。");
-    const { mountPlanet } = await import("./planet-renderer.js");
-    if (current === generation) dispose = mountPlanet(stage, fallback, config);
+    dispose = renderer?.mountPlanet(stage, fallback, config);
   } catch (error) {
     console.warn("無法啟動星球測試，保留靜態圖片。", error);
   }
@@ -39,4 +52,4 @@ window.addEventListener("pagehide", () => {
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) start();
 });
-start();
+await start();
