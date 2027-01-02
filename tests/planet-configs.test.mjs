@@ -18,7 +18,8 @@ test("Lab URL, title, fallback and status agree without loading unselected textu
     ["", "nova-07", "ready", "hero-nova-07.webp"],
     ["?planet=nova-07", "nova-07", "ready", "hero-nova-07.webp"],
     ["?x=1&planet=elysia", "elysia", "ready", "planet-elysia.webp"],
-    ["?planet=veran", "veran", "pending", "planet-veran.webp"],
+    ["?planet=veran", "veran", "ready", "planet-veran.webp"],
+    ["?planet=veila", "veila", "pending", "planet-veila.svg"],
     ["?planet=missing", "nova-07", "unknown", "hero-nova-07.webp"],
   ]) {
     const selection = selectLabPlanet(search);
@@ -101,13 +102,92 @@ test("volcanic time survives compilation, wraps at eight seconds and freezes in 
   assert.equal(lavaTime.value, 1);
 });
 
-test("all catalog IDs resolve, pending planets allocate no canvas or textures", (t) => {
+test("VERAN uses the shared rocky shader, warm lighting and amber atmosphere", (t) => {
+  const config = getPlanetConfig("veran");
+  assert.equal(config.shader, "rocky");
+  assert.equal(config.label, "VERAN 維珊星");
+  assert.equal(config.initialY, 240 * Math.PI / 180);
+  assert.equal(config.toneMapping, ReinhardToneMapping);
+  assert.equal(config.exposure, 1.15);
+  const { scene, planet, atmosphere } = createPlanetScene(config);
+  const material = createSurfaceMaterial(config);
+  t.after(() => {
+    material.dispose();
+    planet.dispose();
+    atmosphere.dispose();
+  });
+  assert.ok(material.isMeshStandardMaterial);
+  assert.equal(material.roughness, 1);
+  assert.equal(material.metalness, 0);
+  assert.deepEqual(material.normalScale.toArray(), [0.48, 0.48]);
+  const program = { ...ShaderLib.standard, uniforms: {} };
+  material.onBeforeCompile(program);
+  assert.equal(program.uniforms.minRoughness.value, 0.65);
+  assert.match(program.fragmentShader, /latitudeEdge/);
+  assert.doesNotMatch(program.fragmentShader, /iceMask|iceBrightness|lavaTime|lavaAmplitude/);
+  assert.equal(material.userData.pulse, undefined);
+  assert.deepEqual(scene.children.filter((o) => o.isLight).map((o) => [o.color.getHex(), o.intensity]),
+    [[0xfff0d4, 2.4], [0xc48a56, 0.28], [0xe8d5bc, 0.42]]);
+  assert.deepEqual(atmosphere.shells.map((o) => o.geometry.parameters.radius), [1.095, 1.018]);
+});
+
+test("VERAN requests only four textures, drifts during drag and releases its resources", async (t) => {
+  const load = t.mock.method(TextureLoader.prototype, "loadAsync", async () => new Texture());
+  const config = getPlanetConfig("veran");
+  const planet = createPlanet(config);
+  t.after(() => planet.dispose());
+  planet.load(() => {}, assert.fail);
+  await settle();
+  const root = new URL("../assets/textures/veran/", import.meta.url);
+  assert.deepEqual(load.mock.calls.map(({ arguments: [url] }) => url).sort(),
+    ["base-color", "cloud-alpha", "normal", "roughness"].map((name) => new URL(name + ".png", root).href));
+  const surface = planet.group.children.find((o) => o.material.map);
+  const clouds = planet.group.children.find((o) => o.material.alphaMap);
+  assert.equal(surface.material.emissiveMap, null);
+  assert.equal(surface.material.emissive.getHex(), 0);
+  assert.equal(clouds.geometry.parameters.radius, 1.012);
+  assert.equal(clouds.material.color.getHex(), 0xebc58a);
+  assert.equal(clouds.material.opacity, 0.32);
+  const turn = 2 * Math.PI;
+  planet.rotate(1);
+  assert.ok(Math.abs(surface.rotation.y - config.initialY - turn / 165) < 1e-10);
+  assert.ok(Math.abs(clouds.rotation.y - turn / 115) < 1e-10);
+  const held = surface.rotation.y;
+  planet.rotate(1, 0);
+  assert.equal(surface.rotation.y, held);
+  assert.ok(Math.abs(clouds.rotation.y - (2 * turn / 115 - turn / 165)) < 1e-10);
+
+  const resources = [surface.material.map, surface.material.normalMap, surface.material.roughnessMap,
+    clouds.material.alphaMap, surface.geometry, surface.material, clouds.geometry, clouds.material];
+  const released = resources.map((resource) => {
+    const listener = t.mock.fn();
+    resource.addEventListener("dispose", listener);
+    return listener;
+  });
+  planet.dispose();
+  planet.dispose();
+  assert.ok(released.every((listener) => listener.mock.callCount() === 1));
+});
+
+test("NOVA-07 and ELYSIA retain their original cloud radius", async (t) => {
+  t.mock.method(TextureLoader.prototype, "loadAsync", async () => new Texture());
+  for (const id of ["nova-07", "elysia"]) {
+    const planet = createPlanet(getPlanetConfig(id));
+    t.after(() => planet.dispose());
+    planet.load(() => {}, assert.fail);
+    await settle();
+    const clouds = planet.group.children.find((o) => o.material.alphaMap);
+    assert.equal(clouds.geometry.parameters.radius, 1.008);
+  }
+});
+
+test("three planets are ready and nine pending planets allocate no canvas or textures", (t) => {
   const load = t.mock.method(TextureLoader.prototype, "loadAsync", assert.fail);
   assert.equal(catalog.length, 12);
   for (const { id } of catalog) {
     const config = getPlanetConfig(id);
     assert.equal(config.id, id);
-    if (id === "nova-07" || id === "elysia") {
+    if (["nova-07", "elysia", "veran"].includes(id)) {
       assert.equal(config.status, "ready");
       continue;
     }

@@ -76,7 +76,41 @@ const elysia = {
   },
 };
 
-const configs = new Map([[defaultId, nova], ["elysia", elysia]]);
+const veran = {
+  textureRoot: new URL("../../assets/textures/veran/", import.meta.url).href,
+  textures: {
+    baseColor: "base-color.png",
+    normal: "normal.png",
+    roughness: "roughness.png",
+    cloudAlpha: "cloud-alpha.png",
+  },
+  shader: "rocky",
+  rotation: { surfaceSeconds: 165, cloudSeconds: 115 },
+  surface: { roughness: 1, minRoughness: 0.65, metalness: 0, normalScale: 0.48 },
+  cloudOpacity: 0.32,
+  cloudColor: 0xebc58a,
+  cloudRadius: 1.012,
+  initialY: 240 * Math.PI / 180,
+  lighting: {
+    sun: { color: 0xfff0d4, intensity: 2.4, position: [-5, 4, 2] },
+    ambient: { color: 0xe8d5bc, intensity: 0.42 },
+    fill: { color: 0xc48a56, intensity: 0.28, position: [4, 0, -2] },
+  },
+  toneMapping: ReinhardToneMapping,
+  exposure: 1.15,
+  atmosphere: {
+    enabled: true,
+    nightColor: 0x704023,
+    nightIntensity: 0.12,
+    inner: { radius: 1.018, color: 0xffe4a1, secondary: 0xecaf50, power: 3.8, intensity: 0.58 },
+    outer: {
+      radius: 1.095, color: 0xe7a13c, secondary: 0xa75a25, intensity: 0.34,
+      accent: 0xffcf74, accentStrength: 0.65,
+    },
+  },
+};
+
+const configs = new Map([[defaultId, nova], ["elysia", elysia], ["veran", veran]]);
 
 export function getPlanetConfig(requestedId = defaultId) {
   const { id, label } = resolvePlanet(requestedId);

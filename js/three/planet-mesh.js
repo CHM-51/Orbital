@@ -6,11 +6,11 @@ import { createSurfaceMaterial } from "./planet-material.js";
 
 const turn = 2 * Math.PI;
 
-function createClouds(opacity, color = 0xffffff) {
-  const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
-    color,
+function createClouds({ cloudRadius = 1.008, cloudColor = 0xffffff, cloudOpacity }) {
+  const clouds = new Mesh(new SphereGeometry(cloudRadius, 64, 64), new MeshStandardMaterial({
+    color: cloudColor,
     transparent: true,
-    opacity,
+    opacity: cloudOpacity,
     depthWrite: false,
   }));
   clouds.renderOrder = 2;
@@ -18,13 +18,13 @@ function createClouds(opacity, color = 0xffffff) {
 }
 
 export function createPlanet(config) {
-  const { textureRoot, textures, rotation, cloudOpacity, initialY } = config;
+  const { textureRoot, textures, rotation, initialY } = config;
   if (!textureRoot || !textures?.baseColor) throw new Error("缺少星球底色貼圖設定。");
 
   const group = new Group();
   const surface = new Mesh(new SphereGeometry(1, 64, 64), createSurfaceMaterial(config));
   surface.rotation.y = initialY;
-  const clouds = textures.cloudAlpha ? createClouds(cloudOpacity, config.cloudColor) : null;
+  const clouds = textures.cloudAlpha ? createClouds(config) : null;
   const loader = new TextureLoader();
   const loaded = new Set();
   let disposed = false;

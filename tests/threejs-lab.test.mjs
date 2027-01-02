@@ -68,6 +68,18 @@ test("default Lab does not request the HTML image twice", async (t) => {
   assert.deepEqual(requests, []);
 });
 
+test("VERAN uses its catalog fallback without WebGL and restores the default on image failure", async (t) => {
+  const { image, requests, stage } = await openLab(t, "?planet=veran");
+  assert.equal(stage.dataset.planetId, "veran");
+  assert.equal(stage.dataset.planetStatus, "ready");
+  assert.equal(document.title, "VERAN 維珊星 星球測試｜ORBITAL");
+  assert.match(image.alt, /VERAN/);
+  assert.equal(image.hidden, false);
+  assert.deepEqual(requests, ["assets/images/planets/planet-veran.webp"]);
+  image.onerror();
+  assert.equal(requests.at(-1), defaultImage);
+});
+
 test("without WebGL the same image shows ELYSIA and recovers if its file fails", async (t) => {
   const { image, requests, stage } = await openLab(t, "?planet=elysia");
   assert.equal(stage.dataset.planetId, "elysia");
