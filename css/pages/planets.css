@@ -84,6 +84,7 @@
 }
 
 .archive-search,
+.archive-system,
 .archive-filters button {
   min-height: var(--space-48);
   border: var(--border-width-default) solid var(--color-border-subtle);
@@ -119,6 +120,7 @@
   gap: var(--space-8);
 }
 
+.archive-system,
 .archive-filters button {
   min-width: 108px;
   padding: var(--space-4) var(--space-16);
@@ -180,6 +182,17 @@
 
 .planet-card--archive .planet-card__image {
   aspect-ratio: 384 / 184;
+}
+
+.planet-card--archive .planet-card__image[src$=".svg"] {
+  object-fit: contain;
+}
+
+.planet-card__image-error {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 384 / 184;
+  color: var(--color-text-muted);
 }
 
 .planet-card--archive .planet-card__media::after {

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "nova-07",
+    "code": "NOVA-07",
+    "nameZh": "冰穹星",
+    "systemId": "umbra",
+    "type": "ice-ocean",
+    "image": "assets/images/planets/planet-nova-07.webp",
+    "alt": "NOVA-07 的深藍海洋與冰白雲層",
+    "detailHref": "planet-detail.html",
+    "description": "被深藍海洋覆蓋的冰冷世界，海床留下持續而微弱的訊號。"
+  },
+  {
+    "id": "elysia",
+    "code": "ELYSIA",
+    "nameZh": "熔炎星",
+    "systemId": "cinder",
+    "type": "volcanic",
+    "image": "assets/images/planets/planet-elysia.webp",
+    "alt": "ELYSIA 的暗紫色地表與明亮的熔岩裂隙",
+    "detailHref": null,
+    "description": "活火山與熔岩海持續改寫地貌，裂谷深處可能藏有耐熱生命。"
+  },
+  {
+    "id": "veran",
+    "code": "VERAN",
+    "nameZh": "維珊星",
+    "systemId": "amber",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-veran.webp",
+    "alt": "VERAN 的赭金色地表與大氣光暈",
+    "detailHref": null,
+    "description": "厚重的大氣籠罩砂金色高原，幾何地貌仍待進一步辨識。"
+  },
+  {
+    "id": "veila",
+    "code": "VEILA",
+    "nameZh": "幕雪星",
+    "systemId": "umbra",
+    "type": "ice-ocean",
+    "image": "assets/images/planets/planet-veila.svg",
+    "alt": "VEILA 幕雪星｜軌道觀測",
+    "description": "雪從海裡升起，在冰蓋下鋪成一片會移動的白色草原。",
+    "detailHref": null
+  },
+  {
+    "id": "orun",
+    "code": "ORUN",
+    "nameZh": "潮弦星",
+    "systemId": "umbra",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-orun.svg",
+    "alt": "ORUN 潮弦星｜軌道觀測",
+    "description": "近月升起時，黑色海灣會在一個鐘頭內露出整座海底森林。",
+    "detailHref": null
+  },
+  {
+    "id": "nyra",
+    "code": "NYRA",
+    "nameZh": "暮環星",
+    "systemId": "umbra",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-nyra.svg",
+    "alt": "NYRA 暮環星｜軌道觀測",
+    "description": "這顆同步自轉的世界，只有沿著晨昏圈飛行，才能一直看見夕陽。",
+    "detailHref": null
+  },
+  {
+    "id": "silex",
+    "code": "SILEX",
+    "nameZh": "琉脊星",
+    "systemId": "cinder",
+    "type": "volcanic",
+    "image": "assets/images/planets/planet-silex.svg",
+    "alt": "SILEX 琉脊星｜軌道觀測",
+    "description": "一條藍河被封在火山玻璃下，河面每年只亮七天。",
+    "detailHref": null
+  },
+  {
+    "id": "vayu",
+    "code": "VAYU",
+    "nameZh": "雷翎星",
+    "systemId": "cinder",
+    "type": "volcanic",
+    "image": "assets/images/planets/planet-vayu.svg",
+    "alt": "VAYU 雷翎星｜軌道觀測",
+    "description": "火山灰雲裡有一條從未被閃電擊中的暗巷。",
+    "detailHref": null
+  },
+  {
+    "id": "korva",
+    "code": "KORVA",
+    "nameZh": "赭輪星",
+    "systemId": "cinder",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-korva.svg",
+    "alt": "KORVA 赭輪星｜軌道觀測",
+    "description": "一座座小島橫越紅泥湖，身後留下筆直的深溝。",
+    "detailHref": null
+  },
+  {
+    "id": "aurel",
+    "code": "AUREL",
+    "nameZh": "懸蜜星",
+    "systemId": "amber",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-aurel.svg",
+    "alt": "AUREL 懸蜜星｜軌道觀測",
+    "description": "金色液滴沿峽壁橫向移動，把兩片相隔百米的森林連在一起。",
+    "detailHref": null
+  },
+  {
+    "id": "talis",
+    "code": "TALIS",
+    "nameZh": "鳴砂星",
+    "systemId": "amber",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-talis.svg",
+    "alt": "TALIS 鳴砂星｜軌道觀測",
+    "description": "風把一整排沙丘吹成和弦，每到第七座就安靜下來。",
+    "detailHref": null
+  },
+  {
+    "id": "meroa",
+    "code": "MEROA",
+    "nameZh": "汐鏡星",
+    "systemId": "amber",
+    "type": "rocky",
+    "image": "assets/images/planets/planet-meroa.svg",
+    "alt": "MEROA 汐鏡星｜軌道觀測",
+    "description": "鹽湖退去時，湖底映出一片與頭頂不同的星空。",
+    "detailHref": null
+  }
+]

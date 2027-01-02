@@ -1,24 +1,81 @@
-import { planets } from "../data/planets.js";
+import { planets as originals } from "../data/planets.js";
 import { systems } from "../data/systems.js";
 
-export function initPlanetFilter() {
+function watchImage(image) {
+  function showError() {
+    const message = document.createElement("p");
+    message.className = "planet-card__image-error";
+    message.textContent = "圖片暫時無法顯示";
+    image.replaceWith(message);
+  }
+  if (image.complete && !image.naturalWidth) showError();
+  else image.addEventListener("error", showError, { once: true });
+}
+
+async function expandCatalog(grid, buttons) {
+  const { loadPlanetCatalog } = await import("./planet-catalog.js");
+  const result = await loadPlanetCatalog();
+  if (result.source !== "catalog") return originals;
+
+  // 前三張保留原始 HTML。其餘卡片沿用未開放的版型，全部建好才加入頁面。
+  const template = grid.querySelector('[data-planet-id="elysia"]');
+  const labels = new Map(buttons.map((button) => [button.dataset.filterType, button.textContent]));
+  const fragment = document.createDocumentFragment();
+  for (const planet of result.planets.slice(originals.length)) {
+    const card = template.cloneNode(true);
+    card.dataset.planetId = planet.id;
+    const image = card.querySelector("img");
+    image.alt = planet.alt;
+    image.width = image.height = 1254;
+    image.src = planet.image;
+    card.querySelector("h3").textContent = planet.code;
+    card.querySelector(".badge").textContent = labels.get(planet.type);
+    card.querySelector(".planet-card__origin strong").textContent = planet.nameZh;
+    card.querySelector(".planet-card__origin span").textContent =
+      systems.find((system) => system.id === planet.systemId).nameZh;
+    card.querySelector(".planet-card__description").textContent = planet.description;
+    const action = card.querySelector(".planet-card__action a");
+    action.removeAttribute("href");
+    action.setAttribute("aria-disabled", "true");
+    action.setAttribute("aria-label", `檔案預覽：${planet.code}`);
+    fragment.append(card);
+  }
+  grid.append(fragment);
+  return result.planets;
+}
+
+export async function initPlanetFilter() {
   const archive = document.querySelector("#archive-index");
-  if (!archive || archive.hasAttribute("data-filter-ready")) return;
+  if (!archive || archive.matches("[data-filter-ready], [data-filter-loading]")) return;
 
   const search = archive.querySelector('input[type="search"]');
   const buttons = [...archive.querySelectorAll(".archive-filters button")];
-  const cards = [...archive.querySelectorAll(".planet-card--archive")];
+  const grid = archive.querySelector(".archive-index__grid");
+  const systemFilter = archive.querySelector(".archive-system");
   const count = archive.querySelector(".archive-index__count");
   const empty = archive.querySelector(".archive-index__empty");
   const clear = archive.querySelector(".archive-index__clear");
-  if (!search || !count || !empty || !clear) return;
+  if (!grid || !systemFilter || !search || !count || !empty || !clear) return;
 
   // 完整核對控制項與靜態卡片後才啟用，避免部分資料無法復原。
-  const types = new Set(["all", ...planets.map((planet) => planet.type)]);
+  const types = new Set(["all", ...originals.map((planet) => planet.type)]);
   for (const button of buttons) {
     if (!types.delete(button.dataset.filterType)) return;
   }
-  if (types.size || cards.length !== planets.length) return;
+  if (types.size || grid.children.length !== originals.length) return;
+
+  archive.setAttribute("data-filter-loading", "");
+  let planets = originals;
+  try {
+    planets = await expandCatalog(grid, buttons);
+  } catch (error) {
+    console.warn("保留原有星球檔案。", error);
+  } finally {
+    archive.removeAttribute("data-filter-loading");
+  }
+  const cards = grid.querySelectorAll(".planet-card--archive");
+  for (const image of grid.querySelectorAll(".planet-card__image")) watchImage(image);
+  for (const system of systems) systemFilter.add(new Option(system.nameZh, system.id));
 
   const entries = [];
   const remaining = new Map(planets.map((planet) => [planet.id, planet]));
@@ -44,7 +101,8 @@ export function initPlanetFilter() {
         ? planet.id === preset.id
         : keywords.some((keyword) => keyword.includes(query));
       const matchesType = selectedType === "all" || planet.type === selectedType;
-      card.hidden = !(matchesSearch && matchesType);
+      const matchesSystem = !systemFilter.value || systemFilter.value === planet.systemId;
+      card.hidden = !(matchesSearch && matchesType && matchesSystem);
       if (!card.hidden) total++;
     }
 
@@ -54,7 +112,7 @@ export function initPlanetFilter() {
     const message = `共 ${total} 筆檔案`;
     if (count.textContent !== message) count.textContent = message;
     empty.hidden = total !== 0;
-    clear.hidden = !query && selectedType === "all";
+    clear.hidden = !query && selectedType === "all" && !systemFilter.value;
   }
 
   function removePresetParam() {
@@ -68,6 +126,7 @@ export function initPlanetFilter() {
     }
   }
 
+  systemFilter.addEventListener("change", render);
   search.addEventListener("input", () => {
     preset = null;
     render();
@@ -82,6 +141,7 @@ export function initPlanetFilter() {
   clear.addEventListener("click", () => {
     preset = null;
     search.value = "";
+    systemFilter.value = "";
     selectedType = "all";
     render();
     search.focus();
@@ -91,6 +151,7 @@ export function initPlanetFilter() {
   search.value = preset?.code ?? "";
   render();
   search.disabled = false;
+  systemFilter.disabled = false;
   for (const button of buttons) button.disabled = false;
   archive.setAttribute("data-filter-ready", "");
 }
