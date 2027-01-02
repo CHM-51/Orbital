@@ -1,117 +1,95 @@
 import {
   ClampToEdgeWrapping, Group, Mesh, MeshStandardMaterial, NoColorSpace,
-  RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2,
+  RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader,
 } from "../vendor/three/r187/three.module.js";
+import { createSurfaceMaterial } from "./planet-material.js";
 
-const textureRoot = new URL("../../assets/textures/nova-07/", import.meta.url);
 const turn = 2 * Math.PI;
 
-function configureSurfaceShader(shader, settings) {
-  shader.uniforms.minRoughness = { value: settings.minRoughness };
-  shader.uniforms.iceBrightness = { value: settings.iceBrightness };
-  shader.uniforms.iceThreshold = { value: settings.iceThreshold };
-  shader.uniforms.iceRedBlueRatio = { value: settings.iceRedBlueRatio };
-  // 保留 Three.js 的綠色通道乘法，再限制海面反光，冰川仍使用較高的貼圖值。
-  shader.fragmentShader = `
-    uniform float minRoughness;
-    uniform float iceBrightness;
-    uniform vec2 iceThreshold;
-    uniform vec2 iceRedBlueRatio;
-  ` + shader.fragmentShader.replace(
-    "#include <roughnessmap_fragment>", `
-    #include <roughnessmap_fragment>
-    roughnessFactor = max(roughnessFactor, minRoughness);
-  `);
-
-  // 經線在極點匯聚。最靠近極點的區域逐漸混入同一極區的低解析度平均色。
-  shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
-    #include <map_fragment>
-    float latitudeEdge = min(vMapUv.y, 1.0 - vMapUv.y);
-    float detail = smoothstep(0.0, 0.065, latitudeEdge);
-    if (detail < 1.0) {
-      vec2 pole = vec2(0.5, step(0.5, vMapUv.y));
-      diffuseColor.rgb = mix(textureLod(map, pole, 6.0).rgb, diffuseColor.rgb, detail);
-    }
-    // 在光照前取線性底色，排除暗部裂隙與高飽和的藍色海水。
-    float iceLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-    float redBlue = diffuseColor.r / max(diffuseColor.b, 0.0001);
-    float iceMask = smoothstep(iceThreshold.x, iceThreshold.y, iceLuma)
-                  * smoothstep(iceRedBlueRatio.x, iceRedBlueRatio.y, redBlue);
-    diffuseColor.rgb *= 1.0 + iceBrightness * iceMask;
-  `).replace("#include <normal_fragment_maps>", `
-    vec3 sphereNormal = normal;
-    #include <normal_fragment_maps>
-    normal = normalize(mix(sphereNormal, normal, detail));
-  `);
-}
-
-export function createPlanet({ surface: settings, cloudOpacity, initialY }) {
-  const group = new Group();
-  const surface = new Mesh(new SphereGeometry(1, 64, 64), new MeshStandardMaterial({
-    color: 0xffffff,
-    normalScale: new Vector2().setScalar(settings.normalScale),
-    roughness: settings.roughness,
-    metalness: settings.metalness,
-  }));
-  surface.material.onBeforeCompile = (shader) => configureSurfaceShader(shader, settings);
-  surface.rotation.y = initialY;
+function createClouds(opacity) {
   const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: cloudOpacity,
+    opacity,
     depthWrite: false,
   }));
   clouds.renderOrder = 2;
-  const loader = new TextureLoader();
-  const textures = new Set();
-  let disposed = false;
+  return clouds;
+}
 
-  async function loadMap(mesh, slot, file) {
+export function createPlanet(config) {
+  const { textureRoot, textures, rotation, cloudOpacity, initialY } = config;
+  if (!textureRoot || !textures?.baseColor) throw new Error("缺少星球底色貼圖設定。");
+
+  const group = new Group();
+  const surface = new Mesh(new SphereGeometry(1, 64, 64), createSurfaceMaterial(config));
+  surface.rotation.y = initialY;
+  const clouds = textures.cloudAlpha ? createClouds(cloudOpacity) : null;
+  const loader = new TextureLoader();
+  const loaded = new Set();
+  let disposed = false;
+  let started = false;
+
+  async function loadMap(mesh, slot, file, refresh) {
     const texture = await loader.loadAsync(new URL(file, textureRoot).href);
-    // TextureLoader 無法取消已送出的圖片請求，離頁後到達的貼圖直接釋放。
     if (disposed) {
       texture.dispose();
       return;
     }
-    textures.add(texture);
-    texture.colorSpace = slot === "map" ? SRGBColorSpace : NoColorSpace;
+    loaded.add(texture);
+    texture.colorSpace = slot === "map" || slot === "emissiveMap" ? SRGBColorSpace : NoColorSpace;
     texture.wrapS = RepeatWrapping;
     texture.wrapT = ClampToEdgeWrapping;
     mesh.material[slot] = texture;
+    // 發光貼圖載入成功才啟用，避免失敗時整顆星球發白。
+    if (slot === "emissiveMap") mesh.material.emissive.setHex(0xffffff);
     mesh.material.needsUpdate = true;
     if (slot === "map" || slot === "alphaMap") group.add(mesh);
+    refresh();
   }
 
   return {
     group,
     load(refresh, onBaseError) {
-      loadMap(surface, "map", "base-color.png").then(refresh, onBaseError);
+      if (started || disposed) return;
+      started = true;
+      loadMap(surface, "map", textures.baseColor, refresh).catch((error) => {
+        if (!disposed) onBaseError(error);
+      });
       for (const [mesh, slot, file] of [
-        [surface, "normalMap", "normal.png"],
-        [surface, "roughnessMap", "roughness.png"],
-        [clouds, "alphaMap", "cloud-alpha.png"],
+        [surface, "normalMap", textures.normal],
+        [surface, "roughnessMap", textures.roughness],
+        [surface, "emissiveMap", textures.emissive],
+        [clouds, "alphaMap", textures.cloudAlpha],
       ]) {
-        loadMap(mesh, slot, file).then(refresh, () => {
+        if (!file) continue;
+        loadMap(mesh, slot, file, refresh).catch(() => {
           if (!disposed) console.warn(`無法載入 ${file}，略過此貼圖。`);
         });
       }
     },
     get ready() {
-      return Boolean(surface.material.map);
+      return !disposed && Boolean(surface.material.map);
     },
     rotate(seconds, autoSeconds = seconds) {
-      const spin = turn * autoSeconds / 120;
-      // 只暫停地表與雲層共用的自轉，保留兩者原本的相對角速度。
-      const drift = turn * seconds * (1 / 108 - 1 / 120);
+      const { surfaceSeconds, cloudSeconds } = rotation;
+      const spin = turn * autoSeconds / surfaceSeconds;
       surface.rotation.y = (surface.rotation.y + spin) % turn;
-      clouds.rotation.y = (clouds.rotation.y + spin + drift) % turn;
+      if (clouds) {
+        // 拖曳時只保留雲層相對於地表的漂移。
+        const drift = turn * seconds * (1 / cloudSeconds - 1 / surfaceSeconds);
+        clouds.rotation.y = (clouds.rotation.y + spin + drift) % turn;
+      }
     },
     dispose() {
+      if (disposed) return;
       disposed = true;
       group.removeFromParent();
-      for (const texture of textures) texture.dispose();
-      textures.clear();
+      group.clear();
+      for (const texture of loaded) texture.dispose();
+      loaded.clear();
       for (const mesh of [surface, clouds]) {
+        if (!mesh) continue;
         mesh.geometry.dispose();
         mesh.material.dispose();
       }

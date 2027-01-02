@@ -1,19 +1,22 @@
 import { SRGBColorSpace, WebGLRenderer } from "../vendor/three/r187/three.module.js";
-import { createPlanetScene, novaSettings } from "./planet-scene.js";
+import { createPlanetScene } from "./planet-scene.js";
+import { getPlanetConfig } from "./planet-configs.js";
 import { createPlanetControls } from "./planet-controls.js";
 
-export function mountPlanet(stage, fallback) {
+export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
+  if (config.status === "pending") return;
+  if (!config.textureRoot || !config.textures?.baseColor) return;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "NOVA-07 冰穹星的海洋與冰川");
+  canvas.setAttribute("aria-label", config.label ?? config.id);
   const context = canvas.getContext("webgl2", { antialias: true });
   if (!context) return;
 
   function createRenderer() {
     const renderer = new WebGLRenderer({ canvas, context });
     renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = novaSettings.toneMapping;
-    renderer.toneMappingExposure = novaSettings.exposure;
+    renderer.toneMapping = config.toneMapping;
+    renderer.toneMappingExposure = config.exposure;
     renderer.debug.onShaderError = (gl, program) => {
       throw new Error(gl.getProgramInfoLog(program) || "星球著色器編譯失敗");
     };
@@ -22,7 +25,7 @@ export function mountPlanet(stage, fallback) {
   }
 
   let renderer = createRenderer();
-  const world = createPlanetScene();
+  const world = createPlanetScene(config);
   let drawingAtmosphere = false;
   for (const shell of world.atmosphere?.shells ?? []) {
     shell.onBeforeRender = () => { drawingAtmosphere = true; };
@@ -122,7 +125,7 @@ export function mountPlanet(stage, fallback) {
   world.planet.load(refresh, () => {
     if (events.signal.aborted) return;
     dispose();
-    console.warn("冰穹星底色載入失敗，保留靜態圖片。");
+    console.warn(`${config.id} 底色載入失敗，保留靜態圖片。`);
   });
   return dispose;
 }
