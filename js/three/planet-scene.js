@@ -5,7 +5,12 @@ import { createPlanet } from "./planet-mesh.js";
 import { createAtmosphere } from "./planet-atmosphere.js";
 
 export const novaSettings = {
-  surface: { roughness: 1, minRoughness: 0.53, metalness: 0, normalScale: 0.38 },
+  surface: {
+    roughness: 1, minRoughness: 0.56, metalness: 0, normalScale: 0.38,
+    iceBrightness: 0.1,
+    iceThreshold: [0.045, 0.18],
+    iceRedBlueRatio: [0.11, 0.34],
+  },
   cloudOpacity: 0.65,
   initialY: 335 * Math.PI / 180,
   sun: { color: 0xeaf4ff, intensity: 2.5, position: [-5, 4, 2] },
@@ -18,7 +23,10 @@ export const novaSettings = {
     nightColor: 0x244bba,
     nightIntensity: 0.1,
     inner: { radius: 1.012, color: 0xa6e8ff, secondary: 0x438bff, power: 3.8, intensity: 0.58 },
-    outer: { radius: 1.08, color: 0x438bff, secondary: 0x654dff, accent: 0xc078ff, intensity: 0.34 },
+    outer: {
+      radius: 1.08, color: 0x438bff, secondary: 0x654dff, intensity: 0.34,
+      accent: 0xc078ff, accentStrength: 0.65,
+    },
   },
 };
 

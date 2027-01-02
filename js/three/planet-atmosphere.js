@@ -28,6 +28,7 @@ const fragmentShader = `
   uniform vec3 primaryColor;
   uniform vec3 secondaryColor;
   uniform vec3 accentColor;
+  uniform float accentStrength;
   uniform vec3 nightColor;
   uniform float nightIntensity;
   uniform float radius;
@@ -62,7 +63,7 @@ const fragmentShader = `
     float brightness = mix(nightIntensity, 1.0, day);
     tint = mix(nightColor, tint, smoothstep(0.0, 0.55, day));
     #ifdef OUTER_SHELL
-      tint = mix(tint, accentColor, 0.52 * smoothstep(0.76, 0.96, sunlight));
+      tint = mix(tint, accentColor, accentStrength * smoothstep(0.76, 0.96, sunlight));
     #endif
     gl_FragColor = vec4(tint, opacity * intensity * brightness);
     #include <tonemapping_fragment>
@@ -86,6 +87,7 @@ export function createAtmosphere(settings, sun) {
         primaryColor: { value: new Color(layer.color) },
         secondaryColor: { value: new Color(layer.secondary) },
         accentColor: { value: new Color(settings.outer.accent) },
+        accentStrength: { value: settings.outer.accentStrength },
         fresnelPower: { value: settings.inner.power },
         radius: { value: layer.radius },
         intensity: { value: layer.intensity },

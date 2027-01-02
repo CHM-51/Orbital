@@ -6,10 +6,18 @@ import {
 const textureRoot = new URL("../../assets/textures/nova-07/", import.meta.url);
 const turn = 2 * Math.PI;
 
-function configureSurfaceShader(shader, minRoughness) {
-  shader.uniforms.minRoughness = { value: minRoughness };
+function configureSurfaceShader(shader, settings) {
+  shader.uniforms.minRoughness = { value: settings.minRoughness };
+  shader.uniforms.iceBrightness = { value: settings.iceBrightness };
+  shader.uniforms.iceThreshold = { value: settings.iceThreshold };
+  shader.uniforms.iceRedBlueRatio = { value: settings.iceRedBlueRatio };
   // 保留 Three.js 的綠色通道乘法，再限制海面反光，冰川仍使用較高的貼圖值。
-  shader.fragmentShader = `uniform float minRoughness;\n` + shader.fragmentShader.replace(
+  shader.fragmentShader = `
+    uniform float minRoughness;
+    uniform float iceBrightness;
+    uniform vec2 iceThreshold;
+    uniform vec2 iceRedBlueRatio;
+  ` + shader.fragmentShader.replace(
     "#include <roughnessmap_fragment>", `
     #include <roughnessmap_fragment>
     roughnessFactor = max(roughnessFactor, minRoughness);
@@ -24,6 +32,12 @@ function configureSurfaceShader(shader, minRoughness) {
       vec2 pole = vec2(0.5, step(0.5, vMapUv.y));
       diffuseColor.rgb = mix(textureLod(map, pole, 6.0).rgb, diffuseColor.rgb, detail);
     }
+    // 在光照前取線性底色，排除暗部裂隙與高飽和的藍色海水。
+    float iceLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    float redBlue = diffuseColor.r / max(diffuseColor.b, 0.0001);
+    float iceMask = smoothstep(iceThreshold.x, iceThreshold.y, iceLuma)
+                  * smoothstep(iceRedBlueRatio.x, iceRedBlueRatio.y, redBlue);
+    diffuseColor.rgb *= 1.0 + iceBrightness * iceMask;
   `).replace("#include <normal_fragment_maps>", `
     vec3 sphereNormal = normal;
     #include <normal_fragment_maps>
@@ -39,7 +53,7 @@ export function createPlanet({ surface: settings, cloudOpacity, initialY }) {
     roughness: settings.roughness,
     metalness: settings.metalness,
   }));
-  surface.material.onBeforeCompile = (shader) => configureSurfaceShader(shader, settings.minRoughness);
+  surface.material.onBeforeCompile = (shader) => configureSurfaceShader(shader, settings);
   surface.rotation.y = initialY;
   const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
     color: 0xffffff,
