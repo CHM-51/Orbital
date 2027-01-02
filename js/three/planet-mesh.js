@@ -99,9 +99,12 @@ export function createPlanet({ surface: settings, cloudOpacity, initialY }) {
     get ready() {
       return Boolean(surface.material.map);
     },
-    rotate(seconds) {
-      surface.rotation.y = (surface.rotation.y + turn * seconds / 120) % turn;
-      clouds.rotation.y = (clouds.rotation.y + turn * seconds / 108) % turn;
+    rotate(seconds, autoSeconds = seconds) {
+      const spin = turn * autoSeconds / 120;
+      // 只暫停地表與雲層共用的自轉，保留兩者原本的相對角速度。
+      const drift = turn * seconds * (1 / 108 - 1 / 120);
+      surface.rotation.y = (surface.rotation.y + spin) % turn;
+      clouds.rotation.y = (clouds.rotation.y + spin + drift) % turn;
     },
     dispose() {
       disposed = true;

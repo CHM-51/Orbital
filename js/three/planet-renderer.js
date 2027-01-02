@@ -1,5 +1,6 @@
 import { SRGBColorSpace, WebGLRenderer } from "../vendor/three/r187/three.module.js";
 import { createPlanetScene, novaSettings } from "./planet-scene.js";
+import { createPlanetControls } from "./planet-controls.js";
 
 export function mountPlanet(stage, fallback) {
   const canvas = document.createElement("canvas");
@@ -34,9 +35,17 @@ export function mountPlanet(stage, fallback) {
   const observer = new ResizeObserver(refresh);
   let frame;
   let previousTime;
+  const controls = createPlanetControls(canvas, world.planet, motion, requestDraw, events.signal);
+
+  function requestDraw() {
+    if (frame === undefined && !document.hidden && !events.signal.aborted) {
+      frame = requestAnimationFrame(draw);
+    }
+  }
 
   function stop() {
     cancelAnimationFrame(frame);
+    frame = undefined;
     previousTime = undefined;
   }
 
@@ -54,10 +63,11 @@ export function mountPlanet(stage, fallback) {
   }
 
   function draw(time) {
+    frame = undefined;
     if (events.signal.aborted || document.hidden) return;
     try {
       if (previousTime !== undefined && !motion.matches) {
-        world.planet.rotate((time - previousTime) / 1000);
+        controls.update((time - previousTime) / 1000);
       }
       previousTime = time;
       try {
@@ -81,7 +91,7 @@ export function mountPlanet(stage, fallback) {
         stage.append(canvas);
         fallback.hidden = true;
       }
-      if (!motion.matches) frame = requestAnimationFrame(draw);
+      if (!motion.matches) requestDraw();
     } catch (error) {
       dispose();
       console.warn("星球渲染中斷，保留靜態圖片。", error);
@@ -96,11 +106,15 @@ export function mountPlanet(stage, fallback) {
     const ratio = Math.min(window.devicePixelRatio, mobile.matches ? 1.5 : 2);
     renderer.setDrawingBufferSize(width, height, ratio);
     world.resize(width, height);
-    frame = requestAnimationFrame(draw);
+    requestDraw();
   }
 
   canvas.addEventListener("webglcontextlost", dispose, options);
-  document.addEventListener("visibilitychange", refresh, options);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) controls.cancel();
+    refresh();
+  }, options);
+  window.addEventListener("blur", controls.cancel, options);
   window.addEventListener("resize", refresh, options);
   motion.addEventListener("change", refresh, options);
   mobile.addEventListener("change", refresh, options);

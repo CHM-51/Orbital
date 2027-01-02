@@ -25,3 +25,13 @@
 .planet-lab img[hidden] {
   display: none;
 }
+
+.planet-lab canvas {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+}
+
+.planet-lab canvas.is-dragging {
+  cursor: grabbing;
+}
