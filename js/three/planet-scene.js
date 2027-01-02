@@ -7,7 +7,7 @@ export function createPlanetScene() {
   const planet = createPlanet();
   const sun = new DirectionalLight(0xffffff, 3);
   sun.position.set(-4, 4, 3);
-  scene.add(planet.mesh, sun, new AmbientLight(0xffffff, 0.18));
+  scene.add(planet.group, sun, new AmbientLight(0xffffff, 0.18));
 
   function resize(width, height) {
     camera.aspect = width / height;
@@ -18,5 +18,5 @@ export function createPlanetScene() {
     camera.updateProjectionMatrix();
   }
 
-  return { scene, camera, resize, rotate: planet.rotate, dispose: planet.dispose };
+  return { scene, camera, resize, planet };
 }

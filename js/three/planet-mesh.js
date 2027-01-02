@@ -1,21 +1,93 @@
-import { Mesh, MeshStandardMaterial, SphereGeometry } from "../vendor/three/r187/three.module.js";
+import {
+  ClampToEdgeWrapping, Group, Mesh, MeshStandardMaterial, NoColorSpace,
+  RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2,
+} from "../vendor/three/r187/three.module.js";
 
-const radiansPerSecond = 2 * Math.PI / 120;
+const textureRoot = new URL("../../assets/textures/nova-07/", import.meta.url);
+const turn = 2 * Math.PI;
+
+// 經線在極點匯聚。最靠近極點的區域逐漸混入同一極區的低解析度平均色。
+function softenPoles(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+    #include <map_fragment>
+    float latitudeEdge = min(vMapUv.y, 1.0 - vMapUv.y);
+    float detail = smoothstep(0.0, 0.065, latitudeEdge);
+    if (detail < 1.0) {
+      vec2 pole = vec2(0.5, step(0.5, vMapUv.y));
+      diffuseColor.rgb = mix(textureLod(map, pole, 6.0).rgb, diffuseColor.rgb, detail);
+    }
+  `).replace("#include <normal_fragment_maps>", `
+    vec3 sphereNormal = normal;
+    #include <normal_fragment_maps>
+    normal = normalize(mix(sphereNormal, normal, detail));
+  `);
+}
 
 export function createPlanet() {
-  const geometry = new SphereGeometry(1, 64, 64);
-  const material = new MeshStandardMaterial({ color: 0x8cbfd9 });
-  const mesh = new Mesh(geometry, material);
+  const group = new Group();
+  const surface = new Mesh(new SphereGeometry(1, 64, 64), new MeshStandardMaterial({
+    color: 0xffffff,
+    normalScale: new Vector2(0.38, 0.38),
+    roughness: 1,
+    metalness: 0,
+  }));
+  surface.material.onBeforeCompile = softenPoles;
+  const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+  }));
+  const loader = new TextureLoader();
+  const textures = new Set();
+  let disposed = false;
+
+  async function loadMap(mesh, slot, file) {
+    const texture = await loader.loadAsync(new URL(file, textureRoot).href);
+    // TextureLoader 無法取消已送出的圖片請求，離頁後到達的貼圖直接釋放。
+    if (disposed) {
+      texture.dispose();
+      return;
+    }
+    textures.add(texture);
+    texture.colorSpace = slot === "map" ? SRGBColorSpace : NoColorSpace;
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = ClampToEdgeWrapping;
+    mesh.material[slot] = texture;
+    mesh.material.needsUpdate = true;
+    if (slot === "map" || slot === "alphaMap") group.add(mesh);
+  }
 
   return {
-    mesh,
+    group,
+    load(refresh, onBaseError) {
+      loadMap(surface, "map", "base-color.png").then(refresh, onBaseError);
+      for (const [mesh, slot, file] of [
+        [surface, "normalMap", "normal.png"],
+        [surface, "roughnessMap", "roughness.png"],
+        [clouds, "alphaMap", "cloud-alpha.png"],
+      ]) {
+        loadMap(mesh, slot, file).then(refresh, () => {
+          if (!disposed) console.warn(`無法載入 ${file}，略過此貼圖。`);
+        });
+      }
+    },
+    get ready() {
+      return Boolean(surface.material.map);
+    },
     rotate(seconds) {
-      mesh.rotation.y = (mesh.rotation.y + radiansPerSecond * seconds) % (2 * Math.PI);
+      surface.rotation.y = (surface.rotation.y + turn * seconds / 120) % turn;
+      clouds.rotation.y = (clouds.rotation.y + turn * seconds / 108) % turn;
     },
     dispose() {
-      mesh.removeFromParent();
-      geometry.dispose();
-      material.dispose();
+      disposed = true;
+      group.removeFromParent();
+      for (const texture of textures) texture.dispose();
+      textures.clear();
+      for (const mesh of [surface, clouds]) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
     },
   };
 }

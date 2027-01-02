@@ -1,14 +1,15 @@
-import { WebGLRenderer } from "../vendor/three/r187/three.module.js";
+import { ReinhardToneMapping, WebGLRenderer } from "../vendor/three/r187/three.module.js";
 import { createPlanetScene } from "./planet-scene.js";
 
 export function mountPlanet(stage, fallback) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "左上方光源照亮的冰藍色測試星球");
+  canvas.setAttribute("aria-label", "NOVA-07 冰穹星的海洋與冰川");
   const context = canvas.getContext("webgl2", { antialias: true });
   if (!context) return;
 
   const renderer = new WebGLRenderer({ canvas, context });
+  renderer.toneMapping = ReinhardToneMapping;
   renderer.setClearColor(getComputedStyle(stage).getPropertyValue("--lab-space").trim());
   const world = createPlanetScene();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +32,7 @@ export function mountPlanet(stage, fallback) {
     stop();
     canvas.remove();
     fallback.hidden = false;
-    world.dispose();
+    world.planet.dispose();
     renderer.dispose();
     if (!context.isContextLost()) renderer.forceContextLoss();
   }
@@ -40,7 +41,7 @@ export function mountPlanet(stage, fallback) {
     if (events.signal.aborted || document.hidden) return;
     try {
       if (previousTime !== undefined && !motion.matches) {
-        world.rotate((time - previousTime) / 1000);
+        world.planet.rotate((time - previousTime) / 1000);
       }
       previousTime = time;
       renderer.render(world.scene, world.camera);
@@ -57,9 +58,10 @@ export function mountPlanet(stage, fallback) {
   }
 
   function refresh() {
+    if (events.signal.aborted || !world.planet.ready) return;
     stop();
     const { clientWidth: width, clientHeight: height } = stage;
-    if (events.signal.aborted || document.hidden || !width || !height) return;
+    if (document.hidden || !width || !height) return;
     const ratio = Math.min(window.devicePixelRatio, mobile.matches ? 1.5 : 2);
     renderer.setDrawingBufferSize(width, height, ratio);
     world.resize(width, height);
@@ -72,5 +74,10 @@ export function mountPlanet(stage, fallback) {
   motion.addEventListener("change", refresh, options);
   mobile.addEventListener("change", refresh, options);
   observer.observe(stage);
+  world.planet.load(refresh, () => {
+    if (events.signal.aborted) return;
+    dispose();
+    console.warn("冰穹星底色載入失敗，保留靜態圖片。");
+  });
   return dispose;
 }
