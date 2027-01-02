@@ -71,9 +71,15 @@ export function createPlanetSwitcher({ requestDraw, activate, onFailure, debug }
     current = target;
     target = null;
     if (previous) count++;
-    activate(current);
-    previous?.dispose();
-    setState("idle");
+    // 新星球已成功繪製，啟用回呼失敗也不能留下舊資源或中斷渲染迴圈。
+    try {
+      activate(current);
+    } catch (error) {
+      console.warn("星球已切換，但啟用回呼發生錯誤。", error);
+    } finally {
+      previous?.dispose();
+      if (state === "transitioning") setState("idle");
+    }
     return true;
   }
 

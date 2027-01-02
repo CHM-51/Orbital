@@ -7,7 +7,7 @@ import { createPlanetSwitcher } from "../js/three/planet-switcher.js";
 
 const settle = () => new Promise(setImmediate);
 
-async function setup(t) {
+async function setup(t, activate = () => {}) {
   const textures = new Set();
   const pending = new Map();
   const load = t.mock.method(TextureLoader.prototype, "loadAsync", async (url) => {
@@ -21,7 +21,7 @@ async function setup(t) {
   const world = createPlanetScene();
   const onFailure = t.mock.fn();
   const requestDraw = t.mock.fn();
-  const manager = createPlanetSwitcher({ requestDraw, activate() {}, onFailure });
+  const manager = createPlanetSwitcher({ requestDraw, activate, onFailure });
   t.after(manager.dispose);
   manager.select(getPlanetConfig());
   await settle();
@@ -29,6 +29,30 @@ async function setup(t) {
   assert.ok(manager.present(world.select));
   return { manager, world, load, textures, pending, onFailure, requestDraw };
 }
+
+test("activation exception releases the previous instance and allows the next switch", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const error = new Error("activation failed");
+  const { manager, world, textures } = await setup(t, ({ config }) => {
+    if (config.id === "elysia") throw error;
+  });
+  const release = t.mock.method(manager.current, "dispose");
+  manager.step(1);
+  await settle();
+  assert.ok(manager.present(world.select));
+  assert.equal(warn.mock.calls[0].arguments[1], error);
+  assert.equal(release.mock.callCount(), 1);
+  assert.equal(manager.state, "idle");
+  assert.equal(manager.current.config.id, "elysia");
+  assert.equal(textures.size, 5);
+  manager.step(1);
+  await settle();
+  assert.ok(manager.present(world.select));
+  assert.equal(manager.current.config.id, "veran");
+  assert.equal(textures.size, 4);
+  manager.dispose();
+  assert.equal(textures.size, 0);
+});
 
 test("30 cyclic switches keep one root, lighting rig, scene and camera and release old resources", async (t) => {
   const { manager, world, textures, load } = await setup(t);

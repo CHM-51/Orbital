@@ -47,9 +47,13 @@ async function start() {
       updateFallback(resolvePlanet(active.id));
       stage.dataset.planetId = active.id;
       stage.dataset.planetStatus = active.status;
-      const url = new URL(location.href);
-      url.searchParams.set("planet", active.id);
-      history.replaceState(history.state, "", url);
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("planet", active.id);
+        history.replaceState(history.state, "", url);
+      } catch (error) {
+        console.warn("星球已切換，無法同步網址。", error);
+      }
     });
   } catch (error) {
     console.warn("無法啟動星球測試，保留靜態圖片。", error);
