@@ -19,7 +19,33 @@ function applyIce(shader, settings) {
   `);
 }
 
-const variants = new Map([["ice", applyIce]]);
+function applyVolcanic(shader, settings, pulse) {
+  shader.uniforms.lavaTime = pulse.time;
+  shader.uniforms.lavaAmplitude = pulse.amplitude;
+  shader.uniforms.lavaFrequency = { value: 2 * Math.PI / settings.pulseSeconds };
+  // 以球體局部座標分區，讓經度接縫兩側及極點保持同相位，不移動貼圖。
+  shader.vertexShader = `
+    varying vec3 vLavaPosition;
+  ` + shader.vertexShader.replace("#include <begin_vertex>", `
+    #include <begin_vertex>
+    vLavaPosition = position;
+  `);
+  shader.fragmentShader = `
+    varying vec3 vLavaPosition;
+    uniform float lavaTime;
+    uniform float lavaFrequency;
+    uniform float lavaAmplitude;
+  ` + shader.fragmentShader.replace("#include <emissivemap_fragment>", `
+    #include <emissivemap_fragment>
+    #ifdef USE_EMISSIVEMAP
+      vec3 p = normalize(vLavaPosition);
+      float phase = dot(p, vec3(4.0, 5.0, 3.0)) + sin(6.0 * p.x - 4.0 * p.z);
+      totalEmissiveRadiance *= 1.0 + lavaAmplitude * sin(lavaTime * lavaFrequency + phase);
+    #endif
+  `);
+}
+
+const variants = new Map([["ice", applyIce], ["volcanic", applyVolcanic]]);
 
 function configureSurfaceShader(shader, settings) {
   shader.uniforms.minRoughness = { value: settings.minRoughness };
@@ -54,11 +80,15 @@ export function createSurfaceMaterial({ surface: settings, shader = "standard" }
     normalScale: new Vector2().setScalar(settings.normalScale),
     roughness: settings.roughness,
     metalness: settings.metalness,
+    emissiveIntensity: settings.emissiveIntensity ?? 1,
   });
   const applyVariant = variants.get(shader);
+  if (shader === "volcanic") {
+    material.userData.pulse = { time: { value: 0 }, amplitude: { value: settings.pulseAmplitude } };
+  }
   material.onBeforeCompile = (program) => {
     configureSurfaceShader(program, settings);
-    applyVariant?.(program, settings);
+    applyVariant?.(program, settings, material.userData.pulse);
   };
   // Three.js 已區分貼圖組合。額外區分注入的 GLSL，數值差異由各材質的 uniforms 處理。
   material.customProgramCacheKey = () => `planet-surface:${shader}`;

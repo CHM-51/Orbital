@@ -5,6 +5,7 @@ import {
   NoColorSpace, ReinhardToneMapping, ShaderLib, SRGBColorSpace, Texture, TextureLoader,
 } from "../js/vendor/three/r187/three.module.js";
 import { getPlanetConfig } from "../js/three/planet-configs.js";
+import { selectLabPlanet } from "../js/three/planet-selection.js";
 import { createSurfaceMaterial } from "../js/three/planet-material.js";
 import { createPlanet } from "../js/three/planet-mesh.js";
 import { createPlanetScene } from "../js/three/planet-scene.js";
@@ -12,13 +13,101 @@ import { mountPlanet } from "../js/three/planet-renderer.js";
 
 const settle = () => new Promise(setImmediate);
 
+test("Lab URL, title, fallback and status agree without loading unselected textures", () => {
+  for (const [search, id, status, image] of [
+    ["", "nova-07", "ready", "hero-nova-07.webp"],
+    ["?planet=nova-07", "nova-07", "ready", "hero-nova-07.webp"],
+    ["?x=1&planet=elysia", "elysia", "ready", "planet-elysia.webp"],
+    ["?planet=veran", "veran", "pending", "planet-veran.webp"],
+    ["?planet=missing", "nova-07", "unknown", "hero-nova-07.webp"],
+  ]) {
+    const selection = selectLabPlanet(search);
+    const config = getPlanetConfig(selection.requestedId);
+    assert.equal(selection.id, id);
+    assert.equal(config.id, id);
+    assert.equal(config.status, status);
+    assert.equal(selection.image, "assets/images/planets/" + image);
+    assert.ok(selection.label.includes(catalog.find((row) => row.id === id).nameZh));
+    assert.ok(selection.alt);
+  }
+});
+
+test("ELYSIA uses its own five maps, gray-purple clouds and independent spin", async (t) => {
+  const load = t.mock.method(TextureLoader.prototype, "loadAsync", async () => new Texture());
+  const config = getPlanetConfig("elysia");
+  assert.equal(config.shader, "volcanic");
+  assert.equal(config.exposure, 1.25);
+  assert.equal(config.surface.minRoughness, 0.42);
+  assert.equal(config.initialY, 270 * Math.PI / 180);
+  const planet = createPlanet(config);
+  t.after(() => planet.dispose());
+  planet.load(() => {}, assert.fail);
+  await settle();
+  const root = new URL("../assets/textures/elysia/", import.meta.url);
+  const expected = ["base-color", "normal", "roughness", "emissive", "cloud-alpha"];
+  assert.deepEqual(load.mock.calls.map((call) => call.arguments[0]).sort(),
+    expected.map((name) => new URL(name + ".png", root).href).sort());
+  const surface = planet.group.children.find((o) => o.material.map);
+  const clouds = planet.group.children.find((o) => o.material.alphaMap);
+  assert.equal(surface.material.emissiveMap.colorSpace, SRGBColorSpace);
+  assert.equal(surface.material.emissive.getHex(), 0xffffff);
+  assert.equal(surface.material.emissiveIntensity, 1.5);
+  assert.equal(surface.material.normalScale.x, 0.45);
+  assert.equal(clouds.material.color.getHex(), config.cloudColor);
+  assert.equal(clouds.material.opacity, 0.28);
+  planet.rotate(1);
+  assert.ok(Math.abs(surface.rotation.y - config.initialY - Math.PI * 2 / 150) < 1e-10);
+  assert.ok(Math.abs(clouds.rotation.y - Math.PI * 2 / 128) < 1e-10);
+  planet.rotate(1, 0);
+  assert.ok(Math.abs(clouds.rotation.y - Math.PI * 2 * (2 / 128 - 1 / 150)) < 1e-10);
+});
+
+test("volcanic time survives compilation, wraps at eight seconds and freezes in reduced motion", async (t) => {
+  t.mock.method(TextureLoader.prototype, "loadAsync", async () => new Texture());
+  const planet = createPlanet(getPlanetConfig("elysia"));
+  t.after(() => planet.dispose());
+  planet.load(() => {}, assert.fail);
+  await settle();
+  const material = planet.group.children.find((o) => o.material.map).material;
+  const compile = (target) => {
+    const program = { ...ShaderLib.standard, uniforms: {} };
+    target.onBeforeCompile(program);
+    return program;
+  };
+  const ice = createSurfaceMaterial(getPlanetConfig());
+  t.after(() => ice.dispose());
+  const program = compile(material);
+  assert.notEqual(material.customProgramCacheKey(), ice.customProgramCacheKey());
+  assert.doesNotMatch(compile(ice).fragmentShader, /lavaTime/);
+  assert.doesNotMatch(program.fragmentShader, /iceMask/);
+  assert.match(program.vertexShader, /vLavaPosition = position/);
+  assert.match(program.fragmentShader, /totalEmissiveRadiance \*=/);
+  const { lavaTime, lavaAmplitude, lavaFrequency } = program.uniforms;
+  const version = material.version;
+  assert.equal(lavaFrequency.value, Math.PI / 4);
+  planet.updateEmission(3, false);
+  assert.equal(lavaTime.value, 3);
+  assert.equal(lavaAmplitude.value, 0.06);
+  assert.equal(compile(material).uniforms.lavaTime, lavaTime);
+  planet.updateEmission(2, true);
+  assert.equal(lavaTime.value, 3);
+  assert.equal(lavaAmplitude.value, 0);
+  planet.updateEmission(6, false);
+  assert.equal(lavaTime.value, 1);
+  assert.equal(lavaAmplitude.value, 0.06);
+  assert.equal(material.version, version);
+  planet.dispose();
+  planet.updateEmission(1, false);
+  assert.equal(lavaTime.value, 1);
+});
+
 test("all catalog IDs resolve, pending planets allocate no canvas or textures", (t) => {
   const load = t.mock.method(TextureLoader.prototype, "loadAsync", assert.fail);
   assert.equal(catalog.length, 12);
   for (const { id } of catalog) {
     const config = getPlanetConfig(id);
     assert.equal(config.id, id);
-    if (id === "nova-07") {
+    if (id === "nova-07" || id === "elysia") {
       assert.equal(config.status, "ready");
       continue;
     }

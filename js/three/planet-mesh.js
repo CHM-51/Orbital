@@ -6,9 +6,9 @@ import { createSurfaceMaterial } from "./planet-material.js";
 
 const turn = 2 * Math.PI;
 
-function createClouds(opacity) {
+function createClouds(opacity, color = 0xffffff) {
   const clouds = new Mesh(new SphereGeometry(1.008, 64, 64), new MeshStandardMaterial({
-    color: 0xffffff,
+    color,
     transparent: true,
     opacity,
     depthWrite: false,
@@ -24,7 +24,7 @@ export function createPlanet(config) {
   const group = new Group();
   const surface = new Mesh(new SphereGeometry(1, 64, 64), createSurfaceMaterial(config));
   surface.rotation.y = initialY;
-  const clouds = textures.cloudAlpha ? createClouds(cloudOpacity) : null;
+  const clouds = textures.cloudAlpha ? createClouds(cloudOpacity, config.cloudColor) : null;
   const loader = new TextureLoader();
   const loaded = new Set();
   let disposed = false;
@@ -70,6 +70,12 @@ export function createPlanet(config) {
     },
     get ready() {
       return !disposed && Boolean(surface.material.map);
+    },
+    updateEmission(seconds, reducedMotion) {
+      const pulse = surface.material.userData.pulse;
+      if (!pulse || disposed) return;
+      pulse.amplitude.value = reducedMotion ? 0 : config.surface.pulseAmplitude;
+      if (!reducedMotion) pulse.time.value = (pulse.time.value + seconds) % config.surface.pulseSeconds;
     },
     rotate(seconds, autoSeconds = seconds) {
       const { surfaceSeconds, cloudSeconds } = rotation;

@@ -1,8 +1,5 @@
-import catalog from "../data/planet-catalog.json" with { type: "json" };
+import { defaultId, resolvePlanet } from "./planet-selection.js";
 import { ReinhardToneMapping } from "../vendor/three/r187/three.module.js";
-
-const defaultId = "nova-07";
-const catalogById = new Map(catalog.map((planet) => [planet.id, planet]));
 
 // 只有具備正式貼圖的星球才登記渲染配置。
 const nova = {
@@ -42,21 +39,56 @@ const nova = {
   },
 };
 
-const configs = new Map([[defaultId, nova]]);
+const elysia = {
+  textureRoot: new URL("../../assets/textures/elysia/", import.meta.url).href,
+  textures: {
+    baseColor: "base-color.png",
+    normal: "normal.png",
+    roughness: "roughness.png",
+    emissive: "emissive.png",
+    cloudAlpha: "cloud-alpha.png",
+  },
+  shader: "volcanic",
+  rotation: { surfaceSeconds: 150, cloudSeconds: 128 },
+  surface: {
+    roughness: 1, minRoughness: 0.42, metalness: 0, normalScale: 0.45,
+    emissiveIntensity: 1.5, pulseSeconds: 8, pulseAmplitude: 0.06,
+  },
+  cloudOpacity: 0.28,
+  cloudColor: 0xb2a6bf,
+  initialY: 270 * Math.PI / 180,
+  lighting: {
+    sun: { color: 0xffe6da, intensity: 2.5, position: [-5, 4, 2] },
+    ambient: { color: 0xd6c2ff, intensity: 0.48 },
+    fill: { color: 0x9973db, intensity: 0.35, position: [4, 0, -2] },
+  },
+  toneMapping: ReinhardToneMapping,
+  exposure: 1.25,
+  atmosphere: {
+    enabled: true,
+    nightColor: 0x712347,
+    nightIntensity: 0.12,
+    inner: { radius: 1.012, color: 0xff925a, secondary: 0xe44824, power: 3.8, intensity: 0.58 },
+    outer: {
+      radius: 1.08, color: 0xc53a26, secondary: 0x712347, intensity: 0.34,
+      accent: 0xff7540, accentStrength: 0.65,
+    },
+  },
+};
+
+const configs = new Map([[defaultId, nova], ["elysia", elysia]]);
 
 export function getPlanetConfig(requestedId = defaultId) {
-  const known = catalogById.has(requestedId);
-  const id = known ? requestedId : defaultId;
+  const { id, label } = resolvePlanet(requestedId);
   const config = configs.get(id);
   if (!config) return { id, requestedId, status: "pending" };
 
   // 每次回傳獨立設定，避免場景調整影響下一次載入。
-  const { code, nameZh } = catalogById.get(id);
   return {
     ...structuredClone(config),
     id,
     requestedId,
-    status: known ? "ready" : "unknown",
-    label: `${code} ${nameZh}`,
+    status: id === requestedId ? "ready" : "unknown",
+    label,
   };
 }

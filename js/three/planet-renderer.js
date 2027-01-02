@@ -69,9 +69,9 @@ export function mountPlanet(stage, fallback, config = getPlanetConfig()) {
     frame = undefined;
     if (events.signal.aborted || document.hidden) return;
     try {
-      if (previousTime !== undefined && !motion.matches) {
-        controls.update((time - previousTime) / 1000);
-      }
+      const seconds = previousTime === undefined ? 0 : (time - previousTime) / 1000;
+      if (!motion.matches) controls.update(seconds);
+      world.planet.updateEmission(seconds, motion.matches);
       previousTime = time;
       try {
         renderer.render(world.scene, world.camera);
