@@ -13,6 +13,51 @@ const fetcher = async () => Response.json(rows);
 const checkImage = async (image) => assert.ok((await readFile(image)).length);
 const originals = structuredClone({ planets, missions });
 
+for (const phase of ["fetch", "json"]) {
+  test(`5000ms deadline covers ${phase} even when abort is ignored`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const late = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    const pending = loadPlanetCatalog({
+      fetcher: async (_, { signal }) => {
+        if (phase === "fetch") {
+          started.resolve(signal);
+          return late.promise;
+        }
+        return { ok: true, json() {
+          started.resolve(signal);
+          return late.promise;
+        } };
+      },
+    });
+    const signal = await started.promise;
+    t.mock.timers.tick(4999);
+    assert.equal(signal.aborted, false);
+    t.mock.timers.tick(1);
+    assert.equal(signal.aborted, true);
+    const result = await pending;
+    assert.deepEqual(result, {
+      status: "load-error", reason: "timeout", source: "fallback", planets,
+    });
+    late.resolve(phase === "fetch" ? Response.json(rows) : rows);
+    await new Promise(setImmediate);
+    assert.deepEqual(result.planets, planets);
+  });
+}
+
+test("completed and failed requests clear their deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const signals = [];
+  for (const body of [JSON.stringify(rows), "{"]) {
+    await loadPlanetCatalog({ fetcher: async (_, { signal }) => {
+      signals.push(signal);
+      return new Response(body);
+    } });
+  }
+  t.mock.timers.tick(5000);
+  assert.deepEqual(signals.map((signal) => signal.aborted), [false, false]);
+});
+
 test("catalog order, types, systems and open route", () => {
   assert.ok(validatePlanetCatalog(rows));
   assert.deepEqual(rows.map((row) => row.id),

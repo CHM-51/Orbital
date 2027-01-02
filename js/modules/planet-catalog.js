@@ -48,14 +48,32 @@ function fallback(status, reason) {
   return { status, reason, source: "fallback", planets: planets.map((planet) => ({ ...planet })) };
 }
 
+async function requestCatalog(fetcher, signal) {
+  const response = await fetcher(catalogUrl.href, { signal });
+  signal.throwIfAborted();
+  if (!response.ok) return { reason: "http" };
+  return { rows: await response.json() };
+}
+
 export async function loadPlanetCatalog({ fetcher = fetch, checkImage } = {}) {
+  const controller = new AbortController();
+  let timer;
+  // 即使注入的 fetcher 忽略 signal，也只採用期限內完成的結果。
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      resolve({ reason: "timeout" });
+      controller.abort();
+    }, 5000);
+  });
   let rows;
   try {
-    const response = await fetcher(catalogUrl.href);
-    if (!response.ok) return fallback("load-error", "http");
-    rows = await response.json();
+    const result = await Promise.race([requestCatalog(fetcher, controller.signal), timeout]);
+    if (result.reason) return fallback("load-error", result.reason);
+    rows = result.rows;
   } catch (error) {
     return fallback("load-error", error instanceof SyntaxError ? "json" : "network");
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!validatePlanetCatalog(rows)) return fallback("validation-error", "catalog");
